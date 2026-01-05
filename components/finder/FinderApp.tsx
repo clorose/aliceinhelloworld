@@ -95,6 +95,8 @@ export function FinderApp({
           <button
             className="md:hidden p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            aria-label={isSidebarOpen ? "Close sidebar" : "Open sidebar"}
+            aria-expanded={isSidebarOpen}
           >
             {isSidebarOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -103,12 +105,14 @@ export function FinderApp({
           <button
             className="hidden md:block p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 disabled:opacity-30 text-zinc-400"
             disabled
+            aria-label="Go back"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             className="hidden md:block p-1 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 disabled:opacity-30 text-zinc-400"
             disabled
+            aria-label="Go forward"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

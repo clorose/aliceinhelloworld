@@ -101,6 +101,7 @@ export function MenuBar({ onTerminalClick, onSearchClick, isTerminalOpen }: Menu
           onClick={toggleTheme}
           className="hover:bg-white/20 p-1 rounded-sm transition-colors"
           title={mounted ? `Theme: ${theme} (${isDark ? 'Dark' : 'Light'})` : "Theme"}
+          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         >
           {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
@@ -109,6 +110,8 @@ export function MenuBar({ onTerminalClick, onSearchClick, isTerminalOpen }: Menu
           onClick={toggleShowDesktop}
           className={`hover:bg-white/20 p-1 rounded-sm transition-colors ${showDesktop ? "bg-white/30" : ""}`}
           title="Show Desktop"
+          aria-label={showDesktop ? "Hide desktop" : "Show desktop"}
+          aria-pressed={showDesktop}
         >
           <Home className="w-4 h-4" />
         </button>
