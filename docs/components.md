@@ -8,20 +8,30 @@
 
 ### Desktop (`components/desktop/Desktop.tsx`)
 
-메인 데스크톱 컨테이너. 모든 Window와 AppIcon을 관리.
+메인 데스크톱 컨테이너 (`/desktop` 라우트). 모든 Window, AppIcon, Dock을 관리.
 
-**Props**: 없음 (전역 상태 사용)
+**Props**:
+```typescript
+interface DesktopProps {
+  posts: BlogPost[];
+}
+```
 
 **Features**:
 - Zustand store에서 windows 배열 읽기
-- Window 렌더링 (z-index 순서대로)
-- AppIcon 배치
-- MissionControl 관리
+- Window 렌더링 (열려 있고 최소화되지 않은 창만, showDesktop/MissionControl 중에는 숨김)
+- `createAppRegistry(posts, openReader)`로 앱 레지스트리 생성 → AppIcon/Dock에 사용
+- AppIcon 배치 (`DEFAULT_DOCK_ORDER`에서 finder/terminal 제외 + `/`로 가는 "Blog" 링크)
+- MenuBar, MissionControl, Dock, QuickSearch 렌더링
+- `useGlobalShortcuts`: Cmd/Ctrl+K → QuickSearch, Ctrl+` → MissionControl
+- `useHashNavigation`: `#post-<id>` 해시로 포스트 Window 열기
 
 **Example**:
 ```tsx
-export default function HomePage() {
-  return <Desktop />;
+// app/desktop/page.tsx
+export default async function DesktopPage() {
+  const posts = await getAllPosts();
+  return <main><Desktop posts={posts} /></main>;
 }
 ```
 
@@ -34,28 +44,27 @@ export default function HomePage() {
 **Props**:
 ```typescript
 interface WindowProps {
-  id: WindowId;
-  title: string;
-  icon?: React.ReactNode;
-  content: React.ReactNode;
-  onClose?: () => void;
+  window: DesktopWindow;  // desktop-store의 창 상태 (id, title, icon, content, position, size ...)
+  constraintsRef?: React.RefObject<HTMLDivElement | null>;  // 드래그 범위
 }
 ```
 
+`React.memo`로 감싸서 export.
+
 **Features**:
-- framer-motion drag & dragControls
-- Resize handle (bottom-right corner)
+- framer-motion drag & dragControls (Title Bar에서 드래그 시작)
+- Resize handle (bottom-right corner, 최소 400×300)
 - Traffic light buttons (close, minimize, maximize)
 - z-index auto-increment on focus
-- Position/size persistence (future: LocalStorage)
+- Position/size persistence (desktop-store `windowStates` → LocalStorage)
 
-**Usage**:
+**Usage** (Window는 직접 렌더링하지 않고 store에 등록):
 ```typescript
 openWindow({
-  id: "post-ai-intro",
-  title: "Introduction to AI",
-  icon: <Bot className="w-8 h-8" />,
-  content: <PostReader post={post} />,
+  id: `post-${post.id}`,
+  title: post.slug,
+  icon: <Bot className="w-8 h-8 text-zinc-500" />,
+  content: <PostReader post={post} posts={posts} onTagClick={() => {}} onNavigatePost={openReader} />,
 });
 ```
 
@@ -63,17 +72,22 @@ openWindow({
 
 ### MenuBar (`components/desktop/MenuBar.tsx`)
 
-화면 최상단 메뉴바 (macOS 스타일).
+화면 최상단 메뉴바 (macOS 스타일, 높이 32px). `/desktop`에서 사용.
+
+**Props**:
+```typescript
+interface MenuBarProps {
+  onTerminalClick?: () => void;
+  onSearchClick?: () => void;
+  isTerminalOpen?: boolean;
+}
+```
 
 **Features**:
-- Logo (좌측)
-- Clock (우측)
-- Dark mode toggle (우측)
-- System info (future)
+- 좌측: AliceOS 로고, Mission Control / Dock 토글 / Quick Search / Terminal 버튼
+- 우측: Wifi·Battery 아이콘, Clock (마운트 후 렌더링, hydration 대응), Dark mode toggle (`next-themes` `useTheme`), Show Desktop 토글
 
-**Future**:
-- Menu dropdowns (File, Edit, View, etc.)
-- Spotlight search (Cmd+K)
+블로그 페이지(`/`, `/post/...`)는 별도의 `BlogMenuBar`를 사용 (아래 Blog Components 참고).
 
 ---
 
@@ -86,22 +100,21 @@ openWindow({
 interface AppIconProps {
   title: string;
   icon: React.ReactNode;
-  onDoubleClick: () => void;
-  position?: { x: number; y: number };
+  onClick: () => void;
 }
 ```
 
 **Features**:
-- Double-click to open app
-- Grid snap (future)
-- Draggable position (future)
+- 클릭(single click)으로 앱 열기
+- Hover/tap scale 애니메이션 (framer-motion)
+- Desktop에서 2열 grid로 배치
 
 **Example**:
 ```tsx
 <AppIcon
-  title="AI Research"
-  icon={<Bot className="w-16 h-16" />}
-  onDoubleClick={() => openFinder(["ai"])}
+  title={app.title}
+  icon={app.icon}
+  onClick={() => openWindow({ id: app.id, title: app.title, icon: app.icon, content: app.content })}
 />
 ```
 
@@ -109,16 +122,60 @@ interface AppIconProps {
 
 ### MissionControl (`components/desktop/MissionControl.tsx`)
 
-모든 열린 Window 썸네일 뷰 (Cmd+` 토글).
+모든 열린 Window 썸네일 뷰 (Ctrl+` 또는 MenuBar 버튼으로 토글).
+
+**Props**: 없음 (desktop-store의 `missionControlOpen`, `windows` 사용)
 
 **Features**:
-- Window 썸네일 그리드
-- 클릭으로 Window 활성화
-- ESC로 닫기
+- Window 카드 그리드 (타이틀 + 아이콘)
+- 클릭으로 Window 활성화 (`bringToFront`) 후 닫힘
+- 배경 클릭 또는 X 버튼으로 닫기
+- 열린 창이 없으면 "No open windows" 표시
 
-**Future**:
-- Window 크기 조정
-- Drag to reorder
+---
+
+### Dock (`components/desktop/Dock.tsx`)
+
+화면 하단 Dock (macOS 스타일 magnification).
+
+**Props**:
+```typescript
+interface DockProps {
+  appRegistry: Record<AppId, DockApp>;
+}
+```
+
+**Features**:
+- `DEFAULT_DOCK_ORDER` 순서로 앱 아이콘 표시
+- 아이콘 클릭: 미실행 → 열기 / 최소화 → 복원 / 활성 → 최소화 / 비활성 → 앞으로
+- 실행 중 표시 점 (최소화 시 주황색)
+- `dockOpen` (desktop-store)으로 표시/숨김, spring 애니메이션
+- 마우스 X 좌표를 `MotionValue`로 추적 (re-render 없음)
+
+---
+
+### DockIcon (`components/desktop/DockIcon.tsx`)
+
+Dock 개별 아이콘 (`forwardRef`).
+
+**Props**:
+```typescript
+interface DockIconProps {
+  app?: DockApp;
+  window?: DesktopWindow;
+  isMinimized?: boolean;
+  isRunning?: boolean;
+  mouseX: MotionValue<number | null>;
+  iconCenterX?: number;   // 미리 측정한 아이콘 중심 X
+  onClick?: () => void;
+  onMount?: (element: HTMLButtonElement) => void;
+  onUnmount?: () => void;
+}
+```
+
+**Features**:
+- `useTransform` + `calculateMagnification()` (`lib/utils/magnification.ts`, quadratic falloff, `dock` 토큰의 maxScale/effectRadius)로 확대
+- Hover tooltip
 
 ---
 
@@ -134,23 +191,25 @@ interface FinderAppProps {
   posts: BlogPost[];
   initialPath?: string[];      // 초기 폴더 경로
   rootPath?: string[];          // 표시할 루트 경로 (필터링)
-  onOpenPost?: (post: BlogPost) => void;
+  onOpenPost: (post: BlogPost) => void;
 }
 ```
 
 **Features**:
-- Toolbar (뒤로가기, 앞으로가기, 경로 breadcrumb)
+- Toolbar (모바일 Sidebar 토글, 뒤로/앞으로 버튼(현재 disabled placeholder), 경로 breadcrumb, tag filter 표시)
 - Sidebar (폴더 네비게이션)
 - PostList (파일/폴더 트리)
-- PostReader (선택된 포스트 미리보기)
+- 포스트 열기는 `onOpenPost`로 위임 (Desktop이 PostReader Window를 엶)
+- 트리 표시용으로 `path`에서 rootPath를 제거하되 `post.id`는 그대로 유지 (POST_MAP 조회용)
 
 **rootPath 동작**:
 ```typescript
-// Desktop.tsx
+// lib/app-registry.tsx ("ai-blog" 앱)
 <FinderApp
   posts={posts}
   initialPath={["ai"]}
   rootPath={["ai"]}  // "ai" 폴더 아래만 표시
+  onOpenPost={onOpenPost}
 />
 ```
 
@@ -169,13 +228,16 @@ interface PostListProps {
   selectedPostId: string | null;
   searchTerm: string;
   onSearchChange: (term: string) => void;
+  currentPath: string[];
+  rootPath: string[];
 }
 ```
 
 **Features**:
-- 폴더/파일 트리 렌더링
-- 검색 필터 (slug, tags)
-- 키보드 네비게이션 (↑↓ 이동, → 펼치기, ← 접기, Enter 열기)
+- 폴더/파일 트리 렌더링 (`buildPostTree`)
+- 검색 필터 (slug, title, description, tags) + `#tag` 문법 (`usePostSearch`)
+- 매칭 텍스트 하이라이트 (`lib/utils/highlight.tsx`), 검색 결과가 있는 폴더 자동 펼침
+- 키보드 네비게이션 (`useTreeNavigation`: ↑↓ 이동, → 펼치기, ← 접기, Enter 열기)
 - 폴더 펼침/접기 상태 관리
 - Click/double-click 구분 (200ms timeout)
 
@@ -188,7 +250,7 @@ interface PostListProps {
 - `ArrowRight`: 폴더 펼치기
 - `ArrowLeft`: 폴더 접기
 - `Enter`: 파일 열기 / 폴더 토글
-- `Space`: 항목 선택
+- `Space`: 파일 선택 / 폴더 토글
 
 ---
 
@@ -200,25 +262,28 @@ interface PostListProps {
 ```typescript
 interface PostReaderProps {
   post: BlogPost;
-  onTagClick?: (tag: string) => void;
+  posts: BlogPost[];                          // 관련 글 / 이전·다음 글 계산용
+  onTagClick: (tag: string) => void;
+  onNavigatePost?: (post: BlogPost) => void;  // 관련 글·이전/다음 클릭 시
 }
 ```
 
+Desktop Window와 `/post/[...id]` 페이지 양쪽에서 사용.
+
 **Features**:
-- Frontmatter 표시 (title, date, description, tags)
+- Header: title, date, readingTime
 - MDX content lazy-loading (POST_MAP 사용)
-- Tag 클릭 → 검색 필터 적용 (future)
+- 하단 해시태그 (클릭 → `onTagClick`)
+- 공유 버튼: 링크 복사 (`useCopyToClipboard`), 새 창에서 열기 (`/post/<id>`)
+- 관련 글 (태그 공유, 최대 3개)
+- 같은 카테고리(동일 `path`) 내 이전/다음 글 네비게이션
+- 링크는 `/post/<id>` href를 갖되, 일반 클릭은 `onNavigatePost`로 처리 (Cmd/Ctrl+클릭은 새 탭)
 
 **MDX Loading**:
 ```typescript
-const MDXContent = POST_MAP[post.id];
-if (!MDXContent) return <ErrorBoundary />;
+const MDXContent = POST_MAP[post.id];  // next/dynamic, ssr: false
 
-return (
-  <Suspense fallback={<LoadingSpinner />}>
-    <MDXContent />
-  </Suspense>
-);
+{MDXContent ? <MDXContent /> : <div>Content not found for id: {post.id}</div>}
 ```
 
 ---
@@ -230,15 +295,129 @@ Finder 좌측 폴더 네비게이션.
 **Props**:
 ```typescript
 interface SidebarProps {
-  folders: string[];              // 폴더 목록
+  posts: BlogPost[];               // 폴더 트리를 posts에서 계산
   currentPath: string[];
   onNavigate: (path: string[]) => void;
+  selectedPath: string[];
+  rootPath?: string[];
 }
 ```
 
 **Features**:
+- 폴더 트리 (자체 펼침/접기 상태)
 - 폴더 클릭 → currentPath 변경
-- 현재 폴더 하이라이트
+- 현재 폴더 하이라이트 (`aria-current`)
+- "All posts" 항목
+
+---
+
+## Blog Components
+
+블로그 뷰(`/`, `/post/[...id]`)에서 사용하는 컴포넌트. Desktop과 달리 Window 없이 일반 페이지로 렌더링.
+
+### BlogHome (`components/blog/BlogHome.tsx`)
+
+`/` 메인 페이지. `app/page.tsx`(Server)가 `getAllPosts()` 결과를 `posts`로 전달.
+
+**Props**: `{ posts: BlogPost[] }`
+
+**Features**:
+- 포스트 목록 + 검색어 필터 + 페이지네이션, 카드 링크는 `/post/<id>`
+- CategorySidebar로 카테고리 필터
+- BlogMenuBar, QuickSearch, TerminalModal, CalendarModal
+- `useGlobalShortcuts`: Cmd/Ctrl+K → QuickSearch, Ctrl+` → TerminalModal
+
+### BlogMenuBar (`components/blog/BlogMenuBar.tsx`)
+
+블로그 페이지용 상단 메뉴바.
+
+**Props**:
+```typescript
+interface BlogMenuBarProps {
+  onTerminalClick?: () => void;
+  onSearchClick?: () => void;
+  onCalendarClick?: () => void;
+  isTerminalOpen?: boolean;
+  isCalendarOpen?: boolean;
+}
+```
+
+### CategorySidebar (`components/blog/CategorySidebar.tsx`)
+
+`posts`의 `path`로 카테고리 트리(이름, 경로, 글 개수)를 만들어 표시.
+
+**Props**:
+```typescript
+interface CategorySidebarProps {
+  posts: BlogPost[];
+  currentPath?: string[];            // 현재 포스트의 카테고리 경로 (빈 배열 = 메인)
+  selectedCategory: string[] | null;
+  onSelectCategory: (category: string[] | null) => void;
+  onBack?: () => void;
+  className?: string;
+}
+```
+
+### Post Page (`app/post/[...id]/page.tsx`)
+
+Client Component. `/api/posts`를 fetch한 뒤 `PostReader`를 CategorySidebar, BlogMenuBar와 함께 렌더링.
+- `viewMode: 'post' | 'list'` — 카테고리 선택 시 같은 페이지에서 목록 뷰(페이지당 10개)로 전환
+- 포스트 이동 시 `history.replaceState`로 URL만 교체 (SPA, 새로고침 없음)
+
+---
+
+## Shared Components
+
+### QuickSearch (`components/quick-search/QuickSearch.tsx`)
+
+Cmd/Ctrl+K 검색 팔레트. Desktop과 블로그 페이지 양쪽에서 사용.
+
+**Props**:
+```typescript
+interface QuickSearchProps {
+  isOpen: boolean;
+  onClose: () => void;
+  posts: BlogPost[];
+  onOpenPost: (post: BlogPost) => void;
+}
+```
+
+**Features**:
+- Fuse.js fuzzy search (최대 10개), `#tag`로 시작하면 태그 검색, 빈 입력 시 최근 8개
+- ↑↓ 이동, Enter 열기, Esc 닫기
+
+### Modals (`components/modals/`)
+
+블로그 페이지에서 앱을 모달로 띄우는 래퍼.
+- `TerminalModal`: `{ isOpen, onClose, posts }` → TerminalApp
+- `CalendarModal`: `{ isOpen, onClose, posts, onOpenPost }` → CalendarApp
+
+---
+
+## App Components
+
+`lib/app-registry.tsx`의 `createAppRegistry()`가 각 앱을 `React.lazy` + `Suspense`로 감싸 `DockApp`(`id`, `title`, `icon`, `content`, `isPinned`, `category`)으로 등록.
+
+| AppId | Title | Component |
+|-------|-------|-----------|
+| `finder` | Finder | `FinderApp` (rootPath 없음) |
+| `ai-blog` / `trpg-blog` / `dev-blog` | AI Research / TRPG Scenarios / Dev Log | `FinderApp` (rootPath `ai` / `trpg` / `dev`) |
+| `terminal` | Terminal | `TerminalApp` (`posts?`) |
+| `settings` | Settings | `SettingsApp` |
+| `resume` | About | `ResumeApp` |
+| `calendar` | Calendar | `CalendarApp` (`posts`, `onOpenPost`) |
+| `bookmarks` | Bookmarks | `BookmarksApp` (`posts`, `onOpenPost`) |
+
+### SettingsApp (`components/settings/`)
+
+`SettingsApp.tsx`가 카테고리 사이드바(General, Appearance, Fonts, Animations, Language, Reset)를 렌더링하고, 각 섹션은 `GeneralSettings`, `AppearanceSettings`, `FontSettings`, `AnimationSettings`, `LanguageSettings`, `ResetSettings`로 분리. 값은 `settings-store`, 테마 적용은 `next-themes`의 `setTheme`. 공용 타입/번역 헬퍼는 `types.ts` (`SettingsSectionProps`, `t`).
+
+### TerminalApp (`components/terminal/TerminalApp.tsx`)
+
+명령어는 `lib/terminal/commands.ts`의 `registerCommand()` 레지스트리에 등록:
+- `commands/basic.ts`: `help`, `about`, `clear`, `echo`, `date`
+- `commands/blog.ts`: `ls`, `search`, `cat`, `tags`
+- `commands/system.ts`: `theme <light|dark>` (`terminal-theme-change` 이벤트 dispatch)
 
 ---
 
@@ -249,18 +428,18 @@ interface SidebarProps {
 범용 버튼 컴포넌트 (CVA 기반).
 
 **Variants**:
-- `default`: 기본 스타일
-- `primary`: 파란색 배경
-- `secondary`: 회색 배경
+- `default`: accent 배경 (기본값)
+- `secondary`: surface 배경
 - `ghost`: 투명 배경
-- `danger`: 빨간색 배경
 - `outline`: 테두리만
+- `destructive`: 빨간색 배경
+- `link`: 링크 스타일 (underline on hover)
 
-**Sizes**: `xs`, `sm`, `md`, `lg`
+**Sizes**: `sm`, `md` (기본값), `lg`, `icon`
 
 **Example**:
 ```tsx
-<Button variant="primary" size="md" onClick={handleClick}>
+<Button variant="default" size="md" onClick={handleClick}>
   Click me
 </Button>
 ```
@@ -270,6 +449,8 @@ interface SidebarProps {
 ### Card (`components/ui/Card.tsx`)
 
 카드 레이아웃 컴포넌트.
+
+**Variants**: `default`, `elevated`, `interactive` / **Padding**: `none`, `sm`, `md` (기본값), `lg`
 
 **Sub-components**:
 - `<Card>`: 메인 컨테이너
@@ -300,19 +481,19 @@ macOS 스타일 창 컨트롤 버튼.
 
 **Props**:
 ```typescript
-interface TrafficLightButtonProps {
-  variant: "close" | "minimize" | "maximize";
-  onClick?: () => void;
-  isMaximized?: boolean;  // maximize 버튼만 사용
+interface TrafficLightButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "close" | "minimize" | "maximize";  // 기본값 "close"
+  showIcon?: boolean;                           // 기본값 true
 }
 ```
 
-**Colors**:
-- `close`: 빨간색 (#FF5F57)
-- `minimize`: 노란색 (#FFBD2E)
-- `maximize`: 초록색 (#28CA42)
+**Colors** (Tailwind):
+- `close`: `bg-red-500`
+- `minimize`: `bg-yellow-500`
+- `maximize`: `bg-green-500`
 
-**Hover**: 아이콘 표시 (×, −, +)
+**Hover**: 아이콘 표시 (× / − / □)
 
 ---
 
@@ -320,7 +501,9 @@ interface TrafficLightButtonProps {
 
 로딩 스피너 컴포넌트.
 
-**Sizes**: `sm`, `md`, `lg`
+macOS 스타일 12-bar 스피너.
+
+**Props**: `size?: "sm" | "md" | "lg"` (기본값 `md`), `message?: string`
 
 **Example**:
 ```tsx
@@ -333,10 +516,12 @@ interface TrafficLightButtonProps {
 
 에러 경계 컴포넌트 (React Error Boundary).
 
+**Props**: `children`, `fallback?: React.ReactNode` (지정 시 기본 UI 대신 표시)
+
 **Features**:
 - 에러 캐치 및 fallback UI 표시
-- 에러 로그 출력
-- Retry 버튼
+- 에러 로그 출력 (`componentDidCatch`), 개발 모드에서는 에러 메시지 표시
+- "Try Again"(상태 리셋) / "Reload Page" 버튼
 
 **Usage**:
 ```tsx
@@ -347,19 +532,73 @@ interface TrafficLightButtonProps {
 
 ---
 
+### Badge (`components/ui/Badge.tsx`)
+
+태그/상태 표시용 배지 (CVA).
+
+**Variants**: `primary` (기본값), `success`, `warning`, `error`, `neutral`
+
+---
+
+### Input (`components/ui/Input.tsx`)
+
+텍스트 입력 (CVA, `forwardRef`).
+
+**Variants**: `default`, `error`, `success` / **Sizes**: `sm`, `md` (기본값), `lg`
+
+---
+
+### Dropdown (`components/ui/Dropdown.tsx`)
+
+Radix `Popover` 기반 선택 드롭다운.
+
+**Props**:
+```typescript
+interface DropdownProps {
+  options: { value: string; label: string; disabled?: boolean }[];
+  value?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  className?: string;
+  variant?: "default" | "ghost";
+  size?: "sm" | "md" | "lg";
+}
+```
+
+---
+
+### ToggleSwitch (`components/ui/ToggleSwitch.tsx`)
+
+macOS 스타일 토글 스위치.
+
+**Props**:
+```typescript
+interface ToggleSwitchProps {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled?: boolean;
+  size?: "sm" | "md";
+  className?: string;
+  "aria-label"?: string;
+}
+```
+
+> `components/ui/index.ts`는 Button, Card, TrafficLightButton, ErrorBoundary, LoadingSpinner, ToggleSwitch만 re-export. Badge, Input, Dropdown은 개별 파일에서 import.
+
+---
+
 ## MDX Components (`components/mdx-components.tsx`)
 
-MDX 파일에서 사용 가능한 커스텀 컴포넌트.
+MDX 파일에서 사용 가능한 커스텀 컴포넌트 (`MDXComponents`). 루트의 `mdx-components.tsx`(`useMDXComponents`)가 이를 등록.
 
-**Exported Components**:
-- `<h1>`, `<h2>`, `<h3>`: 헤딩 (anchor 링크 추가)
+**Overridden Elements**:
+- `<h1>`, `<h2>`, `<h3>`: 헤딩 스타일
 - `<p>`: 단락
-- `<a>`: 링크 (외부 링크는 `target="_blank"`)
-- `<ul>`, `<ol>`, `<li>`: 리스트
-- `<code>`: 인라인 코드
-- `<pre>`: 코드 블록 (Syntax Highlighting)
-- `<blockquote>`: 인용구
-- `<img>`: 이미지 (Next.js Image 전환 예정)
+- `<pre>`: 코드 블록 + 복사(Copy) 버튼
+
+**Custom Components**:
+- `<Alert title? type?="info" | "warning" | "error">`: 알림 박스
+- `<Stat value label />`: 수치 강조 표시
 
 **Example Usage in MDX**:
 ```mdx
@@ -384,8 +623,8 @@ const foo = "bar";
 
 ### Keyboard Navigation
 - PostList: ↑↓←→ navigation
-- Window: Tab focus management
-- MissionControl: ESC to close
+- QuickSearch: ↑↓ / Enter / Esc
+- Global: Cmd/Ctrl+K (Quick Search), Ctrl+` (Mission Control / Terminal)
 
 ### ARIA Attributes
 - `role="grid"` on PostList table

@@ -4,38 +4,82 @@
 
 ```
 app/                      # Next.js App Router
-├── layout.tsx           # Root layout (fonts, metadata)
-├── page.tsx             # Homepage (renders Desktop)
-└── loading.tsx          # Global loading state
+├── layout.tsx           # Root layout (fonts, metadata, ThemeProvider)
+├── page.tsx             # `/` - Blog home (renders BlogHome)
+├── loading.tsx          # Global loading state
+├── desktop/
+│   ├── page.tsx         # `/desktop` - Desktop environment (renders Desktop)
+│   └── loading.tsx
+├── post/
+│   ├── [...id]/page.tsx # `/post/<id>` - Client-side post reader page
+│   └── loading.tsx
+└── api/posts/route.ts   # GET /api/posts → BlogPost[] (JSON)
 
 components/
+├── blog/                # Blog (non-desktop) pages
+│   ├── BlogHome.tsx     # `/` main page (post list, categories, pagination)
+│   ├── BlogMenuBar.tsx  # Top menu bar for blog pages
+│   └── CategorySidebar.tsx # Category tree sidebar
 ├── desktop/             # Desktop environment
 │   ├── Desktop.tsx      # Main desktop container
 │   ├── Window.tsx       # Draggable/resizable windows
 │   ├── MenuBar.tsx      # Top menu bar
 │   ├── AppIcon.tsx      # Desktop app icons
-│   └── MissionControl.tsx # Window overview (Cmd+`)
+│   ├── Dock.tsx         # Bottom Dock (magnification)
+│   ├── DockIcon.tsx     # Individual Dock icon
+│   └── MissionControl.tsx # Window overview (Ctrl+`)
 ├── finder/              # Finder (blog explorer)
 │   ├── FinderApp.tsx    # Main Finder container
 │   ├── PostList.tsx     # File/folder tree view
 │   ├── PostReader.tsx   # MDX post viewer
 │   └── Sidebar.tsx      # Folder navigation
+├── settings/            # Settings app (SettingsApp + *Settings sections)
+├── terminal/TerminalApp.tsx
+├── calendar/CalendarApp.tsx
+├── bookmarks/BookmarksApp.tsx
+├── resume/ResumeApp.tsx # "About" app
+├── quick-search/QuickSearch.tsx # Cmd/Ctrl+K search palette (Fuse.js)
+├── modals/              # TerminalModal, CalendarModal (blog pages)
+├── providers/
+│   └── ThemeProvider.tsx # next-themes provider + sonner Toaster
 ├── ui/                  # Reusable UI components
+│   ├── Badge.tsx        # Tag/status badge
 │   ├── Button.tsx       # Button with variants
 │   ├── Card.tsx         # Card layouts
+│   ├── Dropdown.tsx     # Select dropdown (Radix Popover)
+│   ├── ErrorBoundary.tsx
+│   ├── Input.tsx
+│   ├── LoadingSpinner.tsx
+│   ├── ToggleSwitch.tsx # macOS-style switch
 │   └── TrafficLightButton.tsx # macOS window controls
 └── mdx-components.tsx   # MDX custom components
 
 content/blog/            # MDX blog posts
-└── <domain>/<topic>/<subtopic>/post-name.mdx
+└── <domain>/<category>/<slug>.mdx   # e.g. ai/img/comfyui-nodes-post-1.mdx
+
+hooks/
+├── useCopyToClipboard.ts # Clipboard copy + `copied` state
+├── useGlobalShortcuts.ts # Cmd/Ctrl+K, Ctrl+`, Escape
+├── useHashNavigation.ts  # `#post-<id>` hash → open post
+├── usePostSearch.ts      # Search term parsing (#tag syntax)
+└── useTreeNavigation.ts  # Tree keyboard navigation
 
 lib/
-├── posts.ts             # Post utilities (getAllPosts)
+├── posts.ts             # Post utilities (getAllPosts) + BlogPost/TreeNode types
 ├── tree-utils.ts        # Tree building (buildPostTree)
 ├── post-map.ts          # Auto-generated MDX imports
-├── design-tokens.ts     # Design system utilities
+├── app-registry.tsx     # App definitions (AppId, createAppRegistry, DEFAULT_DOCK_ORDER)
+├── design-tokens.ts     # Design system utilities (cn, dock tokens, ...)
+├── terminal/
+│   ├── commands.ts      # Command registry (registerCommand, executeCommand)
+│   ├── types.ts
+│   └── commands/        # basic.ts, blog.ts, system.ts
+├── utils/
+│   ├── highlight.tsx    # Search match highlighting
+│   └── magnification.ts # Dock magnification math
 └── stores/
-    └── desktop-store.ts # Global Zustand store
+    ├── desktop-store.ts  # Desktop/window Zustand store
+    └── settings-store.ts # User preferences Zustand store
 
 scripts/
 └── generate-post-map.ts # Post map generator script
@@ -47,7 +91,7 @@ docs/                    # Documentation
 ├── architecture.md      # This file
 └── components.md        # Component guide
 
-public/fonts/            # Local fonts (Pretendard, Hack)
+public/fonts/            # Local fonts (Pretendard Regular subset, Hack)
 ```
 
 ---
@@ -65,17 +109,18 @@ Next.js MDX has two render contexts:
 - `lib/posts.ts` uses `gray-matter` to parse frontmatter
 - Returns `BlogPost[]` with metadata only
 - Used for: List views, search, filtering
+- Also served as JSON by `app/api/posts/route.ts` (used by the client-side `/post/[...id]` page)
 
 #### Pipeline 2: Component Rendering (Client)
 - `scripts/generate-post-map.ts` generates dynamic import map
-- `lib/post-map.ts` exports `POST_MAP` with lazy-loaded MDX
+- `lib/post-map.ts` exports `POST_MAP` with lazy-loaded MDX (`next/dynamic`, `ssr: false`)
 - Used for: Rendering full post content in `<PostReader>`
 
 ### Critical Rules
 1. After adding/moving/renaming MDX files, run `pnpm run generate:posts`
 2. Server Components can import MDX directly
 3. Client Components must use `POST_MAP`
-4. MDX files live in `content/blog/<domain>/<topic>/post-name.mdx`
+4. MDX files live in `content/blog/<domain>/<category>/<slug>.mdx`
 
 ---
 
@@ -107,34 +152,70 @@ interface DesktopState {
   // Window management
   windows: DesktopWindow[]
   activeWindowId: WindowId | null
-  nextZIndex: number
+  nextZIndex: number                      // 100 → wraps at 10000
+
+  // Persisted window states (position, size, min/max)
+  windowStates: Record<WindowId, WindowState>
 
   // UI state
   missionControlOpen: boolean
   showDesktop: boolean
+  dockOpen: boolean
 
-  // Toast notifications
-  toast: { message: string; type: "error" | "info" } | null
+  // Toast notifications (sonner `toast.info` / `toast.error`)
+  showToast: (message, type?: "error" | "info") => void
 
   // Actions
   openWindow: (window) => void
-  closeWindow: (id) => void
+  closeWindow: (id) => void               // saves state to windowStates
   minimizeWindow: (id) => void
-  toggleMaximize: (id) => void
+  toggleMaximize: (id) => void            // fills screen minus 32px MenuBar (and 80px Dock if open)
   bringToFront: (id) => void
   updateWindowSize: (id, size) => void
   updateWindowPosition: (id, position) => void
+  toggleMissionControl: () => void
+  setMissionControl: (isOpen) => void
+  toggleShowDesktop: () => void
+  resetWindowStates: () => void           // clear saved states
+  resetAllWindows: () => void             // close all windows + clear states
+  toggleDock: () => void
+  setDock: (isOpen) => void
 }
 ```
 
+**Persistence**: `persist` middleware, LocalStorage key `alice-desktop-storage`. `partialize` keeps only `windowStates` (`windows` holds React nodes and is not persisted).
+
+**Store:** `lib/stores/settings-store.ts`
+
+```typescript
+interface SettingsState {
+  theme: "light" | "dark" | "system"      // preference only; DOM handled by next-themes
+  fontSize: number                        // → --font-size-base
+  animationsEnabled: boolean              // → --motion-reduce
+  language: "ko" | "en"
+  windowDefaultWidth: number
+  windowDefaultHeight: number
+  autoSave: boolean
+  // setters + resetAllSettings()
+}
+```
+
+**Persistence**: LocalStorage key `aliceos-settings`.
+
+### Theme (next-themes)
+
+- `components/providers/ThemeProvider.tsx` wraps the app with `next-themes` (`attribute="class"`, `defaultTheme="system"`, `enableSystem`) and also mounts the sonner `<Toaster>`
+- Components use `useTheme()` (`theme`, `resolvedTheme`, `setTheme`), e.g. the MenuBar theme toggle
+- `<html>` has `suppressHydrationWarning`
+
 ### Local State (React useState)
 
-**Finder state:**
+**FinderApp state:**
 - `currentPath`: Current folder path
 - `selectedPostId`: Selected post for highlighting
-- `selectedNodePath`: Keyboard navigation focus
-- `expandedFolders`: Set of expanded folder paths
-- `searchTerm`: Search query
+- `tagFilter`: Active tag filter (tag mode)
+- `searchTerm`: Search query (persisted across folder navigation)
+- `isSidebarOpen`: Mobile sidebar toggle
 
 **PostList state:**
 - `expandedFolders`: Tree expansion state
@@ -150,18 +231,21 @@ interface DesktopState {
 interface TreeNode {
   type: 'folder' | 'file'
   name: string
-  fullPath: string          // 'ai/img/comfyui/nodes'
+  fullPath: string          // 'ai/img'
   children?: TreeNode[]      // Only for folders
-  post?: BlogPost            # Only for files
+  post?: BlogPost            // Only for files
 }
 
 interface BlogPost {
-  id: string                 // 'ai/img/comfyui/nodes/post-1'
-  slug: string               // 'post-1'
-  path: string[]             // ['ai', 'img', 'comfyui', 'nodes']
+  id: string                 // 'ai/img/comfyui-nodes-post-1'
+  slug: string               // 'comfyui-nodes-post-1'
+  path: string[]             // ['ai', 'img']
   frontmatter: BlogPostFrontmatter
+  readingTime: string        // e.g. '5 min read' (reading-time)
 }
 ```
+
+Both types are defined in `lib/posts.ts`.
 
 ### Tree Building (`lib/tree-utils.ts`)
 
@@ -182,16 +266,18 @@ buildPostTree(posts: BlogPost[]): TreeNode[]
 
 1. **Creation**: `openWindow()` in desktop-store
    - Check if window exists (by id)
-   - If exists: bring to front
-   - If new: create with `zIndex = nextZIndex++`
-   - Limit: 5 post windows max
+   - If exists: update props, un-minimize, bring to front
+   - If new: create with `zIndex = nextZIndex++` (wraps back to 100 at 10000)
+   - Restores saved position/size from `windowStates`, otherwise random position within safe bounds (MenuBar/Dock margins)
+   - Limit: 5 post windows max (`post-*` IDs) → sonner error toast
 
 2. **Management**:
    - Drag: framer-motion `drag` + `dragControls`
-   - Resize: pointer events on bottom-right handle
+   - Resize: pointer events on bottom-right handle (min 400×300)
    - Z-index: Auto-increment on focus
+   - Position/size/min/max changes are written to `windowStates` (persisted)
 
-3. **Cleanup**: `closeWindow(id)` removes from store
+3. **Cleanup**: `closeWindow(id)` saves state to `windowStates`, then removes from store
 
 ### Window Props
 
@@ -199,7 +285,7 @@ buildPostTree(posts: BlogPost[]): TreeNode[]
 interface DesktopWindow {
   id: WindowId                    // Unique identifier
   title: string                   // Title bar text
-  icon: React.ReactNode           # Icon in title bar
+  icon: React.ReactNode           // Icon in title bar
   content: React.ReactNode        // Window content
   isOpen: boolean
   isMinimized: boolean
@@ -223,7 +309,9 @@ interface DesktopWindow {
 - `→`: Expand folder
 - `←`: Collapse folder
 - `Enter`: Open file (double-click) / Toggle folder
-- `Space`: Select item
+- `Space`: Select file / Toggle folder
+
+Implemented in `hooks/useTreeNavigation.ts` (listens on the focused PostList container).
 
 **Focus Management:**
 - `selectedNodePath`: Tracks keyboard focus
@@ -234,19 +322,39 @@ interface DesktopWindow {
 
 ## Routing & Navigation
 
-**Single Page Application:**
-- All navigation happens via `openWindow()` in Zustand store
-- No Next.js router navigation
+**Routes:**
+- `/` → `app/page.tsx` (Server) → `<BlogHome posts>`: conventional blog view (CategorySidebar, BlogMenuBar, QuickSearch, TerminalModal/CalendarModal)
+- `/desktop` → `app/desktop/page.tsx` (Server) → `<Desktop posts>`: macOS-style desktop
+- `/post/[...id]` → `app/post/[...id]/page.tsx` (Client): fetches `/api/posts`, renders `<PostReader>` with CategorySidebar/BlogMenuBar; switching posts/categories updates state + `history.replaceState` (no reload)
+- `/api/posts` → `app/api/posts/route.ts`: `getAllPosts()` as JSON
+
+**Inside `/desktop`:**
+- Navigation happens via `openWindow()` in Zustand store (no router navigation)
 - Desktop persists, windows open/close dynamically
+- `#post-<id>` URL hash opens a post window (`useHashNavigation`)
+
+### App Registry (`lib/app-registry.tsx`)
+
+- `AppId`: `finder` | `ai-blog` | `trpg-blog` | `dev-blog` | `terminal` | `settings` | `resume` | `calendar` | `bookmarks`
+- `createAppRegistry(posts, onOpenPost)` → `Record<AppId, DockApp>` (app components lazy-loaded with `React.lazy` + `Suspense`)
+- `DEFAULT_DOCK_ORDER`: Dock icon order (Finder first; `terminal` is not in the Dock, it opens from the MenuBar)
+- Desktop icons = `DEFAULT_DOCK_ORDER` minus `finder` / `terminal`, plus a "Blog" link to `/`
+
+### Global Shortcuts (`hooks/useGlobalShortcuts.ts`)
+
+- `Cmd/Ctrl+K`: Quick Search
+- `` Ctrl+` ``: Mission Control on `/desktop`, Terminal modal on blog pages (`/`, `/post/...`)
+- `Escape`: Close terminal modal
 
 ---
 
 ## Critical Design Decisions
 
-### 1. Why No Server-Side Routing?
+### 1. Why No Router Navigation Inside the Desktop?
 - Desktop metaphor requires persistent UI
 - Window state (position, size) must survive navigation
 - Simpler state management with client-side only
+- (Blog pages `/`, `/post/...` use normal routes for shareable URLs)
 
 ### 2. Why Dual MDX Pipeline?
 - Server Components for metadata extraction (SEO, fast lists)
@@ -262,13 +370,14 @@ interface DesktopWindow {
 ### 4. Why Framer Motion over dnd-kit?
 - Window dragging needs physics/momentum
 - Framer Motion better for desktop metaphor
-- dnd-kit reserved for list reordering (Dock, later)
+- Dock magnification also uses Framer Motion `MotionValue` (no re-render on mouse move)
 
 ---
 
 ## Performance Considerations
 
-- MDX files lazy-loaded via `dynamic()` import
+- MDX files lazy-loaded via `dynamic()` import (`ssr: false`)
+- App components lazy-loaded via `React.lazy` in the app registry
 - Window components memoized with `React.memo`
 - PostList uses `useMemo` for tree building
-- Search/filter operations debounced (future)
+- Dock magnification driven by `MotionValue`/`useTransform` (`lib/utils/magnification.ts`)

@@ -14,7 +14,6 @@ interface UseTreeNavigationProps {
   flatList: FlatNode[];
   selectedNodePath: string | null;
   setSelectedNodePath: (path: string | null) => void;
-  expandedFolders: Set<string>;
   setExpandedFolders: React.Dispatch<React.SetStateAction<Set<string>>>;
   onSelect: (post: BlogPost) => void;
   onOpen: (post: BlogPost) => void;
@@ -29,7 +28,6 @@ export function useTreeNavigation({
   flatList,
   selectedNodePath,
   setSelectedNodePath,
-  expandedFolders,
   setExpandedFolders,
   onSelect,
   onOpen,

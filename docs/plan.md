@@ -262,17 +262,18 @@
 ## 🎨 디자인 개선 아이디어
 
 ### UI/UX
-- [ ] Window 드래그 시 snap grid (정렬 가이드)
-- [ ] Window 간 드래그 앤 드롭
-- [ ] Mission Control 개선 (썸네일 크기 조정)
-- [ ] 로딩 스피너 개선
-- [ ] Error boundary UI 개선
+- [ ] **Window snap grid** (정렬 가이드) ⭐⭐⭐ — 화면 가장자리/다른 창 20px 이내 접근 시 가이드라인 표시 후 자석 정렬. `Window.tsx`의 `onDragEnd` 수정, SVG 가이드라인
+- [ ] **Mission Control 개선** ⭐⭐ — 창 개수에 따른 동적 썸네일 크기, 그리드 최적화, 호버 확대, 썸네일에 창 제목 표시 (`MissionControl.tsx`)
+- [ ] **Menu 드롭다운** — File(New Window/Close), Edit, View(Mission Control/Show Desktop), 단축키 표시
+- [x] 로딩 스피너 개선 (macOS 스타일 12-bar)
+- [x] Error boundary UI 개선 (Try Again/Reload, 개발자 모드)
+- [x] Window 오픈 애니메이션 (fade + scale 0.9 → 1.0)
 
-### 애니메이션
-- [ ] Window 오픈 애니메이션 개선 (genie effect)
-- [ ] Menu 드롭다운 애니메이션
-- [ ] Page transition 애니메이션
-- [ ] Dock 아이콘 bounce 효과
+### 보류 / 제외
+- ~~Genie effect~~ — Framer Motion 좌표 계산 복잡, Canvas/SVG path 필요. 효과 대비 비용 큼
+- ~~Page transition~~ — 현재 구조에 불필요
+- ~~Dock 아이콘 bounce~~ — 체감 효과 적음
+- ~~Window 간 드래그 앤 드롭~~ — 우선순위 낮음
 
 ---
 
