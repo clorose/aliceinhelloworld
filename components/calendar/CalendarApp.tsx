@@ -68,12 +68,14 @@ export function CalendarApp({ posts, onOpenPost }: CalendarAppProps) {
           <button
             onClick={handlePrevMonth}
             className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded"
+            aria-label="Previous month"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={handleNextMonth}
             className="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded"
+            aria-label="Next month"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

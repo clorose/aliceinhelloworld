@@ -5,11 +5,12 @@ import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import "./globals.css";
 
-// Pretendard Variable Font
+// Pretendard Regular Subset only (267KB, 한글 포함)
+// Bold 등은 시스템 폰트로 fallback
 const pretendard = localFont({
-  src: "../public/fonts/PretendardVariable.woff2",
+  src: "../public/fonts/Pretendard-Regular.subset.woff2",
   variable: "--font-pretendard",
-  weight: "100 900",
+  weight: "400",
   display: "swap",
 });
 

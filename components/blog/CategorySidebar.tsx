@@ -65,6 +65,8 @@ const CategoryItem = memo(({
             className={`p-1 rounded transition-colors ${
               isSelected ? "hover:bg-indigo-400" : "hover:bg-zinc-200 dark:hover:bg-zinc-700"
             }`}
+            aria-label={isExpanded ? `Collapse ${category.name}` : `Expand ${category.name}`}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? (
               <ChevronDown className={`w-3 h-3 ${isSelected ? "text-indigo-200" : "text-zinc-400"}`} />
@@ -86,6 +88,8 @@ const CategoryItem = memo(({
               ? "text-indigo-700 dark:text-indigo-300"
               : "text-zinc-700 dark:text-zinc-300"
           }`}
+          aria-label={`View ${category.name} category with ${category.count} posts`}
+          aria-current={isSelected ? "page" : undefined}
         >
           {isExpanded ? (
             <FolderOpen className={`w-4 h-4 ${isSelected ? "text-white" : "text-blue-500"}`} />
@@ -299,6 +303,7 @@ export function CategorySidebar({
           <button
             onClick={onBack}
             className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            aria-label="Go back to previous page"
           >
             <ChevronLeft className="w-4 h-4" />
             Back
@@ -336,6 +341,8 @@ export function CategorySidebar({
               ? "bg-indigo-500 text-white"
               : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
           }`}
+          aria-label={isRootMode ? `View all ${allPostCount} posts` : `View all ${allPostCount} posts in ${currentTopLevel}`}
+          aria-current={selectedCategory === null ? "page" : undefined}
         >
           {isRootMode ? "All Posts" : `All in ${currentTopLevel}`} ({allPostCount})
         </button>
