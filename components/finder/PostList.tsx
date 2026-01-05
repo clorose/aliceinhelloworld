@@ -132,7 +132,6 @@ export function PostList({
     flatList,
     selectedNodePath,
     setSelectedNodePath,
-    expandedFolders,
     setExpandedFolders,
     onSelect,
     onOpen,

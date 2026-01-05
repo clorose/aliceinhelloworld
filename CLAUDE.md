@@ -6,34 +6,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Alice in HelloWorld** is a personal blog and TRPG toolkit presented as a simulated macOS-style desktop environment. The entire application runs as an interactive desktop UI where features (Blog/Finder, Terminal, Settings) operate as draggable, resizable windows.
+**Alice in HelloWorld** is a personal blog and TRPG toolkit. It ships two UIs over the same MDX content:
 
-- **Framework:** Next.js 16 (App Router)
+- **Blog UI** (`/`, `/post/[...id]`) — conventional blog layout: menu bar, category sidebar, post list, reader
+- **Desktop UI** (`/desktop`) — simulated macOS desktop where apps (Finder/Blogs, Terminal, Settings, …) run as draggable, resizable windows
+
+Stack:
+- **Framework:** Next.js 16 (App Router, webpack mode — `next dev --webpack`)
 - **Language:** TypeScript
-- **Styling:** Tailwind CSS 4 (CSS variables for theming)
-- **State Management:** Zustand
-- **Content:** MDX (dual-pipeline architecture - see below)
-- **UI Components:** Framer Motion for animations, Radix UI primitives
-- **Local Fonts:** Pretendard (variable), Hack (monospace)
+- **Styling:** Tailwind CSS 4 + CVA
+- **State:** Zustand (with `persist`)
+- **Theme:** next-themes
+- **Content:** MDX (dual-pipeline architecture — see below)
+- **UI:** Framer Motion, Radix UI Popover, sonner (toasts), Fuse.js (search), lucide-react
+- **Local Fonts:** Pretendard (Regular subset), Hack (monospace)
 
 ## Development Commands
 
 ```bash
-# Development server (runs generate:posts automatically)
-pnpm dev
-
-# Production build (includes post map generation)
-pnpm build
-
-# Start production server
-pnpm start
-
-# Lint code
-pnpm lint
-
-# Manually regenerate post map (required after adding/moving/renaming MDX files)
-pnpm run generate:posts
+pnpm dev                 # Dev server (runs generate:posts first)
+pnpm build               # Production build (includes post map generation)
+pnpm build:analyze       # Build with bundle analyzer
+pnpm start               # Start production server
+pnpm lint                # ESLint
+pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX)
 ```
+
+## Routes
+
+| Route | File | Notes |
+|---|---|---|
+| `/` | `app/page.tsx` → `components/blog/BlogHome.tsx` | Server Component, gets posts via `getAllPosts()` |
+| `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
+| `/post/[...id]` | `app/post/[...id]/page.tsx` | Client Component; fetches `/api/posts`, switches post/list view via `history.replaceState` (SPA) |
+| `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
 
 ## Critical Architecture: Dual-Pipeline MDX System
 
@@ -41,110 +47,46 @@ This is the most important architectural constraint in the codebase. There are T
 
 ### Pipeline 1: Metadata (Server-Side)
 - **File:** `lib/posts.ts`
-- **Purpose:** Extract frontmatter metadata from MDX files
-- **Method:** Uses `fs` + `gray-matter` to read files, `zod` to validate
-- **Output:** `BlogPost[]` with metadata only (title, date, description, tags, path, id)
-- **Usage:** Server Components (`app/page.tsx`)
+- **Method:** `fs` + `gray-matter` to read files, `zod` to validate, `reading-time` for estimates
+- **Output:** `BlogPost[]` — metadata only (id, slug, path, frontmatter, readingTime)
+- **Usage:** `app/page.tsx`, `app/desktop/page.tsx`, `app/api/posts/route.ts`
 
 ### Pipeline 2: Component Rendering (Build-Time)
 - **Generator:** `scripts/generate-post-map.ts`
 - **Output:** `lib/post-map.ts` (auto-generated, NEVER edit manually)
-- **Purpose:** Maps post IDs to `next/dynamic` component imports
-- **Method:** Scans `content/blog/**/*.mdx`, generates dynamic import map
-- **Usage:** Client Components (`components/finder/PostReader.tsx`)
+- **Purpose:** Maps post IDs to `next/dynamic` imports (`ssr: false`)
+- **Usage:** Client Components (`components/finder/PostReader.tsx` via `POST_MAP[post.id]`)
 
 ### Critical Rules
-1. **NEVER manually edit `lib/post-map.ts`** - it's auto-generated
+1. **NEVER manually edit `lib/post-map.ts`** — it's auto-generated
 2. After adding/moving/renaming MDX files, run `pnpm run generate:posts`
-3. Server Components can import MDX directly; Client Components must use `POST_MAP`
-4. MDX files live in `content/blog/<domain>/<topic>/post-name.mdx`
+3. Client Components must render MDX through `POST_MAP`, never by importing `.mdx` directly
+4. MDX files live in `content/blog/<domain>/<category>/<slug>.mdx` (domains: `ai`, `dev`, `trpg`)
+5. Root `mdx-components.tsx` is required by `@next/mdx`; actual components are in `components/mdx-components.tsx`
 
-## State Management Architecture
-
-### Desktop Window System (`lib/stores/desktop-store.ts`)
-Global Zustand store managing the entire desktop environment with **LocalStorage persistence**:
-
-- **Window Management:** Open, close, minimize, maximize, z-index ordering
-- **Window State:** Position, size, pre-maximized state restoration
-- **Window Persistence:** Window positions/sizes saved to LocalStorage and restored on page reload
-- **Active Window:** Focus tracking with `activeWindowId`
-- **Mission Control:** Overview mode for all open windows
-- **Window Limits:** Max 5 post windows (ID pattern: `post-*`)
-- **Toast Notifications:** Global toast system for user feedback
-
-Key methods:
-- `openWindow()` - Creates or reopens a window, restores saved position/size if available
-- `bringToFront()` - Updates z-index, focus, and restores minimized windows
-- `toggleMaximize()` - Full-screen mode (accounts for 32px menu bar)
-- `updateWindowPosition/Size()` - Used by drag/resize handlers, auto-saves to LocalStorage
-- `resetWindowStates()` - Clear all saved window states
-
-**Persistence**: Uses Zustand `persist` middleware to save `windowStates` to LocalStorage under key `alice-desktop-storage`.
-
-### Theme System (`lib/stores/theme-store.ts`)
-Global theme management with **LocalStorage persistence**:
-
-- **Theme Modes:** `'light' | 'dark' | 'system'`
-- **Auto-Detection:** Listens to OS dark mode preference when theme is `'system'`
-- **Persistence:** Theme choice saved to LocalStorage under key `alice-theme-storage`
-- **Class-Based:** Applies theme by adding/removing `dark` class on `<html>` element
-
-Key methods:
-- `setTheme(theme)` - Set theme explicitly
-- `toggleTheme()` - Toggle between light and dark (maintains user choice)
-
-### Window Component (`components/desktop/Window.tsx`)
-- Draggable via Framer Motion `dragControls`
-- Resizable via bottom-right corner handle
-- macOS-style traffic light buttons (red/yellow/green)
-- Memoized to prevent unnecessary re-renders
-
-## Component Architecture
-
-### Desktop Layer (`components/desktop/`)
-- Desktop.tsx, Window.tsx, MenuBar.tsx, MissionControl.tsx, AppIcon.tsx
-
-### Application Layer (`components/finder/`)
-- FinderApp.tsx, PostList.tsx, PostReader.tsx
-
-**Key Finder Features:**
-- Tree structure mirrors `content/blog` folder hierarchy
-- Keyboard navigation: ↑↓ to navigate, → expand, ← collapse, Enter to open
-- **Advanced Search:**
-  - Searches in slug, title, description, and tags
-  - `#tag` syntax for tag filtering (e.g., `#ComfyUI`, `nodes #Chain-of-Thought`)
-  - Yellow highlighting on matched text
-  - Auto-expands folders containing search results
-- Selection states: `selectedPostId` (selected post), `selectedNodePath` (keyboard focus)
-
-See [components.md](docs/components.md) for detailed component API reference.
-
-### Tree Structure System
+## Data Types (`lib/posts.ts`)
 
 ```typescript
+interface BlogPost {
+  id: string                 // 'ai/img/comfyui-nodes-post-1'  (POST_MAP key — never modify)
+  slug: string               // 'comfyui-nodes-post-1'
+  path: string[]             // ['ai', 'img']
+  frontmatter: BlogPostFrontmatter
+  readingTime: string        // '5 min read'
+}
+
 interface TreeNode {
   type: 'folder' | 'file'
   name: string
-  fullPath: string          // 'ai/img/comfyui/nodes'
-  children?: TreeNode[]      // Only for folders
-  post?: BlogPost            // Only for files
-}
-
-interface BlogPost {
-  id: string                 // 'ai/img/comfyui/nodes/post-1'
-  slug: string               // 'post-1'
-  path: string[]             // ['ai', 'img', 'comfyui', 'nodes']
-  frontmatter: BlogPostFrontmatter
+  fullPath: string           // 'ai/img'
+  children?: TreeNode[]      // folders only
+  post?: BlogPost            // files only
 }
 ```
 
-Built by `buildPostTree()` in `lib/tree-utils.ts`.
-
-See [architecture.md](docs/architecture.md) for detailed project structure.
+Tree is built by `buildPostTree()` in `lib/tree-utils.ts`.
 
 ## MDX Frontmatter Schema
-
-Every MDX file in `content/blog/` requires:
 
 ```yaml
 ---
@@ -155,82 +97,75 @@ tags: ["tag1", "tag2"]  # Optional
 ---
 ```
 
-Validated by Zod schema in `lib/posts.ts`. Invalid frontmatter falls back to defaults.
+Validated by Zod in `lib/posts.ts` (extra fields allowed). Invalid frontmatter falls back to defaults.
 
-## Design System
+## State Management
 
-**Principles:**
-- Tailwind CSS 4 + CVA (class-variance-authority) for variants
-- Design tokens in `lib/design-tokens.ts` and `tailwind.config.ts`
-- Reusable components in `components/ui/` (Button, Card, TrafficLightButton)
-- Dark mode support throughout
+### Desktop Store (`lib/stores/desktop-store.ts`)
+Persisted to LocalStorage key `alice-desktop-storage` (only `windowStates` is persisted).
 
-See [architecture.md](docs/architecture.md) for detailed design system documentation.
+- **Windows:** `openWindow`, `closeWindow`, `minimizeWindow`, `toggleMaximize`, `bringToFront`, `updateWindowPosition/Size`
+- **Restore:** `openWindow()` restores saved position/size; `resetWindowStates()` / `resetAllWindows()` clear them
+- **Limits:** Max 5 post windows (ID pattern `post-*`); z-index wraps at 10000
+- **Maximize:** Accounts for 32px menu bar and the Dock (when open)
+- **Desktop UI:** Mission Control, Show Desktop, Dock open state
+- **Toasts:** `showToast()` delegates to sonner
+
+### Settings Store (`lib/stores/settings-store.ts`)
+Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, animations, language (`ko`/`en`), default window size, autoSave.
+
+### Theme
+`components/providers/ThemeProvider.tsx` wraps `next-themes` (`attribute="class"`, default `system`) and mounts the sonner `<Toaster>`. next-themes owns the `dark` class on `<html>`; the settings store only keeps the preference.
+
+## Component Architecture
+
+- `components/blog/` — Blog UI: `BlogHome`, `BlogMenuBar`, `CategorySidebar`
+- `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
+- `components/finder/` — `FinderApp`, `PostList`, `PostReader`, `Sidebar`
+- `components/settings/` — `SettingsApp` + one file per section (`Appearance`, `Font`, `Animation`, `Language`, `General`, `Reset`)
+- `components/{terminal,calendar,bookmarks,resume,quick-search,modals}/` — other apps; modals are used by the Blog UI
+- `components/ui/` — Button, Card, Badge, Input, Dropdown, ToggleSwitch, LoadingSpinner, ErrorBoundary, TrafficLightButton
+
+### App Registry (`lib/app-registry.tsx`)
+`createAppRegistry(posts, openReader)` defines every desktop app (`AppId`: `finder`, `ai-blog`, `trpg-blog`, `dev-blog`, `terminal`, `settings`, `resume`, `calendar`, `bookmarks`) and `DEFAULT_DOCK_ORDER`. Domain blogs are `FinderApp` instances scoped with `rootPath`/`initialPath`. Add new apps here.
+
+### Terminal (`lib/terminal/`)
+Commands split by area in `lib/terminal/commands/{basic,blog,system}.ts`.
+
+### Hooks (`hooks/`)
+- `useGlobalShortcuts` — `⌘/Ctrl+K` Quick Search; ``Ctrl+` `` toggles Mission Control on `/desktop` and the Terminal modal on Blog UI pages; `Esc` closes the terminal
+- `usePostSearch` — `#tag` parsing and post matching
+- `useTreeNavigation` — Finder keyboard navigation (↑↓ move, → expand, ← collapse, Enter open)
+- `useHashNavigation` — open a post from the URL hash on `/desktop`
+- `useCopyToClipboard`
+
+### Finder Search
+- Searches slug, title, description, tags
+- `#tag` syntax for tag filtering (e.g. `#ComfyUI`, `nodes #Chain-of-Thought`)
+- Matched text highlighted (`lib/utils/highlight.tsx`); folders with results auto-expand
+- Selection: `selectedPostId` (selected post), `selectedNodePath` (keyboard focus)
+
+See [architecture.md](docs/architecture.md) and [components.md](docs/components.md) for details.
 
 ## Common Patterns
 
-### Opening a Post Window
+### Opening a Post Window (Desktop)
 ```typescript
 const openReader = useCallback((post: BlogPost) => {
   openWindow({
     id: `post-${post.id}`,
     title: post.slug,
     icon: <Bot className="w-8 h-8 text-zinc-500" />,
-    content: <PostReader post={post} onTagClick={() => {}} />,
+    content: (
+      <PostReader post={post} posts={posts} onTagClick={() => {}} onNavigatePost={openReader} />
+    ),
   });
-}, [openWindow]);
+}, [openWindow, posts]);
 ```
-
-### Filtering Posts by RootPath
-```typescript
-// Desktop.tsx passes rootPath to Finder
-<FinderApp
-  posts={posts}
-  initialPath={["ai"]}
-  rootPath={["ai"]}     // Only show 'ai' subtree
-  onOpenPost={openReader}
-/>
-```
-
-### Tree Expansion
-```typescript
-const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
-
-const toggleFolder = (path: string) => {
-  setExpandedFolders(prev => {
-    const next = new Set(prev);
-    if (next.has(path)) {
-      next.delete(path);
-    } else {
-      next.add(path);
-    }
-    return next;
-  });
-};
-```
+See `components/desktop/Desktop.tsx` for the full version.
 
 ### Click/Double-Click Distinction
-```typescript
-const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-onClick={() => {
-  if (clickTimeoutRef.current) {
-    clearTimeout(clickTimeoutRef.current);
-  }
-
-  clickTimeoutRef.current = setTimeout(() => {
-    onSelect(item);  // Single click
-  }, 200);
-}}
-
-onDoubleClick={() => {
-  if (clickTimeoutRef.current) {
-    clearTimeout(clickTimeoutRef.current);
-    clickTimeoutRef.current = null;
-  }
-  onOpen(item);  // Double click
-}}
-```
+`PostList.tsx` delays single-click selection by 200ms via `clickTimeoutRef` and cancels it in `onDoubleClick`, so a double-click opens without also selecting. Keep this when editing list items.
 
 ## Common Issues & Solutions
 
@@ -265,13 +200,14 @@ useEffect(() => {
 }, [selectedPostId]); // Only depend on selectedPostId, NOT flatList
 ```
 
-### Issue 5: Hydration Error with MDX
-**Solution:** Check Server/Client component boundaries. Server Components can import MDX directly, Client Components must use `POST_MAP`.
+### Issue 5: Hydration Errors
+**Cause:** Server/Client boundary mistakes, or rendering time/LocalStorage-dependent values on the server.
+**Solution:** Render MDX in Client Components only through `POST_MAP`; defer client-only values (clock, persisted state) until after mount.
 
 ## Additional Documentation
 
-- **[glossary.md](docs/glossary.md)** - Project terminology (Finder vs Folder, Window vs Dialog)
-- **[architecture.md](docs/architecture.md)** - Detailed architecture deep dive
-- **[components.md](docs/components.md)** - Component API reference
-- **[plan.md](docs/plan.md)** - Development plan & priorities
-- **[roadmap.md](docs/roadmap.md)** - Long-term roadmap
+- **[glossary.md](docs/glossary.md)** — Project terminology (Finder vs Folder, Window vs Dialog)
+- **[architecture.md](docs/architecture.md)** — Detailed architecture deep dive
+- **[components.md](docs/components.md)** — Component API reference
+- **[plan.md](docs/plan.md)** — Development plan & backlog
+- **[roadmap.md](docs/roadmap.md)** — Long-term roadmap

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import { format } from "date-fns";
 import { Rabbit, Wifi, Battery, Search, Command, Sun, Moon, PanelBottom, Terminal } from "lucide-react";
 import { Home } from "lucide-react";
@@ -13,23 +13,23 @@ interface MenuBarProps {
   isTerminalOpen?: boolean;
 }
 
+// Clock store: snapshot is the current minute number, stable within a minute
+const subscribeMinute = (onChange: () => void) => {
+  const id = setInterval(onChange, 1000);
+  return () => clearInterval(id);
+};
+const getMinute = () => Math.floor(Date.now() / 60000);
+const getServerMinute = () => null;
+const subscribeNoop = () => () => {};
+
 export function MenuBar({ onTerminalClick, onSearchClick, isTerminalOpen }: MenuBarProps) {
-  const [time, setTime] = useState<Date | null>(null); // null until mounted to avoid hydration mismatch
+  // Hydration-safe: server snapshot is null/false, client values apply after hydration
+  const minute = useSyncExternalStore(subscribeMinute, getMinute, getServerMinute);
+  const time = minute === null ? null : new Date(minute * 60000);
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const { toggleShowDesktop, toggleMissionControl, showDesktop, toggleDock, dockOpen } =
     useDesktopStore();
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  // Hydration safety pattern - set time only after mount
-  useEffect(() => {
-    setMounted(true);
-    setTime(new Date());
-
-    const interval = setInterval(() => {
-      setTime(new Date());
-    }, 60000);
-    return () => clearInterval(interval);
-  }, []);
 
   const toggleTheme = () => {
     setTheme(resolvedTheme === "dark" ? "light" : "dark");
