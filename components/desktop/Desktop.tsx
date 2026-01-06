@@ -54,8 +54,6 @@ export function Desktop({ posts }: DesktopProps) {
   });
 
   // Memoize openReader to prevent recreation on every render
-  // Note: React Compiler can't preserve memoization due to recursive reference pattern
-  /* eslint-disable react-hooks/preserve-manual-memoization */
   const openReader = useCallback(
     (post: BlogPost) => {
       openWindow({
@@ -89,7 +87,6 @@ export function Desktop({ posts }: DesktopProps) {
     },
     [openWindow, posts]
   );
-  /* eslint-enable react-hooks/preserve-manual-memoization */
 
   // Handle URL hash for direct post links
   useHashNavigation({ posts, onOpenPost: openReader });

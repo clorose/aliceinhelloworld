@@ -41,22 +41,26 @@ export function PostList({
   const containerRef = useRef<HTMLDivElement>(null);
   const clickTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-expand folders in currentPath (syncing UI state to navigation)
-  useEffect(() => {
+  // Auto-expand folders in currentPath when navigation changes.
+  // Adjusts state during render (compared by string key, since array props may be new each render).
+  const navKey = `${rootPath.join("/")}|${currentPath.join("/")}`;
+  const [prevNavKey, setPrevNavKey] = useState<string | null>(null);
+  if (navKey !== prevNavKey) {
+    setPrevNavKey(navKey);
     if (currentPath.length > rootPath.length) {
-      const newExpanded = new Set(expandedFolders);
       // Remove rootPath prefix to get relative path
       const relativePath = currentPath.slice(rootPath.length);
-      let pathSoFar = "";
-      relativePath.forEach((part) => {
-        pathSoFar = pathSoFar ? `${pathSoFar}/${part}` : part;
-        newExpanded.add(pathSoFar);
+      setExpandedFolders((prev) => {
+        const next = new Set(prev);
+        let pathSoFar = "";
+        relativePath.forEach((part) => {
+          pathSoFar = pathSoFar ? `${pathSoFar}/${part}` : part;
+          next.add(pathSoFar);
+        });
+        return next;
       });
-       
-      setExpandedFolders(newExpanded);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPath, rootPath]);
+  }
 
   // Build tree from posts
   const tree = useMemo(() => buildPostTree(posts), [posts]);
