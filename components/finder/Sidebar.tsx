@@ -49,8 +49,12 @@ export function Sidebar({
     });
   }, []);
 
-  // Auto-expand folders when selectedPath changes
-  React.useEffect(() => {
+  // Auto-expand folders when selectedPath changes.
+  // Adjusts state during render (compared by string key, since the array prop may be new each render).
+  const selectedKey = selectedPath.join("/");
+  const [prevSelectedKey, setPrevSelectedKey] = useState(selectedKey);
+  if (selectedKey !== prevSelectedKey) {
+    setPrevSelectedKey(selectedKey);
     setExpandedFolders((prev) => {
       const next = new Set(prev);
       selectedPath.forEach((_, i) => {
@@ -58,7 +62,7 @@ export function Sidebar({
       });
       return next;
     });
-  }, [selectedPath]);
+  }
 
   // Memoize tree building to prevent rebuilding on every render
   const displayRoot = useMemo(() => {

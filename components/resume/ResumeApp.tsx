@@ -2,13 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
+import { GithubIcon, LinkedinIcon, TwitterIcon } from "@/components/ui/BrandIcons";
 import {
   User,
   Mail,
   MapPin,
-  Github,
-  Linkedin,
-  Twitter,
   Globe,
   Briefcase,
   GraduationCap,
@@ -68,7 +66,7 @@ export function ResumeApp() {
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors"
             >
-              <Github className="w-5 h-5" />
+              <GithubIcon className="w-5 h-5" />
               <span>GitHub</span>
             </a>
             <a
@@ -77,7 +75,7 @@ export function ResumeApp() {
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors"
             >
-              <Linkedin className="w-5 h-5" />
+              <LinkedinIcon className="w-5 h-5" />
               <span>LinkedIn</span>
             </a>
             <a
@@ -86,7 +84,7 @@ export function ResumeApp() {
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-lg transition-colors"
             >
-              <Twitter className="w-5 h-5" />
+              <TwitterIcon className="w-5 h-5" />
               <span>Twitter</span>
             </a>
             <Link

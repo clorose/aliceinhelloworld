@@ -66,7 +66,6 @@ export default function PostPage() {
   useEffect(() => {
     if (isInitialMount.current) {
       const postId = Array.isArray(params.id) ? params.id.join("/") : params.id;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setActivePostId(postId ?? null);
       isInitialMount.current = false;
     }
