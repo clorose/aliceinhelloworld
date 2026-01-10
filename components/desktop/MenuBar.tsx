@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useSyncExternalStore } from "react";
+import React from "react";
+import { useMinuteClock, useMounted } from "@/hooks/useClientValue";
 import { format } from "date-fns";
 import { Rabbit, Wifi, Battery, Search, Command, Sun, Moon, PanelBottom, Terminal } from "lucide-react";
 import { Home } from "lucide-react";
@@ -13,20 +14,9 @@ interface MenuBarProps {
   isTerminalOpen?: boolean;
 }
 
-// Clock store: snapshot is the current minute number, stable within a minute
-const subscribeMinute = (onChange: () => void) => {
-  const id = setInterval(onChange, 1000);
-  return () => clearInterval(id);
-};
-const getMinute = () => Math.floor(Date.now() / 60000);
-const getServerMinute = () => null;
-const subscribeNoop = () => () => {};
-
 export function MenuBar({ onTerminalClick, onSearchClick, isTerminalOpen }: MenuBarProps) {
-  // Hydration-safe: server snapshot is null/false, client values apply after hydration
-  const minute = useSyncExternalStore(subscribeMinute, getMinute, getServerMinute);
-  const time = minute === null ? null : new Date(minute * 60000);
-  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const time = useMinuteClock();
+  const mounted = useMounted();
   const { toggleShowDesktop, toggleMissionControl, showDesktop, toggleDock, dockOpen } =
     useDesktopStore();
   const { theme, setTheme, resolvedTheme } = useTheme();
