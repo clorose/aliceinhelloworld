@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 // Code block with copy button
-function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
+export function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
@@ -35,17 +35,17 @@ function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
   };
 
   return (
-    <div className="relative group">
+    <div className="group relative">
       <pre
-        className="overflow-x-auto rounded-lg p-4 my-4 text-sm"
+        className="overflow-x-auto rounded-lg p-4"
         {...props}
       >
         {children}
       </pre>
       <button
         onClick={handleCopy}
-        className="absolute top-2 right-2 p-2 rounded-md bg-zinc-700 hover:bg-zinc-600 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-        aria-label="Copy code"
+        className="absolute top-2 right-2 rounded-md bg-white/10 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-white/20 focus-visible:opacity-100"
+        aria-label={copied ? "복사됨" : "코드 복사"}
       >
         {copied ? (
           <Check className="w-4 h-4 text-green-400" />
@@ -57,67 +57,63 @@ function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
   );
 }
 
-export const MDXComponents = {
-  h1: (props: React.HTMLProps<HTMLHeadingElement>) => (
-    <h1
-      className="text-3xl font-bold mb-4 text-purple-600 dark:text-purple-400"
-      {...props}
-    />
-  ),
-  h2: (props: React.HTMLProps<HTMLHeadingElement>) => (
-    <h2
-      className="text-2xl font-semibold mb-3 text-zinc-800 dark:text-zinc-200 mt-8"
-      {...props}
-    />
-  ),
-  h3: (props: React.HTMLProps<HTMLHeadingElement>) => (
-    <h3
-      className="text-xl font-semibold mb-2 text-zinc-800 dark:text-zinc-200 mt-6"
-      {...props}
-    />
-  ),
-  p: (props: React.HTMLProps<HTMLParagraphElement>) => (
-    <p
-      className="mb-4 text-zinc-600 dark:text-zinc-300 leading-relaxed"
-      {...props}
-    />
-  ),
-  pre: Pre,
+// Headings, paragraphs, lists are styled by .prose-alice (globals.css).
+// Named exports (not one object): a "use client" object can't be spread on the server.
 
-  // Custom Components
-  Alert: ({
-    title,
-    children,
-    type = "info",
-  }: {
-    title?: string;
-    children: React.ReactNode;
-    type?: "info" | "warning" | "error";
-  }) => {
-    const colors = {
-      info: "bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-200",
-      warning:
-        "bg-yellow-50 border-yellow-200 text-yellow-800 dark:bg-yellow-900/30 dark:border-yellow-800 dark:text-yellow-200",
-      error:
-        "bg-red-50 border-red-200 text-red-800 dark:bg-red-900/30 dark:border-red-800 dark:text-red-200",
-    };
+const ALERT_BORDER = {
+  info: "border-cat-dev",
+  warning: "border-amber-500",
+  error: "border-cat-trpg",
+} as const;
 
-    return (
-      <div className={`p-4 border rounded-lg mb-6 ${colors[type]}`}>
-        {title && <h4 className="font-bold mb-2">{title}</h4>}
-        <div className="text-sm">{children}</div>
-      </div>
-    );
-  },
-
-  Stat: ({ value, label }: { value: string; label: string }) => (
-    <div className="inline-flex flex-col items-center p-4 bg-zinc-50 dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 mx-2 my-4 min-w-[120px]">
-      <span className="text-2xl font-black text-purple-600 dark:text-purple-400">
-        {value}
-      </span>
-      <span className="text-xs text-zinc-500 uppercase tracking-wider font-semibold">
-        {label}
-      </span>
+export function Alert({
+  title,
+  children,
+  type = "info",
+}: {
+  title?: string;
+  children: React.ReactNode;
+  type?: keyof typeof ALERT_BORDER;
+}) {
+  return (
+    <div role="note" className={`rounded-r-md border-l-4 bg-wash px-5 py-4 ${ALERT_BORDER[type]}`}>
+      {title && <p className="font-semibold text-ink">{title}</p>}
+      <div className="text-[15px] text-ink">{children}</div>
     </div>
-  ),
-};
+  );
+}
+
+export function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="mr-3 inline-flex min-w-[120px] flex-col rounded-md border border-line px-4 py-3">
+      <span className="text-2xl font-bold text-ink tabular-nums">{value}</span>
+      <span className="text-[13px] text-ink-muted">{label}</span>
+    </div>
+  );
+}
+
+/** Inline term with a hover / focus explanation: <Term tip="...">keep-all</Term> */
+export function Term({ children, tip, title }: { children: React.ReactNode; tip: string; title?: string }) {
+  return (
+    <span className="term-tip" tabIndex={0}>
+      {children}
+      <span className="term-popover" role="tooltip">
+        <strong>{title ?? children}</strong>
+        {tip}
+      </span>
+    </span>
+  );
+}
+
+/** Collapsible aside for background, logs, long tables: <Fold title="...">...</Fold> */
+export function Fold({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
+  return (
+    <details className="fold-box" open={open}>
+      <summary>
+        <span>{title}</span>
+        <span className="fold-chevron" aria-hidden>▾</span>
+      </summary>
+      <div className="fold-content">{children}</div>
+    </details>
+  );
+}
