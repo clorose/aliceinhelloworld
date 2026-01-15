@@ -2,6 +2,8 @@
 
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
+import { BODY_FONT_SCRIPT } from "@/lib/body-font";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import "./globals.css";
 
@@ -60,6 +62,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="antialiased">
+        <Script id="body-font" strategy="beforeInteractive">{BODY_FONT_SCRIPT}</Script>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
