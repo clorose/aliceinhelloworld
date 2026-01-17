@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Alice in HelloWorld** is a personal blog and TRPG toolkit. It ships two UIs over the same MDX content:
+**Alice in HelloWorld** is a personal blog (AI, dev, TRPG posts). It ships two UIs over the same MDX content:
 
-- **Blog UI** (`/`, `/post/[...id]`) — conventional blog layout: menu bar, category sidebar, post list, reader
+- **Blog UI** (`/`, `/category`, `/post/[...id]`) — magazine home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/final-c-magazine.html`; styles in `app/(blog)/blog.css`
 - **Desktop UI** (`/desktop`) — simulated macOS desktop where apps (Finder/Blogs, Terminal, Settings, …) run as draggable, resizable windows
 
 Stack:
@@ -36,9 +36,10 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 
 | Route | File | Notes |
 |---|---|---|
-| `/` | `app/page.tsx` → `components/blog/BlogHome.tsx` | Server Component, gets posts via `getAllPosts()` |
+| `/` | `app/(blog)/page.tsx` | Server Component. Magazine home (featured, latest, domain shelves) |
+| `/category/[[...key]]` | `app/(blog)/category/[[...key]]/page.tsx` | Server Component. Category list, `?page=N` (10 per page) |
+| `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Server Component. MDX rendered on the server via `lib/post-body.ts`; category strip (`?list=N`), TOC, ←/→ prev/next |
 | `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
-| `/post/[...id]` | `app/post/[...id]/page.tsx` | Client Component; fetches `/api/posts`, switches post/list view via `history.replaceState` (SPA) |
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
 
 ## Critical Architecture: Dual-Pipeline MDX System
@@ -115,7 +116,14 @@ Persisted to LocalStorage key `alice-desktop-storage` (only `windowStates` is pe
 Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, animations, language (`ko`/`en`), default window size, autoSave.
 
 ### Theme
-`components/providers/ThemeProvider.tsx` wraps `next-themes` (`attribute="class"`, default `system`) and mounts the sonner `<Toaster>`. next-themes owns the `dark` class on `<html>`; the settings store only keeps the preference.
+`components/providers/ThemeProvider.tsx` wraps `next-themes` (`attribute="class"`, themes `light` / `sepia` / `dark`, default `sepia`; sepia maps to the class `theme-sepia` because `.sepia` is a Tailwind filter utility) and mounts the sonner `<Toaster>`. next-themes owns the `dark` class on `<html>`; the settings store only keeps the preference.
+
+### Styling tokens (`app/globals.css`)
+- No `tailwind.config.ts` — Tailwind 4 tokens live in `@theme` in `globals.css`.
+- `@custom-variant dark` makes `dark:` follow the `.dark` class (not the OS setting). Don't remove it.
+- Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`, `bg-cat-ai|dev|trpg`) defined as CSS variables that swap under `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
+- MDX body typography is `.prose-alice` in `globals.css` (no typography plugin).
+- Hydration-safe client values (mounted, clock, isMac): `hooks/useClientValue.ts`.
 
 ## Component Architecture
 

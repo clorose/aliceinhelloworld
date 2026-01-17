@@ -1,6 +1,6 @@
 # Alice in HelloWorld
 
-OS 인터페이스를 차용한 개인 블로그 겸 TRPG 툴킷.
+AI·개발·TRPG 글을 모아 두는 개인 블로그.
 
 ## 개요
 
@@ -14,18 +14,18 @@ OS 인터페이스를 차용한 개인 블로그 겸 TRPG 툴킷.
 - **TRPG**: 시나리오, 캐릭터 시트, 룰북 정리
 - **Dev**: 프론트엔드 개발, 프레임워크, 코드 패턴
 
-카테고리 사이드바, 포스트 목록/페이지네이션, Quick Search(`⌘K`), `#tag` 필터 검색 지원.
+- 매거진형 홈(대표 글 · 최근 글 · 분야별 서가)
+- 글 읽기: 왼쪽 카테고리 · 가운데 본문 · 오른쪽 목차 3단, 같은 카테고리 글 목록과 이전/다음 글(`←` `→`)
+- 카테고리별 목록과 페이지 번호
+- Quick Search(`⌘K`), `#tag` 필터 검색
+- 테마 라이트 / 세피아(기본) / 다크, 본문 명조/고딕 전환
 
 ### 데스크탑 (`/desktop`)
 - 상단 메뉴바, Dock(magnification), Mission Control
 - 드래그/리사이즈 가능한 창, 최소화/최대화/닫기, 창 위치·크기 저장
 - 앱: Finder, AI/TRPG/Dev 블로그, Terminal, Settings, Resume, Calendar, Bookmarks
 - 단축키: `⌘K` Quick Search, ``Ctrl+` `` Mission Control (블로그 화면에서는 터미널)
-- 다크모드 (light / dark / system)
-
-### TRPG 가짜 사이트 (예정)
-시대별/테마별 웹사이트를 재현한 인터랙티브 사이트.
-90년대 BBS, 2000년대 포털, 탐정사무소 등. 플레이어가 사이트 간 데이터를 공유하며 퍼즐을 풀거나 단서를 수집하는 용도.
+- 테마 (light / sepia / dark / system)
 
 ## 기술 스택
 
@@ -49,9 +49,11 @@ OS 인터페이스를 차용한 개인 블로그 겸 TRPG 툴킷.
 📦 aliceinhelloworld/
 ├── 📂 app/
 │   ├── 📘 layout.tsx              # 루트 레이아웃 (폰트, ThemeProvider)
-│   ├── 📘 page.tsx                # / 블로그 홈
+│   ├── 📂 (blog)/                 # 블로그 화면 (layout, blog.css)
+│   │   ├── 📘 page.tsx            # / 홈
+│   │   ├── 📂 category/[[...key]]/ # /category/* 카테고리 목록
+│   │   └── 📂 post/[...id]/       # /post/* 글 읽기 (서버 렌더링)
 │   ├── 📂 desktop/page.tsx        # /desktop 데스크탑 환경
-│   ├── 📂 post/[...id]/page.tsx   # /post/* 포스트 리더
 │   └── 📂 api/posts/route.ts      # 포스트 메타데이터 API
 │
 ├── 📂 content/blog/               # MDX 콘텐츠: <domain>/<category>/<slug>.mdx
@@ -60,7 +62,7 @@ OS 인터페이스를 차용한 개인 블로그 겸 TRPG 툴킷.
 │   └── 📂 trpg/{scenarios,tools}/
 │
 ├── 📂 components/
-│   ├── 📂 blog/                   # BlogHome, BlogMenuBar, CategorySidebar
+│   ├── 📂 blog/                   # BlogHeader, BlogSidebar, PostToc, PageNav 등
 │   ├── 📂 desktop/                # Desktop, Window, MenuBar, Dock, MissionControl
 │   ├── 📂 finder/                 # FinderApp, PostList, PostReader, Sidebar
 │   ├── 📂 settings/               # SettingsApp + 섹션별 *Settings
@@ -73,6 +75,8 @@ OS 인터페이스를 차용한 개인 블로그 겸 TRPG 툴킷.
 ├── 📂 lib/
 │   ├── 📄 posts.ts                # 메타데이터 파이프라인 (gray-matter + zod)
 │   ├── 📄 post-map.ts             # 자동 생성 — 직접 수정 금지
+│   ├── 📄 blog-nav.ts             # 분야 → 카테고리 → 글 모델, 이전/다음 글
+│   ├── 📄 post-body.ts            # MDX 서버 렌더링 + 목차 추출
 │   ├── 📄 app-registry.tsx        # 앱/Dock 정의
 │   ├── 📄 tree-utils.ts           # 포스트 트리 생성
 │   ├── 📂 stores/                 # desktop-store, settings-store (Zustand)
@@ -100,10 +104,11 @@ pnpm run generate:posts
 ## 라우팅
 
 ```
-/                 # 블로그 홈
-/desktop          # OS 데스크탑
-/post/[...id]     # 포스트 (예: /post/ai/llm/agents-tools-post-1)
-/api/posts        # 포스트 메타데이터 JSON
+/                       # 블로그 홈
+/category/[[...key]]    # 카테고리 목록 (예: /category/ai/llm?page=2)
+/post/[...id]           # 글 (예: /post/ai/llm/agents-tools-post-1)
+/desktop                # OS 데스크탑
+/api/posts              # 포스트 메타데이터 JSON
 ```
 
 ## 라이선스
