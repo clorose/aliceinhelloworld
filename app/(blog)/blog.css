@@ -3,6 +3,8 @@
    it must beat the base .prose-alice rules. */
 
 html:has(.blog) { background: var(--paper); }
+/* globals.css locks html/body (overflow: hidden) for the desktop UI; the blog scrolls the page itself. */
+html:has(.blog), html:has(.blog) body { height: auto; overflow: visible; }
 .blog {
   --blog-sans: "Pretendard Variable", var(--font-pretendard), -apple-system, BlinkMacSystemFont, sans-serif;
   --blog-serif: var(--font-serif), var(--font-serif-body), Georgia, serif;
