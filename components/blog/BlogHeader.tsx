@@ -61,6 +61,10 @@ export function BlogHeader() {
     } catch {}
   };
 
+  const themeIndex = Math.max(0, THEMES.findIndex((t) => mounted && t.id === theme));
+  const currentTheme = mounted ? THEMES[themeIndex] : { id: "", label: "테마" };
+  const cycleTheme = () => setTheme(THEMES[(themeIndex + 1) % THEMES.length].id);
+
   return (
     <>
       <header className="blog-header">
@@ -70,11 +74,17 @@ export function BlogHeader() {
           </Link>
           <div className="flex items-center gap-2">
             <button type="button" onClick={openSearch} className="blog-pill" aria-label="글 검색">
-              검색 <kbd className="font-mono text-[11px]">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+              검색 <kbd className="hidden font-mono text-[11px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
             </button>
-            <button type="button" onClick={toggleSerif} aria-pressed={mounted && serif} className={cn("blog-pill hidden sm:inline-flex", mounted && serif && "is-active")}>
-              본문 명조/고딕
+            <button type="button" onClick={toggleSerif} aria-pressed={mounted && serif} className={cn("blog-pill", mounted && serif && "is-active")}>
+              <span className="sm:hidden">글꼴</span>
+              <span className="hidden sm:inline">본문 명조/고딕</span>
             </button>
+            <span className="md:hidden">
+              <button type="button" onClick={cycleTheme} className="blog-pill" aria-label="테마 바꾸기">
+                {currentTheme.label}
+              </button>
+            </span>
             <div className="hidden items-center gap-2 md:flex" role="group" aria-label="테마">
               {THEMES.map((t) => (
                 <button
