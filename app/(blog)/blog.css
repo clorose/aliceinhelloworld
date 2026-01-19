@@ -205,6 +205,11 @@ html[data-body="serif"] .blog { --blog-body-font: var(--font-serif-body), var(--
   .blog-sidebar-mobile > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-body); }
   .blog-feature { padding: 26px 24px; }
 }
+@media (max-width: 480px) {
+  .blog-header-inner { gap: 8px; }
+  .blog-brand { font-size: 17px; }
+  .blog-brand em { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .blog-dom, .blog-dom:hover { transition: none; transform: none; }
 }
