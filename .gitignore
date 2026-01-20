@@ -285,3 +285,9 @@ ai.md
 answer/
 # Lighthouse 리포트
 lighthouse*
+
+# Claude Code 개인 설정
+.claude/settings.local.json
+
+# 자동 생성 (pnpm dev / build 때 scripts/generate-post-map.ts가 만듦)
+lib/post-map.ts
