@@ -5,21 +5,25 @@
 ```
 app/                      # Next.js App Router
 ├── layout.tsx           # Root layout (fonts, metadata, ThemeProvider)
-├── page.tsx             # `/` - Blog home (renders BlogHome)
 ├── loading.tsx          # Global loading state
+├── (blog)/              # Blog UI (layout: BlogHeader, fonts, blog.css)
+│   ├── page.tsx         # `/` - Magazine home (featured, latest, domain shelves)
+│   ├── category/[[...key]]/page.tsx # `/category/<key>?page=N` - Category list
+│   └── post/[...id]/page.tsx        # `/post/<id>` - Server-rendered post reader
 ├── desktop/
 │   ├── page.tsx         # `/desktop` - Desktop environment (renders Desktop)
-│   └── loading.tsx
-├── post/
-│   ├── [...id]/page.tsx # `/post/<id>` - Client-side post reader page
 │   └── loading.tsx
 └── api/posts/route.ts   # GET /api/posts → BlogPost[] (JSON)
 
 components/
 ├── blog/                # Blog (non-desktop) pages
-│   ├── BlogHome.tsx     # `/` main page (post list, categories, pagination)
-│   ├── BlogMenuBar.tsx  # Top menu bar for blog pages
-│   └── CategorySidebar.tsx # Category tree sidebar
+│   ├── BlogHeader.tsx   # Top bar: brand, search (⌘K), body-font toggle, theme
+│   ├── BlogSidebar.tsx  # Category tree
+│   ├── PageNav.tsx      # Page numbers
+│   ├── PostToc.tsx      # Table of contents (scroll-spy)
+│   ├── PostKeys.tsx     # ←/→ prev/next post
+│   ├── ReadingProgress.tsx
+│   └── CategoryMark.tsx, PostListItem.tsx # Shared with Finder
 ├── desktop/             # Desktop environment
 │   ├── Desktop.tsx      # Main desktop container
 │   ├── Window.tsx       # Draggable/resizable windows
@@ -323,9 +327,10 @@ Implemented in `hooks/useTreeNavigation.ts` (listens on the focused PostList con
 ## Routing & Navigation
 
 **Routes:**
-- `/` → `app/page.tsx` (Server) → `<BlogHome posts>`: conventional blog view (CategorySidebar, BlogMenuBar, QuickSearch, TerminalModal/CalendarModal)
+- `/` → `app/(blog)/page.tsx` (Server): magazine home (featured, latest 4, domain shelves)
+- `/category/[[...key]]` → `app/(blog)/category/[[...key]]/page.tsx` (Server): category list, `?page=N` (10 per page)
 - `/desktop` → `app/desktop/page.tsx` (Server) → `<Desktop posts>`: macOS-style desktop
-- `/post/[...id]` → `app/post/[...id]/page.tsx` (Client): fetches `/api/posts`, renders `<PostReader>` with CategorySidebar/BlogMenuBar; switching posts/categories updates state + `history.replaceState` (no reload)
+- `/post/[...id]` → `app/(blog)/post/[...id]/page.tsx` (Server): MDX rendered via `lib/post-body.ts`; category strip (`?list=N`), TOC, prev/next links (`←`/`→`). Moving between posts is normal link navigation
 - `/api/posts` → `app/api/posts/route.ts`: `getAllPosts()` as JSON
 
 **Inside `/desktop`:**

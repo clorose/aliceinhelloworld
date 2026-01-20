@@ -1,6 +1,6 @@
 # Compact Summary - Alice in HelloWorld
 
-> **Last Updated:** 2026-01-13
+> **Last Updated:** 2026-12-02 (Lighthouse 점수는 2026-01-13 측정)
 
 ---
 
@@ -31,7 +31,6 @@ scripts/generate-post-map.ts → lib/post-map.ts (자동생성, 수정금지!)
 | Store | 파일 | 용도 |
 |-------|------|------|
 | Desktop | `lib/stores/desktop-store.ts` | Window 관리 |
-| Theme | `lib/stores/theme-store.ts` | 다크모드 (light/dark/system) |
 | Settings | `lib/stores/settings-store.ts` | 사용자 설정 |
 
 ### 주요 컴포넌트
@@ -39,9 +38,9 @@ scripts/generate-post-map.ts → lib/post-map.ts (자동생성, 수정금지!)
 ```
 components/
 ├── blog/
-│   ├── BlogHome.tsx        # 메인 페이지 (/)
-│   ├── BlogMenuBar.tsx     # 상단 메뉴바
-│   └── CategorySidebar.tsx # 공유 사이드바
+│   ├── BlogHeader.tsx      # 블로그 상단 바 (검색, 글꼴, 테마)
+│   ├── BlogSidebar.tsx     # 카테고리 트리
+│   └── PostToc.tsx 등      # 목차, 페이지 번호, ←/→ 이동
 ├── finder/
 │   ├── PostReader.tsx      # MDX 렌더링
 │   └── PostList.tsx        # Finder 앱용
@@ -69,6 +68,7 @@ public/fonts/
 ```
 
 - **Pretendard**: Regular subset만 사용 (Bold는 시스템 폰트 fallback)
+- **블로그 화면 예외**: `app/(blog)/layout.tsx`가 Pretendard Variable dynamic subset(jsdelivr, 필요한 글자 조각만 받음)과 Noto Serif KR·Gowun Batang(`next/font/google`)을 추가로 불러온다. 이후 Lighthouse는 다시 재지 않았다
 - **이유**: Variable 폰트(2.1MB)가 LCP 15초 유발 → subset으로 6.5초로 개선
 
 ---

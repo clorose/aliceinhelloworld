@@ -47,7 +47,7 @@
 - **컴포넌트**: `<MenuBar>`
 - **포함 요소**: 로고, Mission Control/Dock/Quick Search/Terminal 버튼, 시간, 다크모드 토글, Show Desktop
 - **예시**: "MenuBar에 다크모드 버튼 추가"
-- **혼동 주의**: 블로그 페이지(`/`, `/post/...`)의 메뉴바는 `<BlogMenuBar>`
+- **혼동 주의**: 블로그 페이지(`/`, `/category/...`, `/post/...`)의 상단 바는 `<BlogHeader>`
 
 ### AppIcon (앱 아이콘)
 - **정의**: 데스크톱에 배치된 앱 실행 아이콘
@@ -121,20 +121,24 @@
 - **정의**: Finder 좌측의 폴더 네비게이션 영역
 - **컴포넌트**: `<Sidebar>`
 - **예시**: "Sidebar에서 AI 폴더 클릭"
-- **혼동 주의**: 블로그 페이지의 카테고리 사이드바는 `<CategorySidebar>`
+- **혼동 주의**: 블로그 페이지의 카테고리 사이드바는 `<BlogSidebar>`
 
 ---
 
 ## Blog (블로그 뷰)
 
-### BlogHome (블로그 홈)
-- **정의**: `/` 라우트의 일반 블로그 메인 페이지 (Window 없음)
-- **컴포넌트**: `<BlogHome>`
+### Blog Home (블로그 홈)
+- **정의**: `/` 라우트의 일반 블로그 메인 페이지 (Window 없음). 대표 글, 최근 글, 분야별 서가
+- **파일**: `app/(blog)/page.tsx`
 - **혼동 주의**: Desktop(`/desktop`)과 구분
 
+### Category Page (카테고리 목록)
+- **정의**: `/category/<분야>/<카테고리>` 라우트의 글 목록. 10개씩, `?page=N`
+- **파일**: `app/(blog)/category/[[...key]]/page.tsx`
+
 ### Post Page (포스트 페이지)
-- **정의**: `/post/<id>` 라우트의 단일 포스트 페이지 (Client, `/api/posts`에서 데이터 로드)
-- **파일**: `app/post/[...id]/page.tsx`
+- **정의**: `/post/<id>` 라우트의 단일 포스트 페이지 (Server, 본문은 `lib/post-body.ts`로 서버 렌더링)
+- **파일**: `app/(blog)/post/[...id]/page.tsx`
 - **예시**: "PostReader의 '새 창에서 열기'는 Post Page를 연다"
 
 ---
@@ -244,7 +248,7 @@
 ### ❌ 혼용 주의
 - Finder ≠ Folder
 - Window ≠ Dialog/Modal
-- Desktop(`/desktop`) ≠ BlogHome(`/`)
+- Desktop(`/desktop`) ≠ Blog Home(`/`)
 - Select ≠ Open
 - Path ≠ fullPath
 
@@ -279,14 +283,14 @@
 | 포스트 | Post | `BlogPost` |
 | 포스트 리스트 | PostList | `<PostList>` |
 | 사이드바 | Sidebar | `<Sidebar>` |
-| 메뉴바 | MenuBar | `<MenuBar>` / `<BlogMenuBar>` |
+| 메뉴바 | MenuBar | `<MenuBar>` (블로그: `<BlogHeader>`) |
 | 앱 아이콘 | AppIcon | `<AppIcon>` |
 | 독 | Dock | `<Dock>`, `<DockIcon>` |
 | 앱 | App | `DockApp`, `AppId` (`lib/app-registry.tsx`) |
 | 미션 컨트롤 | MissionControl | `<MissionControl>` |
 | 빠른 검색 | QuickSearch | `<QuickSearch>` |
 | 모달 | Modal | `<TerminalModal>`, `<CalendarModal>` |
-| 블로그 홈 | BlogHome | `<BlogHome>` |
+| 블로그 홈 | Blog Home | `app/(blog)/page.tsx` |
 
 ---
 

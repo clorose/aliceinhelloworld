@@ -87,7 +87,7 @@ interface MenuBarProps {
 - 좌측: AliceOS 로고, Mission Control / Dock 토글 / Quick Search / Terminal 버튼
 - 우측: Wifi·Battery 아이콘, Clock (마운트 후 렌더링, hydration 대응), Dark mode toggle (`next-themes` `useTheme`), Show Desktop 토글
 
-블로그 페이지(`/`, `/post/...`)는 별도의 `BlogMenuBar`를 사용 (아래 Blog Components 참고).
+블로그 페이지(`/`, `/category/...`, `/post/...`)는 별도의 `BlogHeader`를 사용 (아래 Blog Components 참고).
 
 ---
 
@@ -313,56 +313,47 @@ interface SidebarProps {
 
 ## Blog Components
 
-블로그 뷰(`/`, `/post/[...id]`)에서 사용하는 컴포넌트. Desktop과 달리 Window 없이 일반 페이지로 렌더링.
+블로그 뷰(`/`, `/category/[[...key]]`, `/post/[...id]`)에서 사용하는 컴포넌트. Desktop과 달리 Window 없이 일반 페이지로 렌더링. 페이지는 모두 Server Component이고, 레이아웃(`app/(blog)/layout.tsx`)이 `BlogHeader`와 글꼴을 넣는다. 스타일은 `app/(blog)/blog.css`의 `.blog-*` 클래스.
 
-### BlogHome (`components/blog/BlogHome.tsx`)
+데이터 모델은 `lib/blog-nav.ts`:
+- `buildNav(posts)` — 분야 → 카테고리 → 글 트리 (`NavDomain[]`)
+- `postsUnder(posts, key)`, `sortByDate(posts)` — 카테고리 아래 글, 최신순
+- `neighbours(posts, id)` — 같은 카테고리 안의 이전·다음 글
+- `postHref(id)`, `categoryHref(key?, page)` — 링크 생성
 
-`/` 메인 페이지. `app/page.tsx`(Server)가 `getAllPosts()` 결과를 `posts`로 전달.
+글 본문은 `lib/post-body.ts`의 `loadPostBody(id)` → `{ Body, headings }` (서버에서 `.mdx` import, 목차용 id는 `github-slugger`로 rehype-slug와 맞춤).
 
-**Props**: `{ posts: BlogPost[] }`
+### BlogHeader (`components/blog/BlogHeader.tsx`)
 
-**Features**:
-- 포스트 목록 + 검색어 필터 + 페이지네이션, 카드 링크는 `/post/<id>`
-- CategorySidebar로 카테고리 필터
-- BlogMenuBar, QuickSearch, TerminalModal, CalendarModal
-- `useGlobalShortcuts`: Cmd/Ctrl+K → QuickSearch, Ctrl+` → TerminalModal
+Client Component. 상단 바: 로고, 검색 버튼(⌘K, 열 때 `/api/posts`를 불러옴), 본문 명조/고딕 전환(`lib/body-font.ts`), 테마(라이트/세피아/다크). QuickSearch, TerminalModal을 띄우고 `useGlobalShortcuts`로 단축키를 건다.
 
-### BlogMenuBar (`components/blog/BlogMenuBar.tsx`)
+### BlogSidebar (`components/blog/BlogSidebar.tsx`)
 
-블로그 페이지용 상단 메뉴바.
+**Props**: `{ nav: NavDomain[]; activeKey: string }` — 메뉴(홈, 데스크톱 화면)와 카테고리 트리. `activeKey`(예: `ai/llm`)에 해당하는 항목을 표시. 860px 아래에서는 페이지가 `<details>`로 접어서 보여준다.
 
-**Props**:
-```typescript
-interface BlogMenuBarProps {
-  onTerminalClick?: () => void;
-  onSearchClick?: () => void;
-  onCalendarClick?: () => void;
-  isTerminalOpen?: boolean;
-  isCalendarOpen?: boolean;
-}
-```
+### PageNav (`components/blog/PageNav.tsx`)
 
-### CategorySidebar (`components/blog/CategorySidebar.tsx`)
+**Props**: `{ page: number; pages: number; href: (n: number) => string; label?: string }` — 앞뒤를 줄인 페이지 번호 링크. 카테고리 목록(`?page=N`)과 글 화면 상단 목록(`?list=N`)에서 사용.
 
-`posts`의 `path`로 카테고리 트리(이름, 경로, 글 개수)를 만들어 표시.
+### PostToc (`components/blog/PostToc.tsx`)
 
-**Props**:
-```typescript
-interface CategorySidebarProps {
-  posts: BlogPost[];
-  currentPath?: string[];            // 현재 포스트의 카테고리 경로 (빈 배열 = 메인)
-  selectedCategory: string[] | null;
-  onSelectCategory: (category: string[] | null) => void;
-  onBack?: () => void;
-  className?: string;
-}
-```
+**Props**: `{ headings: Heading[] }` — 오른쪽 목차. 스크롤 위치에 맞춰 현재 항목에 `aria-current`. 1120px 아래에서 숨김.
 
-### Post Page (`app/post/[...id]/page.tsx`)
+### PostKeys (`components/blog/PostKeys.tsx`)
 
-Client Component. `/api/posts`를 fetch한 뒤 `PostReader`를 CategorySidebar, BlogMenuBar와 함께 렌더링.
-- `viewMode: 'post' | 'list'` — 카테고리 선택 시 같은 페이지에서 목록 뷰(페이지당 10개)로 전환
-- 포스트 이동 시 `history.replaceState`로 URL만 교체 (SPA, 새로고침 없음)
+**Props**: `{ prev: string | null; next: string | null }` — `←`/`→` 키로 이전·다음 글 이동 (`useArrowNavigation`).
+
+### ReadingProgress (`components/blog/ReadingProgress.tsx`)
+
+글 화면 상단의 읽기 진행 막대.
+
+### CategoryMark / PostListItem
+
+`CategoryMark.tsx`(`domainLabel`, `domainDotClass`, `<CategoryMark>`)와 `PostListItem.tsx`(`readingLabel`, `<PostListItem>`)는 Finder의 `PostReader`도 사용한다.
+
+### Post Page (`app/(blog)/post/[...id]/page.tsx`)
+
+Server Component. 위에서부터 같은 카테고리 글 목록(접이식, 5개씩, `?list=N`), 본문, 태그, 이전·다음 글. 왼쪽 `BlogSidebar`, 오른쪽 `PostToc`. 글 이동은 일반 링크 이동이다.
 
 ---
 

@@ -19,7 +19,7 @@ Stack:
 - **Theme:** next-themes
 - **Content:** MDX (dual-pipeline architecture — see below)
 - **UI:** Framer Motion, Radix UI Popover, sonner (toasts), Fuse.js (search), lucide-react
-- **Local Fonts:** Pretendard (Regular subset), Hack (monospace)
+- **Fonts:** Pretendard Regular subset (local, Desktop UI), Hack (local, `--font-mono`). The Blog UI adds Pretendard Variable (jsdelivr CDN) and Noto Serif KR / Gowun Batang (`next/font/google`) in `app/(blog)/layout.tsx`
 
 ## Development Commands
 
@@ -31,6 +31,9 @@ pnpm start               # Start production server
 pnpm lint                # ESLint
 pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX)
 ```
+
+- pnpm only: `pnpm view` / `pnpm exec` instead of `npm view` / `npx`.
+- Don't run `pnpm build` while `pnpm dev` is running (it overwrites `.next`). Check with `pnpm lint`, `pnpm exec tsc --noEmit` (ignore errors under `.next/`), and `curl` the changed pages for 200 — build errors don't show up in lint/tsc.
 
 ## Routes
 
@@ -50,11 +53,12 @@ This is the most important architectural constraint in the codebase. There are T
 - **File:** `lib/posts.ts`
 - **Method:** `fs` + `gray-matter` to read files, `zod` to validate, `reading-time` for estimates
 - **Output:** `BlogPost[]` — metadata only (id, slug, path, frontmatter, readingTime)
-- **Usage:** `app/page.tsx`, `app/desktop/page.tsx`, `app/api/posts/route.ts`
+- **Usage:** `app/(blog)/*` pages, `app/desktop/page.tsx`, `app/api/posts/route.ts`
+- Blog UI posts are rendered on the server by `lib/post-body.ts` (`await import()` of the `.mdx`), not through `POST_MAP`
 
 ### Pipeline 2: Component Rendering (Build-Time)
 - **Generator:** `scripts/generate-post-map.ts`
-- **Output:** `lib/post-map.ts` (auto-generated, NEVER edit manually)
+- **Output:** `lib/post-map.ts` (auto-generated, NEVER edit manually; gitignored — `pnpm dev`/`build` regenerate it, run `pnpm run generate:posts` after a fresh clone before `tsc`)
 - **Purpose:** Maps post IDs to `next/dynamic` imports (`ssr: false`)
 - **Usage:** Client Components (`components/finder/PostReader.tsx` via `POST_MAP[post.id]`)
 
@@ -121,13 +125,16 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 ### Styling tokens (`app/globals.css`)
 - No `tailwind.config.ts` — Tailwind 4 tokens live in `@theme` in `globals.css`.
 - `@custom-variant dark` makes `dark:` follow the `.dark` class (not the OS setting). Don't remove it.
-- Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`, `bg-cat-ai|dev|trpg`) defined as CSS variables that swap under `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
-- MDX body typography is `.prose-alice` in `globals.css` (no typography plugin).
+- Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`, `bg-cat-ai|dev|trpg`) defined as CSS variables in `:root` (light), `.theme-sepia` and `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
+- MDX body typography is `.prose-alice` in `globals.css` (no typography plugin); the Blog UI overrides it as `.blog .prose-alice` in `app/(blog)/blog.css`.
+- Blog UI layout styles are plain CSS classes (`.blog-*`) in `app/(blog)/blog.css`, not Tailwind utilities.
+- Body font toggle (serif/sans): `lib/body-font.ts`, localStorage `alice-body-font` → `html[data-body]`, applied before paint by a `beforeInteractive` script in `app/layout.tsx`.
 - Hydration-safe client values (mounted, clock, isMac): `hooks/useClientValue.ts`.
 
 ## Component Architecture
 
-- `components/blog/` — Blog UI: `BlogHome`, `BlogMenuBar`, `CategorySidebar`
+- `components/blog/` — Blog UI: `BlogHeader` (search ⌘K, body-font toggle, theme), `BlogSidebar` (category tree), `PageNav`, `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
 - `components/finder/` — `FinderApp`, `PostList`, `PostReader`, `Sidebar`
 - `components/settings/` — `SettingsApp` + one file per section (`Appearance`, `Font`, `Animation`, `Language`, `General`, `Reset`)
