@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice in HelloWorld — 최종 디자인 후보 4종</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard Variable', -apple-system, sans-serif;
+      background: #141311; color: #F0ECE4;
+      padding: 64px 24px 100px; word-break: keep-all;
+    }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600;
+      color: #4FD1C5; letter-spacing: 0.08em; margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 36px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 12px; }
+    .sub { color: #9B9387; font-size: 15px; line-height: 1.75; margin-bottom: 24px; max-width: 720px; }
+
+    .spec-strip {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid #2F2B25;
+    }
+    .spec {
+      font-size: 12px; color: #D6D0C4; background: #1C1A17;
+      border: 1px solid #2F2B25; padding: 5px 11px; border-radius: 999px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+      text-decoration: none; color: inherit;
+      background: #1C1A17; border: 1px solid #2F2B25;
+      border-radius: 16px; padding: 28px; min-height: 230px;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #4FD1C5; background: #211E1A; }
+    .badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 700;
+      color: #4FD1C5; margin-bottom: 10px;
+    }
+    .card h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .card p { font-size: 14.2px; line-height: 1.68; color: #9B9387; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 11.5px; color: #D6D0C4; background: #25221E;
+      border: 1px solid #353029; padding: 3px 9px; border-radius: 6px;
+    }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="kicker">ALICE IN HELLOWORLD · FINAL 4 PROPOSALS</div>
+    <h1>최종 블로그 디자인 후보 4종</h1>
+    <p class="sub">
+      중간 시안은 모두 정리하고, 합의된 핵심 기능을 100% 동일하게 담은 <strong>완성형 풀 프로토타입 4종</strong>만 남겼습니다.
+      각 카드를 열어 홈 → 카테고리 → 글 읽기(<code>📚 경성 크툴루</code> 시리즈 포함)까지 직접 비교해 보세요.
+    </p>
+
+    <div class="spec-strip">
+      <span class="spec">✓ 세피아 딥 틸 / 웜 차콜 소프트 틸</span>
+      <span class="spec">✓ 좌측 카테고리(개수)</span>
+      <span class="spec">✓ 상단 접이식 목록</span>
+      <span class="spec">✓ 우측 On This Page 목차</span>
+      <span class="spec">✓ 글 안 시리즈 박스</span>
+      <span class="spec">✓ 호버 툴팁 &amp; 접이식 블록</span>
+      <span class="spec">✓ VS Code 코드 컬러</span>
+    </div>
+
+    <div class="grid">
+      <a class="card" href="./final-a-bento.html">
+        <div>
+          <div class="badge">FINAL A · MODERN BENTO + ROUNDED N1</div>
+          <h2>A. 모던 벤토 + 둥근 카드 서재</h2>
+          <p>사이드바 없는 풀 캔버스 벤토 홈에서 클릭하면, 부드러운 둥근 카드 + 좌측 카테고리 + 우측 On This Page 3단 독서 화면으로 이어집니다.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">모던 벤토 v2 홈</span>
+          <span class="tag">둥근 카드 N1</span>
+          <span class="tag">포근한 현대 감성</span>
+        </div>
+      </a>
+
+      <a class="card" href="./final-v3-editorial.html">
+        <div>
+          <div class="badge">FINAL B · V3 ARCHITECTURE + 1PX N1</div>
+          <h2>B. V3 아키텍처 매거진 + 1px 미니멀</h2>
+          <p>홈(V3)부터 카테고리·글 읽기·우측 On This Page 목차까지 1px 실선 프레임으로 완벽하게 통일한 가장 단정하고 세련된 버전.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">1px 프레임 통일</span>
+          <span class="tag">V3 매거진 홈</span>
+          <span class="tag">칼각 미니멀</span>
+        </div>
+      </a>
+
+      <a class="card" href="./final-c-magazine.html">
+        <div>
+          <div class="badge">FINAL C · MAGAZINE + BORDERLESS STUDY</div>
+          <h2>C. 매거진 홈 + 종이책 감성 3단 서재</h2>
+          <p>H2 매거진 홈 + 글 읽을 때 카드 테두리마저 없애고 종이 위에 바로 활자를 올린 책 같은 독서 화면. 본문 명조/고딕 전환 포함.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">H2 매거진 홈</span>
+          <span class="tag">테두리 없는 본문</span>
+          <span class="tag">명조/고딕 전환</span>
+        </div>
+      </a>
+
+      <a class="card" href="./final-d-linear-studio.html">
+        <div>
+          <div class="badge">FINAL D · LINEAR / RAYCAST PRODUCT</div>
+          <h2>D. 리니어 스튜디오 (프로덕트형 3단)</h2>
+          <p>상단 ⌘K 커맨드 바, 미세한 반투명 보더, 깔끔한 테이블 피드와 3단 워크스페이스. 다크 모드(웜 차콜) 개발 블로그 완성도 최강.</p>
+        </div>
+        <div class="tags">
+          <span class="tag">Linear/Raycast 감성</span>
+          <span class="tag">⌘K 커맨드 바</span>
+          <span class="tag">다크 모드 최적화</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
