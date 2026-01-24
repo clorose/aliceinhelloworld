@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final V3 — 아키텍처 매거진 홈 + 1px 미니멀 N1 독서 화면</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Default: Sepia + Deep Teal */
+    :root {
+      --bg: #F3EDE2;
+      --surface: #FAF6EE;
+      --surface-soft: #EAE1D2;
+      --text: #221C16;
+      --text-body: #352D24;
+      --text-muted: #726658;
+      --border: #D9CEBC;
+      --accent: #115E59;
+      --accent-soft: rgba(17, 94, 89, 0.085);
+      --accent-border: rgba(17, 94, 89, 0.32);
+      --code-bg: #EAE1D2;
+      --shadow-pop: 0 10px 28px rgba(34, 28, 22, 0.14);
+      --font-sans: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', 'Noto Serif KR', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --fs: 16.5px;
+      --lh: 1.9;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F8F8F6;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F1EE;
+      --text: #141413;
+      --text-body: #2C2C2A;
+      --text-muted: #6B6B66;
+      --border: #E2E2DC;
+      --accent: #0F766E;
+      --accent-soft: rgba(15, 118, 110, 0.075);
+      --accent-border: rgba(15, 118, 110, 0.28);
+      --code-bg: #F1F1EE;
+    }
+
+    /* Dark: Warm Charcoal + Soft Teal */
+    html[data-theme="dark"] {
+      --bg: #141311;
+      --surface: #1C1A17;
+      --surface-soft: #25221E;
+      --text: #F0ECE4;
+      --text-body: #D6D0C4;
+      --text-muted: #9B9387;
+      --border: #2F2B25;
+      --accent: #4FD1C5;
+      --accent-soft: rgba(79, 209, 197, 0.1);
+      --accent-border: rgba(79, 209, 197, 0.32);
+      --code-bg: #25221E;
+      --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+      transition: background 220ms ease, color 220ms ease;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Reading Progress Bar */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+      background: var(--accent); z-index: 100; transition: width 60ms linear;
+    }
+
+    /* Unified 1px Outer Frame (Shared by Home, Category List, and Article) */
+    .site-frame {
+      max-width: 1280px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky; top: 0; z-index: 50; height: 56px;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; gap: 12px;
+    }
+    .brand {
+      font-weight: 800; font-size: 15.5px; letter-spacing: -0.025em;
+      cursor: pointer; display: flex; align-items: center; gap: 9px;
+    }
+    .brand-sq { width: 9px; height: 9px; background: var(--accent); }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ctrl-group {
+      display: inline-flex; border: 1px solid var(--border); background: var(--surface);
+    }
+    .ctrl-btn {
+      border: none; border-right: 1px solid var(--border);
+      background: transparent; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 500;
+      padding: 5px 10px; cursor: pointer; transition: all 140ms ease;
+    }
+    .ctrl-btn:last-child { border-right: none; }
+    .ctrl-btn:hover { color: var(--text); }
+    .ctrl-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+    /* Views */
+    .view-home, .view-interior { display: none; }
+    body[data-view="home"] .view-home { display: block; }
+    body[data-view="list"] .view-interior,
+    body[data-view="post"] .view-interior { display: grid; }
+
+    .pane-list, .pane-post { display: none; }
+    body[data-view="list"] .pane-list { display: block; }
+    body[data-view="post"] .pane-post { display: block; }
+
+    /* ============================================================
+       HOME VIEW (V3 ARCHITECTURAL MAGAZINE)
+    ============================================================ */
+    .v3-hero {
+      padding: 52px 36px 44px; border-bottom: 1px solid var(--border);
+      display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 40px; align-items: end;
+    }
+    .v3-hero h1 {
+      font-family: var(--font-serif); font-size: clamp(34px, 4.4vw, 50px);
+      line-height: 1.18; font-weight: 600; letter-spacing: -0.02em;
+    }
+    .v3-hero h1 em { font-style: italic; color: var(--accent); }
+    .v3-hero-side {
+      padding-left: 24px; border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .v3-hero-side p { font-size: 14px; line-height: 1.72; color: var(--text-muted); }
+    .v3-hero-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); }
+
+    .v3-spotlight {
+      display: grid; grid-template-columns: 1.45fr 0.55fr;
+      border-bottom: 1px solid var(--border);
+    }
+    .v3-pin {
+      padding: 32px 36px; border-right: 1px solid var(--border);
+      background: var(--surface); cursor: pointer; transition: background 150ms ease;
+    }
+    .v3-pin:hover { background: var(--accent-soft); }
+    .v3-pin h2 {
+      font-size: 23px; font-weight: 800; line-height: 1.36; letter-spacing: -0.02em;
+      margin: 10px 0 8px;
+    }
+    .v3-pin p { font-size: 14.5px; line-height: 1.7; color: var(--text-muted); max-width: 560px; }
+
+    .v3-series-box {
+      padding: 28px 30px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .kicker {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .v3-series-item {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      padding: 9px 0; border-bottom: 1px dashed var(--border);
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+    }
+    .v3-series-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .v3-series-item:hover { color: var(--accent); }
+    .v3-series-item span:last-child { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent); }
+
+    .v3-topic-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px;
+      padding: 0 36px; border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .v3-topic-tab {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 12px; font-weight: 500;
+      padding: 14px 2px; border-bottom: 2px solid transparent;
+      cursor: pointer; transition: color 140ms ease, border-color 140ms ease;
+    }
+    .v3-topic-tab:hover { color: var(--text); }
+    .v3-topic-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+
+    .v3-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .v3-cell {
+      padding: 30px 36px; border-bottom: 1px solid var(--border); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: background 140ms ease;
+    }
+    .v3-cell:nth-child(odd) { border-right: 1px solid var(--border); }
+    .v3-cell:hover { background: var(--surface); }
+    .v3-cell:hover h3 { color: var(--accent); }
+    .v3-cell:hover .v3-arrow { transform: translateX(4px); color: var(--accent); }
+    .v3-cell h3 { font-size: 19px; font-weight: 700; line-height: 1.42; margin: 10px 0 8px; }
+    .v3-cell p { font-size: 14px; line-height: 1.68; color: var(--text-muted); }
+    .v3-cell-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted);
+    }
+    .v3-arrow { transition: transform 160ms ease, color 160ms ease; }
+
+    /* ============================================================
+       INTERIOR VIEW (1px MINIMAL N1 — SIDEBAR + MAIN + RIGHT TOC)
+    ============================================================ */
+    .view-interior {
+      grid-template-columns: 236px minmax(0, 1fr) 216px;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* Right Sticky TOC (1px border-left) */
+    .right-toc {
+      border-left: 1px solid var(--border);
+      padding: 32px 20px;
+      position: sticky; top: 56px;
+      height: calc(100vh - 56px);
+      background: var(--bg);
+      font-size: 12.5px;
+    }
+    body[data-view="list"] .right-toc-inner { visibility: hidden; }
+    .right-toc-title {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); margin-bottom: 14px;
+    }
+    .right-toc a {
+      display: block; padding: 5px 0 5px 10px;
+      border-left: 2px solid var(--border);
+      color: var(--text-muted); text-decoration: none; line-height: 1.45;
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .right-toc a:hover, .right-toc a.active {
+      color: var(--accent); border-left-color: var(--accent); font-weight: 600;
+    }
+
+    /* Crisp 1px Left Sidebar (Zero heavy rounded cards) */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 26px 20px;
+      position: sticky; top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto;
+      background: var(--bg);
+    }
+    .side-search {
+      width: 100%; padding: 8px 10px; margin-bottom: 20px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: var(--font-mono); font-size: 12px; outline: none;
+    }
+    .side-search:focus { border-color: var(--accent); }
+
+    .cat-list { list-style: none; display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+    .cat-btn {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      border: none; border-left: 2px solid transparent;
+      background: transparent; color: var(--text-body);
+      font-family: var(--font-sans); font-size: 13.5px;
+      padding: 7px 10px; cursor: pointer; text-align: left;
+      transition: all 140ms ease;
+    }
+    .cat-btn:hover { background: var(--surface); color: var(--text); }
+    .cat-btn.active {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent); font-weight: 700;
+    }
+    .cat-btn.sub { padding-left: 22px; font-size: 13px; color: var(--text-muted); }
+    .cat-btn.sub.active { color: var(--accent); }
+    .cat-count { font-family: var(--font-mono); font-size: 11.5px; opacity: 0.75; }
+
+    /* Interior Main Pane */
+    .interior-main { min-width: 0; background: var(--surface); }
+
+    /* Top Collapsible Category Post List (1px strip) */
+    .top-list-box {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .top-list-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 13px 40px; font-size: 13px; font-weight: 600; cursor: pointer;
+      user-select: none;
+    }
+    .top-list-head em { font-style: normal; color: var(--accent); margin-left: 4px; font-family: var(--font-mono); }
+    .top-list-toggle { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .top-list-body { border-top: 1px solid var(--border); }
+    .top-list-body.collapsed { display: none; }
+
+    .mini-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 9px 40px; border-bottom: 1px solid var(--border);
+      font-size: 13.5px; cursor: pointer; color: var(--text-body);
+    }
+    .mini-row:last-child { border-bottom: none; }
+    .mini-row:hover { background: var(--surface); }
+    .mini-row.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .mini-date { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); flex-shrink: 0; }
+
+    /* Article Content Area */
+    .article-wrap {
+      max-width: 760px;
+      padding: 48px 44px 72px;
+    }
+    .crumb {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+      color: var(--accent); cursor: pointer; display: inline-block; margin-bottom: 14px;
+    }
+    .crumb:hover { text-decoration: underline; }
+    .article-wrap h1 {
+      font-size: clamp(26px, 3.6vw, 35px); font-weight: 800;
+      line-height: 1.3; letter-spacing: -0.028em; margin-bottom: 14px;
+    }
+    .post-meta {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+      padding-bottom: 26px; margin-bottom: 30px; border-bottom: 1px solid var(--border);
+    }
+
+    /* In-Article Series Box (1px minimal) */
+    .in-post-series {
+      display: none;
+      border: 1px solid var(--accent-border);
+      background: var(--bg);
+      margin-bottom: 34px;
+    }
+    .in-post-series.visible { display: block; }
+    .in-post-series summary {
+      list-style: none; padding: 13px 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      user-select: none;
+    }
+    .in-post-series summary::-webkit-details-marker { display: none; }
+    .in-post-series summary:hover { background: var(--accent-soft); }
+    .ips-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+    .ips-tag {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      color: var(--accent); border: 1px solid var(--accent-border);
+      background: var(--accent-soft); padding: 1px 7px;
+    }
+    .ips-right { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .ips-list {
+      border-top: 1px solid var(--border); list-style: none;
+      display: flex; flex-direction: column;
+    }
+    .ips-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 9px 18px; border-bottom: 1px solid var(--border);
+      font-size: 13.5px; color: var(--text-muted); cursor: pointer;
+    }
+    .ips-item:last-child { border-bottom: none; }
+    .ips-item:hover { background: var(--surface); color: var(--text); }
+    .ips-item.current { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+
+    /* Prose */
+    .prose {
+      font-size: var(--fs); line-height: var(--lh);
+      color: var(--text-body); letter-spacing: -0.008em;
+    }
+    .prose p { margin-bottom: 24px; }
+    .prose h2 {
+      font-size: 21px; font-weight: 700; color: var(--text);
+      margin: 48px 0 16px; padding-top: 20px; border-top: 1px solid var(--border);
+      letter-spacing: -0.02em;
+    }
+    .prose strong { color: var(--text); font-weight: 600; }
+    .prose code {
+      font-family: var(--font-mono); font-size: 0.85em;
+      background: var(--code-bg); padding: 2px 5px;
+    }
+    .prose blockquote {
+      border-left: 2.5px solid var(--accent); background: var(--bg);
+      padding: 16px 20px; margin: 28px 0; color: var(--text);
+      font-size: 0.96em; line-height: 1.8;
+    }
+
+    /* Hover Tooltip */
+    .term-tip {
+      position: relative; color: var(--accent); font-weight: 500;
+      text-decoration: underline; text-decoration-style: dotted;
+      text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: help;
+    }
+    .term-popover {
+      visibility: hidden; opacity: 0; transform: translateY(4px);
+      position: absolute; left: 0; bottom: calc(100% + 10px); width: 280px;
+      padding: 13px 15px; background: var(--surface); border: 1px solid var(--border);
+      box-shadow: var(--shadow-pop); color: var(--text-body);
+      font-size: 13px; line-height: 1.65; font-weight: 400; text-decoration: none;
+      z-index: 30; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease;
+    }
+    .term-popover strong { display: block; font-size: 12.5px; color: var(--accent); margin-bottom: 4px; }
+    .term-tip:hover .term-popover, .term-tip:focus .term-popover {
+      visibility: visible; opacity: 1; transform: translateY(0);
+    }
+
+    /* Collapsible Fold Block (1px crisp) */
+    .fold-box {
+      background: var(--bg); border: 1px solid var(--border); margin: 26px 0;
+    }
+    .fold-box summary {
+      list-style: none; padding: 14px 18px; font-size: 14.5px; font-weight: 600;
+      color: var(--text); cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      user-select: none;
+    }
+    .fold-box summary::-webkit-details-marker { display: none; }
+    .fold-box summary:hover { background: var(--surface-soft); }
+    .fold-chevron { font-size: 12px; color: var(--text-muted); transition: transform 160ms ease; }
+    .fold-box[open] .fold-chevron { transform: rotate(180deg); }
+    .fold-content {
+      padding: 12px 18px 16px; border-top: 1px solid var(--border);
+      font-size: 14.5px; line-height: 1.8; color: var(--text-body);
+    }
+    .fold-content p:last-child { margin-bottom: 0; }
+
+    /* VS Code Syntax Highlighted Code Block (Crisp 1px) */
+    .code-wrap {
+      margin: 28px 0; background: #1E1E2E; border: 1px solid var(--border);
+    }
+    .code-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 16px; background: #181825;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      font-family: var(--font-mono); font-size: 12px; color: #A6ADC8;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.08); border: none; color: #CDD6F4;
+      font-family: var(--font-mono); font-size: 11px; padding: 3px 10px; cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.16); }
+    .prose pre {
+      padding: 16px 0; overflow-x: auto;
+      font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75;
+      color: #CDD6F4; margin: 0;
+    }
+    .prose pre code { background: none; padding: 0; color: inherit; display: block; }
+    .code-line { display: flex; padding: 0 20px; }
+    .code-line.hl { background: rgba(79, 209, 197, 0.12); border-left: 2px solid #4FD1C5; padding-left: 18px; }
+    .ln { width: 26px; flex-shrink: 0; user-select: none; color: #585B70; text-align: right; margin-right: 18px; }
+    .tk-kw { color: #CBA6F7; } .tk-fn { color: #89B4FA; } .tk-tag { color: #F38BA8; }
+    .tk-atr { color: #F9E2AF; } .tk-str { color: #A6E3A1; } .tk-cmt { color: #6C7086; font-style: italic; }
+    .tk-pun { color: #9399B2; } .tk-num { color: #FAB387; }
+
+    /* In-Article Series Footer */
+    .in-post-series-foot {
+      display: none; margin-top: 38px; padding: 14px 18px;
+      background: var(--bg); border: 1px solid var(--border);
+      align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .in-post-series-foot.visible { display: flex; }
+    .ips-foot-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-family: var(--font-mono); font-size: 12px; padding: 5px 12px; cursor: pointer;
+    }
+    .ips-foot-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .ips-foot-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Bottom Prev / Next (1px split strip) */
+    .bottom-nav {
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+    }
+    .b-nav-cell {
+      padding: 22px 32px; cursor: pointer; transition: background 140ms ease;
+    }
+    .b-nav-cell:first-child { border-right: 1px solid var(--border); }
+    .b-nav-cell.next { text-align: right; }
+    .b-nav-cell:hover { background: var(--surface); }
+    .b-nav-dir { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .b-nav-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+
+    /* Category List Pane */
+    .cat-header {
+      padding: 34px 44px 24px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: baseline;
+    }
+    .cat-header h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.025em; }
+    .cat-series-bar {
+      display: none; flex-wrap: wrap; gap: 4px 18px;
+      padding: 0 44px; border-bottom: 1px solid var(--border); background: var(--bg);
+    }
+    .cat-series-bar.visible { display: flex; }
+    .list-row {
+      padding: 26px 44px; border-bottom: 1px solid var(--border); cursor: pointer;
+      transition: background 130ms ease;
+    }
+    .list-row:hover { background: var(--bg); }
+    .list-row:hover h2 { color: var(--accent); }
+    .list-row h2 { font-size: 19px; font-weight: 700; margin: 6px 0; }
+    .list-row p { font-size: 14px; color: var(--text-muted); line-height: 1.65; margin-bottom: 8px; }
+    .series-mini-tag {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--accent);
+    }
+
+    @media (max-width: 1120px) {
+      .view-interior { grid-template-columns: 236px minmax(0, 1fr); }
+      .right-toc { display: none; }
+    }
+    @media (max-width: 900px) {
+      .top-header { padding: 0 18px; }
+      .v3-hero, .v3-spotlight, .v3-grid, .view-interior, .bottom-nav { grid-template-columns: 1fr; }
+      .v3-hero-side { border-left: none; padding-left: 0; border-top: 1px solid var(--border); padding-top: 16px; }
+      .v3-pin, .v3-cell:nth-child(odd), .b-nav-cell:first-child { border-right: none; }
+      .v3-pin, .b-nav-cell:first-child { border-bottom: 1px solid var(--border); }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .article-wrap, .cat-header, .list-row { padding-left: 20px; padding-right: 20px; }
+      .top-list-head, .mini-row { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body data-view="home">
+  <div class="progress-bar" id="progress"></div>
+
+  <div class="site-frame">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand" id="go-home">
+        <span class="brand-sq"></span>
+        <span>Alice in HelloWorld</span>
+      </div>
+      <div class="controls">
+        <div class="ctrl-group" aria-label="글자 크기">
+          <button class="ctrl-btn" data-size="15.5px">S</button>
+          <button class="ctrl-btn active" data-size="16.5px">M</button>
+          <button class="ctrl-btn" data-size="18.5px">L</button>
+        </div>
+        <div class="ctrl-group" aria-label="테마">
+          <button class="ctrl-btn" data-theme-set="light">LIGHT</button>
+          <button class="ctrl-btn active" data-theme-set="sepia">SEPIA</button>
+          <button class="ctrl-btn" data-theme-set="dark">DARK</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         HOME VIEW (V3 ARCHITECTURAL MAGAZINE)
+    ============================================================ -->
+    <main class="view-home">
+      <section class="v3-hero">
+        <h1>Notes on Code, AI<br/>&amp; <em>Strange Stories.</em></h1>
+        <div class="v3-hero-side">
+          <p>개발 설계 기록, AI 워크플로우, 그리고 TRPG 크툴루 캠페인 로그를 1px 미니멀 서재에 차분하게 정리합니다.</p>
+          <div class="v3-hero-meta">137 ENTRIES · UPDATED 2026.11.28</div>
+        </div>
+      </section>
+
+      <section class="v3-spotlight">
+        <article class="v3-pin" data-open-normal="네이버 블로그의 익숙함에 현대적 가독성을 더하는 법">
+          <div class="mono" style="font-size:11.5px; color:var(--accent); font-weight:600;">PINNED · FEATURED ESSAY</div>
+          <h2>네이버 블로그의 익숙함에 현대적 가독성을 더하는 법</h2>
+          <p>글이 100개 쌓여도 쾌적한 좌측 카테고리 + 글 안쪽 시리즈 박스 + 호버 툴팁과 접이식 블록 설계 기록.</p>
+        </article>
+        <div class="v3-series-box">
+          <div class="kicker">ACTIVE SERIES · 연재 중</div>
+          <div>
+            <div class="v3-series-item" data-open-series="1"><span>📚 경성 크툴루</span><span>4 / 5화</span></div>
+            <div class="v3-series-item" data-open-cat="Engineering" data-open-count="42"><span>📚 블로그 리디자인</span><span>6편</span></div>
+            <div class="v3-series-item" data-open-cat="AI & Workflow" data-open-count="31"><span>📚 로컬 AI 워크플로우</span><span>8편</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="v3-topic-bar">
+        <button class="v3-topic-tab active" data-v3-filter="all">ALL (137)</button>
+        <button class="v3-topic-tab" data-v3-filter="eng">ENGINEERING (42)</button>
+        <button class="v3-topic-tab" data-v3-filter="ai">AI (31)</button>
+        <button class="v3-topic-tab" data-v3-filter="trpg">TRPG · 크툴루 (22)</button>
+        <button class="v3-topic-tab" data-v3-filter="design">DESIGN (14)</button>
+        <button class="v3-topic-tab" data-v3-filter="notes">NOTES (28)</button>
+      </div>
+
+      <section class="v3-grid" id="v3-grid">
+        <article class="v3-cell" data-v3-cat="trpg" data-open-series="4">
+          <div>
+            <div class="mono" style="font-size:11.5px; color:var(--accent);">TRPG / 크툴루 · 📚 경성 크툴루 #4</div>
+            <h3>[경성 크툴루 #4] 남산 신사 뒤편의 붉은 등불</h3>
+            <p>만조가 가까워지며 벌어지는 1932년 경성 캠페인 4화 플레이 로그와 키퍼 노트.</p>
+          </div>
+          <div class="v3-cell-foot"><span>2026.11.24 · 10 min</span><span class="v3-arrow">READ →</span></div>
+        </article>
+
+        <article class="v3-cell" data-v3-cat="eng" data-open-normal="복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록">
+          <div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-muted);">ENGINEERING</div>
+            <h3>복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록</h3>
+            <p>전역 스토어에서 도메인 경계를 다시 분리하고 컴포넌트 결합도를 낮춘 실전 경험.</p>
+          </div>
+          <div class="v3-cell-foot"><span>2026.11.19 · 8 min</span><span class="v3-arrow">READ →</span></div>
+        </article>
+
+        <article class="v3-cell" data-v3-cat="ai" data-open-normal="로컬 에이전트와 함께 문서 파이프라인 자동화하기">
+          <div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-muted);">AI &amp; WORKFLOW</div>
+            <h3>로컬 에이전트와 함께 문서 파이프라인 자동화하기</h3>
+            <p>글쓰기 흐름을 끊지 않으면서 링크와 frontmatter를 자동 검증하는 워크플로우.</p>
+          </div>
+          <div class="v3-cell-foot"><span>2026.11.12 · 5 min</span><span class="v3-arrow">READ →</span></div>
+        </article>
+
+        <article class="v3-cell" data-v3-cat="design" data-open-normal="세피아와 웜 차콜로 눈이 편한 다크 모드 만들기">
+          <div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-muted);">DESIGN &amp; UX</div>
+            <h3>세피아와 웜 차콜로 눈이 편한 다크 모드 만들기</h3>
+            <p>순백·순흑을 피하고 장시간 독서를 위한 저자극 명암비 컬러 토큰 설계.</p>
+          </div>
+          <div class="v3-cell-foot"><span>2026.10.25 · 4 min</span><span class="v3-arrow">READ →</span></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ============================================================
+         INTERIOR VIEW (1px MINIMAL N1 — CATEGORY LIST & ARTICLE)
+    ============================================================ -->
+    <div class="view-interior">
+      <aside class="sidebar">
+        <input class="side-search" type="text" placeholder="Search... (⌘K)" />
+
+        <div class="kicker">MENU</div>
+        <ul class="cat-list" style="margin-bottom:20px;">
+          <li><button class="cat-btn" id="side-home"><span>← 홈 (매거진)</span><span class="cat-count">HOME</span></button></li>
+        </ul>
+
+        <div class="kicker">CATEGORY</div>
+        <ul class="cat-list">
+          <li><button class="cat-btn" data-cat="전체 글" data-count="137"><span>전체 글</span><span class="cat-count">137</span></button></li>
+          <li><button class="cat-btn active" data-cat="Engineering" data-count="42"><span>Engineering</span><span class="cat-count">42</span></button></li>
+          <li><button class="cat-btn sub" data-cat="Frontend" data-count="24"><span>└ Frontend</span><span class="cat-count">24</span></button></li>
+          <li><button class="cat-btn sub" data-cat="Architecture" data-count="18"><span>└ Architecture</span><span class="cat-count">18</span></button></li>
+          <li><button class="cat-btn" data-cat="AI &amp; Workflow" data-count="31"><span>AI &amp; Workflow</span><span class="cat-count">31</span></button></li>
+          <li><button class="cat-btn" data-cat="TRPG" data-count="22"><span>TRPG</span><span class="cat-count">22</span></button></li>
+          <li><button class="cat-btn sub" data-cat="크툴루" data-count="14"><span>└ 크툴루</span><span class="cat-count">14</span></button></li>
+          <li><button class="cat-btn" data-cat="Design &amp; UX" data-count="14"><span>Design &amp; UX</span><span class="cat-count">14</span></button></li>
+        </ul>
+      </aside>
+
+      <div class="interior-main">
+        <!-- CATEGORY LIST PANE -->
+        <section class="pane-list">
+          <div class="cat-header">
+            <h1 id="cat-title">Engineering</h1>
+            <span class="mono" style="font-size:12px; color:var(--text-muted);" id="cat-count">42 POSTS</span>
+          </div>
+
+          <div class="cat-series-bar" id="cat-series-bar">
+            <button class="v3-topic-tab active" data-sf="all">전체 (14)</button>
+            <button class="v3-topic-tab" data-sf="경성 크툴루">📚 경성 크툴루 (5)</button>
+            <button class="v3-topic-tab" data-sf="none">단편 글 (9)</button>
+          </div>
+
+          <div id="list-default">
+            <article class="list-row" data-open-normal="네이버 블로그의 익숙함에 현대적 가독성을 더하는 법">
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted);">2026.11.28 · 6 min</div>
+              <h2>네이버 블로그의 익숙함에 현대적 가독성을 더하는 법</h2>
+              <p>1px 미니멀 프레임으로 홈과 글 읽기 화면을 하나의 톤으로 통일한 설계 기록.</p>
+            </article>
+            <article class="list-row" data-open-normal="복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록">
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted);">2026.11.19 · 8 min</div>
+              <h2>복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록</h2>
+              <p>전역 스토어의 경계를 다시 나누고 컴포넌트 결합도를 낮춘 실전 경험.</p>
+            </article>
+          </div>
+
+          <div id="list-cthulhu" style="display:none;">
+            <article class="list-row" data-s="경성 크툴루" data-open-series="1">
+              <span class="series-mini-tag">📚 경성 크툴루 · 1화</span>
+              <h2>[경성 크툴루 #1] 안개 낀 종로 전차역의 실종 사건</h2>
+              <p>1932년 늦가을 경성, 의문의 수첩을 손에 넣으며 시작되는 캠페인 1화.</p>
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted);">2026.11.02 · 9 min</div>
+            </article>
+            <article class="list-row" data-s="경성 크툴루" data-open-series="2">
+              <span class="series-mini-tag">📚 경성 크툴루 · 2화</span>
+              <h2>[경성 크툴루 #2] 총독부 지하 서고의 금지된 지도</h2>
+              <p>수첩 속 좌표를 따라 들어간 서고에서 마주친 낯선 문양과 사라진 학자의 기록.</p>
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted);">2026.11.10 · 11 min</div>
+            </article>
+            <article class="list-row" data-s="경성 크툴루" data-open-series="4">
+              <span class="series-mini-tag">📚 경성 크툴루 · 4화</span>
+              <h2>[경성 크툴루 #4] 남산 신사 뒤편의 붉은 등불</h2>
+              <p>만조가 가까워지며 벌어지는 4화 세션 로그 및 키퍼 노트.</p>
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted);">2026.11.24 · 10 min</div>
+            </article>
+            <article class="list-row" data-s="none" data-open-normal="CoC 7판 초보 키퍼를 위한 전투·광기 룰 빠른 참조표">
+              <h2>CoC 7판 초보 키퍼를 위한 전투·광기 룰 빠른 참조표</h2>
+              <p>시리즈에 속하지 않는 일반 단편 글도 같은 크툴루 카테고리에 자연스럽게 공존합니다.</p>
+              <div class="mono" style="font-size:11.5px; color:var(--text-muted);">2026.10.12 · 5 min</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ARTICLE PANE -->
+        <section class="pane-post">
+          <!-- Outer Top Category Post List -->
+          <div class="top-list-box">
+            <div class="top-list-head" id="toplist-toggle">
+              <span id="toplist-head-text"><strong>Engineering</strong> 카테고리의 글 <em>42</em></span>
+              <span class="top-list-toggle" id="toplist-label">접기 ▴</span>
+            </div>
+            <div class="top-list-body" id="toplist-body">
+              <div class="mini-row current" data-open-normal="네이버 블로그의 익숙함에 현대적 가독성을 더하는 법">
+                <span>네이버 블로그의 익숙함에 현대적 가독성을 더하는 법</span>
+                <span class="mini-date">2026.11.28</span>
+              </div>
+              <div class="mini-row" data-open-normal="복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록">
+                <span>복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록</span>
+                <span class="mini-date">2026.11.19</span>
+              </div>
+              <div class="mini-row" data-open-series="1">
+                <span>[경성 크툴루 #1] 안개 낀 종로 전차역의 실종 사건</span>
+                <span class="mini-date">2026.11.02</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Article Body -->
+          <article class="article-wrap">
+            <span class="crumb" id="post-crumb">ENGINEERING ›</span>
+            <h1 id="post-title">네이버 블로그의 익숙함에 현대적 가독성을 더하는 법</h1>
+            <div class="post-meta">
+              <span>2026.11.28</span><span>·</span><span>6 MIN READ</span><span>·</span><span>1PX MINIMAL EDITION</span>
+            </div>
+
+            <!-- In-Article Collapsible Series Box -->
+            <details class="in-post-series" id="ips-top">
+              <summary>
+                <div class="ips-left">
+                  <span class="ips-tag">SERIES</span>
+                  <span>경성 크툴루</span>
+                </div>
+                <span class="ips-right" id="ips-progress">1 / 5 · 펼치기 ▾</span>
+              </summary>
+              <ul class="ips-list" id="ips-list"></ul>
+            </details>
+
+            <div class="prose">
+              <h2 id="b-s1" style="margin-top:0; padding-top:0; border-top:none;">01. 스캔 가능성 설계</h2>
+              <p>
+                홈 화면(V3)과 내부 독서 화면(N1)을 모두 <strong>1px 실선 프레임</strong>으로 통일하면,
+                홈에서 글을 클릭해 들어올 때 톤이 전혀 끊기지 않고 한 권의 정교한 매거진처럼 느껴집니다.
+                본문에서는 <span class="term-tip" tabindex="0">호버 툴팁<span class="term-popover"><strong>호버 툴팁 (Hover Tooltip)</strong>글을 읽다가 낯선 용어에 마우스를 올리면 페이지를 벗어나지 않고 바로 설명을 볼 수 있습니다.</span></span>과
+                우측 <strong>On This Page</strong> 목차로 흐름을 깔끔하게 유지합니다.
+              </p>
+
+              <h2 id="b-s2">02. 콜아웃과 주의사항 분리</h2>
+              <details class="fold-box">
+                <summary>
+                  <span>💡 [접기/펼치기] 둥근 카드 버전과 1px 미니멀 버전의 차이</span>
+                  <span class="fold-chevron">▾</span>
+                </summary>
+                <div class="fold-content">
+                  <p>
+                    둥근 카드 버전(`final-a-bento.html`)은 부드럽고 포근한 개인 블로그 느낌이고,
+                    이 1px 미니멀 버전(`final-v3-editorial.html`)은 훨씬 단정하고 세련된 아키텍처·에디토리얼 느낌을 줍니다.
+                  </p>
+                </div>
+              </details>
+
+              <h2 id="b-s3">03. 코드 블록 가독성</h2>
+              <p>
+                VS Code 신택스 하이라이팅과 줄 번호, 강조 줄 하이라이트를 그대로 유지하면서
+                외곽선만 1px 직선으로 정리해 전체 톤과 자연스럽게 어우러집니다.
+              </p>
+
+              <div class="code-wrap">
+                <div class="code-head">
+                  <span>components/mdx-components.tsx</span>
+                  <button class="copy-btn" id="copy-btn">COPY</button>
+                </div>
+<pre><code><span class="code-line"><span class="ln">1</span><span class="tk-cmt">// V3 1px Minimal + N1 Readability</span></span><span class="code-line"><span class="ln">2</span><span class="tk-kw">export function</span> <span class="tk-fn">PostExample</span><span class="tk-pun">() {</span></span><span class="code-line hl"><span class="ln">3</span>  <span class="tk-kw">return</span> <span class="tk-pun">&lt;</span><span class="tk-tag">Term</span> <span class="tk-atr">tip</span><span class="tk-pun">=</span><span class="tk-str">"어절 단위 줄바꿈"</span><span class="tk-pun">&gt;</span>keep-all<span class="tk-pun">&lt;/</span><span class="tk-tag">Term</span><span class="tk-pun">&gt;;</span></span><span class="code-line"><span class="ln">4</span><span class="tk-pun">}</span></span></code></pre>
+              </div>
+
+              <blockquote>
+                장식을 덜어내고 선과 여백, 활자만 남길수록 글은 오래 읽어도 질리지 않는다.
+              </blockquote>
+            </div>
+
+            <!-- In-Article Series Footer -->
+            <div class="in-post-series-foot" id="ips-foot">
+              <span class="mono" style="font-size:12.5px; font-weight:600;">📚 경성 크툴루 <strong style="color:var(--accent);" id="ips-foot-num">1 / 5</strong></span>
+              <div style="display:flex; gap:8px;">
+                <button class="ips-foot-btn" id="ips-prev">← 이전 화</button>
+                <button class="ips-foot-btn" id="ips-next">다음 화 →</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bottom Prev / Next Strip -->
+          <nav class="bottom-nav">
+            <div class="b-nav-cell" data-open-normal="복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록">
+              <div class="b-nav-dir">← PREV POST</div>
+              <div class="b-nav-title">복잡한 상태 관리를 단순하게 되돌린 리팩토링 기록</div>
+            </div>
+            <div class="b-nav-cell next" data-open-series="1">
+              <div class="b-nav-dir">NEXT POST →</div>
+              <div class="b-nav-title">[경성 크툴루 #1] 안개 낀 종로 전차역의 실종 사건</div>
+            </div>
+          </nav>
+        </section>
+      </div>
+
+      <!-- Right Sticky TOC (On This Page) -->
+      <aside class="right-toc" aria-label="이 글의 목차">
+        <div class="right-toc-inner">
+          <div class="right-toc-title">On This Page</div>
+          <a href="#b-s1" class="active">01. 스캔 가능성 설계</a>
+          <a href="#b-s2">02. 콜아웃과 주의사항 분리</a>
+          <a href="#b-s3">03. 코드 블록 가독성</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const body = document.body;
+    const progress = document.getElementById('progress');
+
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.width = h > 0 ? `${(window.scrollY / h) * 100}%` : '0%';
+    });
+
+    // Font size & theme
+    document.querySelectorAll('[data-size]').forEach(btn => {
+      btn.onclick = () => {
+        html.style.setProperty('--fs', btn.dataset.size);
+        document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      };
+    });
+    document.querySelectorAll('[data-theme-set]').forEach(btn => {
+      btn.onclick = () => {
+        html.setAttribute('data-theme', btn.dataset.themeSet);
+        document.querySelectorAll('[data-theme-set]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      };
+    });
+
+    // Home topic filter
+    const v3Tabs = document.querySelectorAll('[data-v3-filter]');
+    const v3Cells = document.querySelectorAll('#v3-grid .v3-cell');
+    v3Tabs.forEach(tab => {
+      tab.onclick = () => {
+        v3Tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const f = tab.dataset.v3Filter;
+        v3Cells.forEach(c => c.style.display = (f === 'all' || c.dataset.v3Cat === f) ? 'flex' : 'none');
+      };
+    });
+
+    // Top collapsible category list
+    const tlBody = document.getElementById('toplist-body');
+    const tlLabel = document.getElementById('toplist-label');
+    document.getElementById('toplist-toggle').onclick = () => {
+      const c = tlBody.classList.toggle('collapsed');
+      tlLabel.textContent = c ? '펼치기 ▾' : '접기 ▴';
+    };
+
+    const episodes = [
+      { ep: 1, title: '[경성 크툴루 #1] 안개 낀 종로 전차역의 실종 사건', date: '2026.11.02' },
+      { ep: 2, title: '[경성 크툴루 #2] 총독부 지하 서고의 금지된 지도', date: '2026.11.10' },
+      { ep: 3, title: '[경성 크툴루 #3] 한강 철교 아래에서 들려온 종소리', date: '2026.11.18' },
+      { ep: 4, title: '[경성 크툴루 #4] 남산 신사 뒤편의 붉은 등불', date: '2026.11.24' },
+      { ep: 5, title: '[경성 크툴루 #5] 새벽 전차와 마지막 선택 (완결)', date: '2026.11.29' },
+    ];
+
+    function setActiveSide(btn) {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function goHome() {
+      body.setAttribute('data-view', 'home');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCat(name, count) {
+      document.getElementById('cat-title').textContent = name;
+      document.getElementById('cat-count').textContent = `${count} POSTS`;
+      const isC = name === '크툴루' || name === 'TRPG';
+      document.getElementById('cat-series-bar').classList.toggle('visible', isC);
+      document.getElementById('list-default').style.display = isC ? 'none' : 'block';
+      document.getElementById('list-cthulhu').style.display = isC ? 'block' : 'none';
+      body.setAttribute('data-view', 'list');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openNormalPost(title) {
+      document.getElementById('ips-top').classList.remove('visible');
+      document.getElementById('ips-foot').classList.remove('visible');
+      document.getElementById('post-crumb').textContent = 'ENGINEERING ›';
+      document.getElementById('toplist-head-text').innerHTML = '<strong>Engineering</strong> 카테고리의 글 <em>42</em>';
+      if (title) document.getElementById('post-title').textContent = title;
+      body.setAttribute('data-view', 'post');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openSeriesPost(epNum) {
+      const idx = Math.max(0, Math.min(episodes.length - 1, epNum - 1));
+      const cur = episodes[idx];
+      const cBtn = document.querySelector('.cat-btn[data-cat="크툴루"]');
+      setActiveSide(cBtn);
+      document.getElementById('post-crumb').textContent = 'TRPG › 크툴루 ›';
+      document.getElementById('toplist-head-text').innerHTML = '<strong>크툴루</strong> 카테고리의 글 <em>14</em>';
+      document.getElementById('post-title').textContent = cur.title;
+
+      document.getElementById('ips-top').classList.add('visible');
+      document.getElementById('ips-foot').classList.add('visible');
+      document.getElementById('ips-progress').textContent = `${cur.ep} / ${episodes.length} · 펼치기 ▾`;
+      document.getElementById('ips-foot-num').textContent = `${cur.ep} / ${episodes.length}`;
+
+      document.getElementById('ips-list').innerHTML = episodes.map(item => `
+        <li class="ips-item ${item.ep === cur.ep ? 'current' : ''}" data-ep="${item.ep}">
+          <span>${item.ep}. ${item.title}</span>
+          <span class="mono" style="font-size:11.5px; opacity:0.75;">${item.date}</span>
+        </li>
+      `).join('');
+
+      document.querySelectorAll('#ips-list [data-ep]').forEach(el => {
+        el.onclick = () => openSeriesPost(Number(el.dataset.ep));
+      });
+      const prev = document.getElementById('ips-prev');
+      const next = document.getElementById('ips-next');
+      prev.disabled = idx === 0;
+      next.disabled = idx === episodes.length - 1;
+      prev.onclick = () => { if (idx > 0) openSeriesPost(cur.ep - 1); };
+      next.onclick = () => { if (idx < episodes.length - 1) openSeriesPost(cur.ep + 1); };
+
+      body.setAttribute('data-view', 'post');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('go-home').onclick = goHome;
+    document.getElementById('side-home').onclick = goHome;
+
+    document.querySelectorAll('.cat-btn[data-cat]').forEach(btn => {
+      btn.onclick = () => { setActiveSide(btn); openCat(btn.dataset.cat, btn.dataset.count); };
+    });
+    document.querySelectorAll('[data-open-cat]').forEach(el => {
+      el.onclick = () => {
+        const m = document.querySelector(`.cat-btn[data-cat="${el.dataset.openCat}"]`);
+        setActiveSide(m);
+        openCat(el.dataset.openCat, el.dataset.openCount);
+      };
+    });
+    document.querySelectorAll('[data-open-normal]').forEach(el => {
+      el.onclick = () => openNormalPost(el.dataset.openNormal);
+    });
+    document.querySelectorAll('[data-open-series]').forEach(el => {
+      el.onclick = () => openSeriesPost(Number(el.dataset.openSeries));
+    });
+    document.getElementById('post-crumb').onclick = () => {
+      const isC = document.getElementById('post-crumb').textContent.includes('크툴루');
+      openCat(isC ? '크툴루' : 'Engineering', isC ? '14' : '42');
+    };
+
+    // Series filter inside Cthulhu list
+    document.querySelectorAll('[data-sf]').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('[data-sf]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.sf;
+        document.querySelectorAll('#list-cthulhu .list-row').forEach(r => {
+          r.style.display = (f === 'all' || r.dataset.s === f) ? 'block' : 'none';
+        });
+      };
+    });
+
+    document.getElementById('copy-btn').onclick = (e) => {
+      e.target.textContent = 'COPIED ✓';
+      setTimeout(() => e.target.textContent = 'COPY', 1400);
+    };
+  </script>
+</body>
+</html>
