@@ -37,7 +37,7 @@ const withMDX = createMDX({
       [
         rehypePrettyCode,
         {
-          theme: 'github-dark',
+          theme: 'catppuccin-mocha',
           keepBackground: true,
         },
       ],
