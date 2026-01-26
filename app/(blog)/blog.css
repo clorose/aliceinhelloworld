@@ -144,7 +144,7 @@ html[data-body="serif"] .blog { --blog-body-font: var(--font-serif-body), var(--
 .blog .fold-box summary { padding: 13px 16px; font-size: 14.5px; }
 .blog .fold-content { padding: 10px 16px 15px; border-top: 1px dashed var(--line); font-size: 14.5px; line-height: 1.8; }
 
-/* Code: catppuccin frame in every theme. Each block gets a header bar — the file name when the
+/* Code: shiki catppuccin-mocha (next.config.mjs) in every theme, with line numbers on every block. Each block gets a header bar — the file name when the
    fence has title="…", otherwise the language. .group/pre stay static so the bar and copy button
    are placed against the figure, not the horizontally scrolling pre. */
 .blog .prose-alice > figure[data-rehype-pretty-code-figure] { position: relative; margin: 28px 0; overflow: hidden; border-radius: 8px; background: #1e1e2e; }
@@ -153,16 +153,26 @@ html[data-body="serif"] .blog { --blog-body-font: var(--font-serif-body), var(--
 .blog .prose-alice pre code { background: none; padding: 0; color: inherit; }
 .blog .prose-alice figure pre > code { display: grid; }
 .blog .prose-alice figure [data-line] { padding: 0 18px; }
-.blog [data-rehype-pretty-code-title] { padding: 9px 16px; background: #181825; font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: #a6adc8; }
+/* Header bar: macOS traffic lights, then the title or language */
+.blog .prose-alice figure {
+  --code-lights:
+    radial-gradient(circle at 22px 18px, #ff5f57 5px, transparent 5.5px),
+    radial-gradient(circle at 40px 18px, #febc2e 5px, transparent 5.5px),
+    radial-gradient(circle at 58px 18px, #28c840 5px, transparent 5.5px);
+}
+.blog [data-rehype-pretty-code-title] {
+  padding: 9px 16px 9px 78px; background: var(--code-lights), #181825;
+  font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: #a6adc8;
+}
 .blog .prose-alice figure:not(:has(figcaption)) { padding-top: 36px; }
 .blog .prose-alice figure:not(:has(figcaption)) pre::before {
-  content: attr(data-language); position: absolute; inset: 0 0 auto 0; height: 36px; padding: 9px 16px;
-  background: #181825; font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: #a6adc8;
+  content: attr(data-language); position: absolute; inset: 0 0 auto 0; height: 36px; padding: 9px 16px 9px 78px;
+  background: var(--code-lights), #181825; font-family: var(--font-mono); font-size: 12px; line-height: 18px; color: #a6adc8;
 }
 .blog .prose-alice figure .group { position: static; }
 .blog .prose-alice figure .group > button { top: 4px; right: 8px; padding: 6px; opacity: 1; }
-.blog .prose-alice code[data-line-numbers] { counter-reset: line; }
-.blog .prose-alice code[data-line-numbers] > [data-line]::before {
+.blog .prose-alice figure pre > code { counter-reset: line; }
+.blog .prose-alice figure pre > code > [data-line]::before {
   counter-increment: line; content: counter(line);
   display: inline-block; width: 24px; margin-right: 16px; text-align: right; color: #585b70;
 }
