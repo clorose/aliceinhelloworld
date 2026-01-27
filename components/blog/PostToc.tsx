@@ -12,6 +12,10 @@ export function PostToc({ headings }: { headings: Heading[] }) {
     const update = () => {
       let current = els[0]?.id;
       for (const el of els) if (el.getBoundingClientRect().top < 120) current = el.id;
+      // At the bottom of the page, headings near the end can never reach the 120px line;
+      // pick the last one that is on screen instead.
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) for (const el of els) if (el.getBoundingClientRect().top < window.innerHeight) current = el.id;
       setActive(current);
     };
     update();
