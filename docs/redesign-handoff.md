@@ -37,8 +37,8 @@
 - `app/lab/` 시안 라우트와 데모 글(`content/blog/dev/blog/`)은 2026-12-02에 휴지통으로 옮김
 
 ## 미결 항목
-- 글 48개 중 39개가 Stub. `draft` 처리 필요.
-- README가 말하는 `LICENSE`, `CONTENT-LICENSE` 파일이 없음.
+- 글 48개 중 39개 Stub에 `draft: true` 붙임. 배포(production)에서는 9개만 보이고, `pnpm dev`에서는 전부 보임.
+- `LICENSE`(MIT), `CONTENT-LICENSE`(CC BY-NC-SA 4.0, 글 속 코드 예제는 MIT) 추가함. CC 전문은 링크로 대신함.
 - `docs/plan.md`, `docs/refactoring.md`는 지난 작업 기록이라 옛 파일명이 남아 있음(의도적으로 둠).
 
 ## 환경 메모
