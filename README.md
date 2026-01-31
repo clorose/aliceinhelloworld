@@ -115,6 +115,7 @@ pnpm run generate:posts
 
 - **Code**: MIT (`LICENSE`)
 - **Content** (`content/**`): CC BY-NC-SA 4.0 (`CONTENT-LICENSE`)
+  - 글 속 코드 예제는 MIT로도 쓸 수 있음
 - Third-party assets (fonts/icons/sounds) follow their own licenses.
 
 ## 연락
