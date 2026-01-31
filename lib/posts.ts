@@ -14,6 +14,7 @@ const FrontmatterSchema = z.object({
   }),
   description: z.string().min(1, 'Description is required'),
   tags: z.array(z.string()).optional(),
+  draft: z.boolean().optional(),
 }).passthrough(); // Allow additional fields
 
 export interface BlogPostFrontmatter {
@@ -21,6 +22,8 @@ export interface BlogPostFrontmatter {
   date: string;
   description: string;
   tags?: string[];
+  /** Hidden in production builds; still listed by `pnpm dev` */
+  draft?: boolean;
   [key: string]: unknown;
 }
 
@@ -102,5 +105,6 @@ export async function getAllPosts(): Promise<BlogPost[]> {
     })
   );
 
-  return posts.sort((a, b) => (new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime()));
+  const visible = process.env.NODE_ENV === 'production' ? posts.filter((p) => !p.frontmatter.draft) : posts;
+  return visible.sort((a, b) => (new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime()));
 }

@@ -99,6 +99,7 @@ title: "Post Title"
 date: "YYYY-MM-DD"
 description: "Brief description"
 tags: ["tag1", "tag2"]  # Optional
+draft: true             # Optional — hidden when NODE_ENV=production (getAllPosts), listed in pnpm dev
 ---
 ```
 
