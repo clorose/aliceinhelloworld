@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { getAllPosts } from "@/lib/posts";
+import { OG_BASE, SITE_NAME } from "@/lib/site";
 import { buildNav, categoryHref, neighbours, postHref, sortByDate, type NavPost } from "@/lib/blog-nav";
 import { loadPostBody } from "@/lib/post-body";
 import { domainLabel } from "@/components/blog/CategoryMark";
@@ -25,7 +26,16 @@ async function find(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { post } = await find(params);
-  return post ? { title: `${post.frontmatter.title} · Alice in HelloWorld`, description: post.frontmatter.description } : {};
+  if (!post) return {};
+  const { title, description, date, tags } = post.frontmatter;
+  const url = postHref(post.id);
+  return {
+    title: `${title} · ${SITE_NAME}`,
+    description,
+    alternates: { canonical: url },
+    openGraph: { ...OG_BASE, type: "article", url, title, description, publishedTime: new Date(date).toISOString(), section: post.path[0], tags },
+    twitter: { card: "summary", title, description },
+  };
 }
 
 export default async function PostPage({ params, searchParams }: Props) {
