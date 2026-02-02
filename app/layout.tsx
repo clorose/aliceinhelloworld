@@ -5,6 +5,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { BODY_FONT_SCRIPT } from "@/lib/body-font";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { OG_BASE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Pretendard Regular Subset only (267KB, 한글 포함)
@@ -45,9 +46,12 @@ const hack = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Alice in HelloWorld",
-  description:
-    "Personal blog exploring AI Research, TRPG Scenarios, and Development",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: SITE_NAME }] } },
+  openGraph: { ...OG_BASE, type: "website", url: "/", title: SITE_NAME, description: SITE_DESCRIPTION },
+  twitter: { card: "summary", title: SITE_NAME, description: SITE_DESCRIPTION },
 };
 
 export default function RootLayout({

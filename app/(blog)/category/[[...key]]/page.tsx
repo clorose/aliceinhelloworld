@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { format } from "date-fns";
 import { getAllPosts } from "@/lib/posts";
+import { OG_BASE, SITE_NAME } from "@/lib/site";
 import { buildNav, categoryHref, postHref, postsUnder, sortByDate } from "@/lib/blog-nav";
 import { domainLabel } from "@/components/blog/CategoryMark";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
@@ -16,7 +17,10 @@ const titleOf = (key?: string) => (!key ? "전체 글" : key.includes("/") ? key
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const key = (await params).key?.map(decodeURIComponent).join("/");
-  return { title: `${titleOf(key)} · Alice in HelloWorld` };
+  if (key && postsUnder(await getAllPosts(), key).length === 0) return {};
+  const title = `${titleOf(key)} · ${SITE_NAME}`;
+  const url = categoryHref(key);
+  return { title, alternates: { canonical: url }, openGraph: { ...OG_BASE, type: "website", url, title }, twitter: { card: "summary", title } };
 }
 
 // Category list: /category (all), /category/ai, /category/ai/llm — ?page=N
