@@ -19,7 +19,7 @@ const THEMES = [
   { id: "dark", label: "다크" },
 ] as const;
 
-/** Sticky blog header: brand, search (⌘K), body serif toggle, theme. Posts load on first search. */
+/** Sticky blog header: brand, search (⌘K), body font (고딕/명조), theme. Posts load on first search. */
 export function BlogHeader() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
@@ -62,8 +62,7 @@ export function BlogHeader() {
     isTerminalOpen: terminalOpen,
   });
 
-  const toggleSerif = () => {
-    const next = !serif;
+  const applyBodyFont = (next: boolean) => {
     setSerif(next);
     document.documentElement.dataset.body = next ? "serif" : "sans";
     try {
@@ -86,9 +85,10 @@ export function BlogHeader() {
             <button type="button" onClick={openSearch} className="blog-pill" aria-label="글 검색">
               검색 <kbd className="hidden font-mono text-[11px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
             </button>
-            <button type="button" onClick={toggleSerif} aria-pressed={mounted && serif} className={cn("blog-pill", mounted && serif && "is-active")}>
-              <span className="sm:hidden">글꼴</span>
-              <span className="hidden sm:inline">본문 명조/고딕</span>
+            <button type="button" onClick={() => applyBodyFont(!serif)} className="blog-pill" aria-label="본문 글꼴 바꾸기">
+              {/* Label follows html[data-body], which BODY_FONT_SCRIPT sets before paint — no placeholder flash */}
+              <span className="blog-font-sans">고딕</span>
+              <span className="blog-font-serif">명조</span>
             </button>
             <span className="md:hidden">
               <button type="button" onClick={cycleTheme} className="blog-pill" aria-label="테마 바꾸기">
