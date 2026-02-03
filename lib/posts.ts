@@ -3,6 +3,7 @@ import path from 'path';
 import matter from 'gray-matter';
 import { z } from 'zod';
 import readingTime from 'reading-time';
+import { cache } from 'react';
 
 const contentDirectory = path.join(process.cwd(), 'content/blog');
 
@@ -64,7 +65,8 @@ function getFilesRecursively(dir: string): string[] {
   return results;
 }
 
-export async function getAllPosts(): Promise<BlogPost[]> {
+// cache(): generateMetadata and the page share one scan per request
+export const getAllPosts = cache(async function getAllPosts(): Promise<BlogPost[]> {
   if (!fs.existsSync(contentDirectory)) return [];
 
   const files = getFilesRecursively(contentDirectory);
@@ -107,4 +109,4 @@ export async function getAllPosts(): Promise<BlogPost[]> {
 
   const visible = process.env.NODE_ENV === 'production' ? posts.filter((p) => !p.frontmatter.draft) : posts;
   return visible.sort((a, b) => (new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime()));
-}
+});

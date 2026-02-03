@@ -17,8 +17,8 @@ export async function loadPostBody(id: string) {
 
   const slugger = new GithubSlugger();
   const headings: Heading[] = [...src.replace(/```[\s\S]*?```/g, "").matchAll(/^(##|###)\s+(.+)$/gm)].map((m) => {
-    // strip inline markdown so the text matches what rehype-slug sees
-    const text = m[2].trim().replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "");
+    // strip inline JSX tags (<Term>…</Term>) and markdown so the text matches what rehype-slug sees
+    const text = m[2].trim().replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "");
     return { depth: m[1].length as 2 | 3, text, id: slugger.slug(text) };
   });
 

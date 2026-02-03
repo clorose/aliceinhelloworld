@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import type { BlogPost } from "@/lib/posts";
 import { postHref } from "@/lib/blog-nav";
@@ -30,12 +30,22 @@ export function BlogHeader() {
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [serif, setSerif] = useState(() => typeof document !== "undefined" && document.documentElement.dataset.body === "serif");
 
+  const loading = useRef(false);
+
+  // Fetch once; on failure stay null so the next open retries
   const ensurePosts = useCallback(() => {
-    if (posts) return;
+    if (posts || loading.current) return;
+    loading.current = true;
     fetch("/api/posts")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then(setPosts)
-      .catch(() => setPosts([]));
+      .catch(() => {})
+      .finally(() => {
+        loading.current = false;
+      });
   }, [posts]);
 
   const openSearch = useCallback(() => {
