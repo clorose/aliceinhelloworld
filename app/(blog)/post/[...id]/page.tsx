@@ -43,7 +43,9 @@ export default async function PostPage({ params, searchParams }: Props) {
   if (!post) notFound();
 
   const nav = buildNav(posts);
-  const near = neighbours(nav, id)!;
+  const near = neighbours(nav, id);
+  // Only ai/dev/trpg are in the nav; a post in any other folder has no category to show
+  if (!near) notFound();
   const cat = near.category;
   const { Body, headings } = await loadPostBody(id);
   const { title, date, tags } = post.frontmatter;
