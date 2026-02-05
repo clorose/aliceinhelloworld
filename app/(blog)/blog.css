@@ -225,6 +225,45 @@ html[data-body="serif"] .blog-font-sans { display: none; }
   .blog-brand { font-size: 17px; }
   .blog-brand em { display: none; }
 }
+/* 404 Not Found — "DRINK ME" bottle */
+.blog-404 {
+  max-width: 660px; margin: 0 auto; padding: 72px 24px 120px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.blog-404-bottle {
+  display: block; width: 204px; height: 164px; margin: 0 auto 18px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.blog-404-bottle svg { width: 100%; height: 100%; overflow: visible; }
+.blog-404-bottle:hover { transform: translateY(-4px) rotate(-5deg); }
+.blog-404-float { animation: blog-404-bob 4.2s ease-in-out infinite; transform-origin: center; }
+@keyframes blog-404-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.blog-404-badge {
+  display: inline-block; margin-bottom: 22px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--link) 32%, transparent);
+  background: var(--link-soft); color: var(--link);
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+}
+.blog-404 h1 {
+  font-family: var(--blog-serif); font-size: clamp(24px, 4vw, 34px);
+  font-weight: 700; line-height: 1.48; letter-spacing: -0.02em; margin-bottom: 16px;
+}
+.blog-404-sub { font-size: 15.5px; line-height: 1.82; color: var(--ink-muted); max-width: 460px; margin: 0 auto 32px; }
+.blog-404-divider { width: 48px; height: 1px; background: var(--link); margin: 0 auto 28px; opacity: 0.55; }
+.blog-404-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.blog-404-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink-body); font-size: 13.5px; font-weight: 500;
+  transition: border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+.blog-404-btn:hover { border-color: var(--link); color: var(--link); }
+.blog-404-btn.is-primary { background: var(--link); border-color: var(--link); color: var(--paper); font-weight: 600; }
+.blog-404-btn.is-primary:hover { opacity: 0.88; color: var(--paper); }
+
 @media (prefers-reduced-motion: reduce) {
-  .blog-dom, .blog-dom:hover { transition: none; transform: none; }
+  .blog-dom, .blog-dom:hover, .blog-404-bottle, .blog-404-bottle:hover { transition: none; transform: none; }
+  .blog-404-float { animation: none; }
 }
