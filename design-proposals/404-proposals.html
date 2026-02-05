@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="sepia" data-v="c">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 Page Proposals — Alice in HelloWorld (Final C Tone)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Final C Sepia + Deep Teal */
+    :root {
+      --paper: #F6F1E7;
+      --paper-raised: #FCF9F2;
+      --ink: #221C16;
+      --ink-body: #342C24;
+      --ink-muted: #75695B;
+      --line: #E0D6C6;
+      --link: #115E59;
+      --link-soft: rgba(17, 94, 89, 0.085);
+      --link-border: rgba(17, 94, 89, 0.28);
+      --font-sans: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif KR', Georgia, serif;
+      --font-display: 'Instrument Serif', 'Noto Serif KR', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    html[data-theme="light"] {
+      --paper: #FAF9F6; --paper-raised: #FFFFFF; --ink: #1B1A18;
+      --ink-body: #2F2D29; --ink-muted: #6F6B63; --line: #E6E2DA;
+      --link: #0F766E; --link-soft: rgba(15, 118, 110, 0.08);
+      --link-border: rgba(15, 118, 110, 0.26);
+    }
+
+    /* Warm Charcoal + Soft Teal */
+    html[data-theme="dark"] {
+      --paper: #141311; --paper-raised: #1C1A17; --ink: #EFECE4;
+      --ink-body: #D6D0C4; --ink-muted: #9A9286; --line: #2E2A24;
+      --link: #4FD1C5; --link-soft: rgba(79, 209, 197, 0.1);
+      --link-border: rgba(79, 209, 197, 0.3);
+    }
+
+    body {
+      background: var(--paper); color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased; word-break: keep-all;
+      padding-top: 56px; min-height: 100vh;
+      transition: background 220ms ease, color 220ms ease;
+    }
+    .mono { font-family: var(--font-mono); }
+
+    /* Switcher Bar */
+    .switcher {
+      position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 100;
+      background: rgba(20, 19, 17, 0.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.09);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px; gap: 12px; color: #F0ECE4;
+    }
+    .sw-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .sw-dot { width: 8px; height: 8px; border-radius: 50%; background: #4FD1C5; }
+    .sw-tabs {
+      display: flex; gap: 4px; background: rgba(255,255,255,0.06);
+      padding: 4px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.08);
+      overflow-x: auto;
+    }
+    .sw-tab {
+      border: none; background: transparent; color: #A69E92;
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 5px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+    }
+    .sw-tab:hover { color: #fff; }
+    .sw-tab.active { background: #4FD1C5; color: #0F1413; font-weight: 700; }
+    .sw-themes { display: flex; gap: 5px; }
+    .sw-t {
+      border: 1px solid rgba(255,255,255,0.16); background: transparent;
+      color: #D6D0C4; font-size: 11.5px; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .sw-t.active { border-color: #4FD1C5; color: #4FD1C5; background: rgba(79,209,197,0.12); }
+
+    /* Shared Blog Header (Final C) */
+    .blog-header {
+      height: 58px; border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--paper) 92%, transparent);
+    }
+    .blog-header-inner {
+      max-width: 1260px; height: 100%; margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .blog-brand { font-family: var(--font-serif); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .blog-brand em { font-style: normal; font-weight: 400; color: var(--link); }
+
+    /* Visibility */
+    .v-pane { display: none; }
+    html[data-v="a"] .pane-a { display: block; }
+    html[data-v="b"] .pane-b { display: block; }
+    html[data-v="c"] .pane-c { display: block; }
+    html[data-v="d"] .pane-d { display: block; }
+
+    /* Shared Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--link); color: var(--paper);
+      font-size: 13.5px; font-weight: 600; padding: 9px 18px; border-radius: 999px;
+      text-decoration: none; border: 1px solid var(--link); cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; color: var(--ink-body);
+      font-size: 13.5px; font-weight: 500; padding: 9px 18px; border-radius: 999px;
+      text-decoration: none; border: 1px solid var(--line); cursor: pointer;
+      transition: border-color 150ms ease, color 150ms ease;
+    }
+    .btn-ghost:hover { border-color: var(--link); color: var(--link); }
+    .kicker {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-muted);
+    }
+
+    /* ============================================================
+       A. 서재의 빈 페이지 (정통 C안 + 최근 글 연결)
+    ============================================================ */
+    .a-wrap { max-width: 680px; margin: 0 auto; padding: 84px 24px 120px; }
+    .a-num {
+      font-family: var(--font-display); font-size: 72px; line-height: 1;
+      color: var(--link); margin-bottom: 14px; letter-spacing: -0.02em;
+    }
+    .a-wrap h1 {
+      font-family: var(--font-serif); font-size: clamp(24px, 3.6vw, 32px);
+      line-height: 1.4; margin-bottom: 12px;
+    }
+    .a-desc { font-size: 15.5px; line-height: 1.8; color: var(--ink-muted); margin-bottom: 28px; }
+    .a-actions { display: flex; gap: 10px; flex-wrap: wrap; padding-bottom: 48px; margin-bottom: 36px; border-bottom: 1px solid var(--line); }
+    .a-recent-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      padding: 13px 0; border-bottom: 1px solid var(--line);
+      text-decoration: none; color: inherit;
+    }
+    .a-recent-row:hover strong { color: var(--link); }
+    .a-recent-row strong { font-family: var(--font-serif); font-size: 16px; font-weight: 600; }
+    .a-recent-row span { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); flex-shrink: 0; }
+
+    /* ============================================================
+       B. 도서관 색인 카드 (서재 / TRPG 감성)
+    ============================================================ */
+    .b-wrap { max-width: 620px; margin: 0 auto; padding: 88px 24px 120px; }
+    .index-card {
+      background: var(--paper-raised);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ic-top {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 24px; border-bottom: 2px solid var(--link);
+      font-family: var(--font-mono); font-size: 12px;
+    }
+    .ic-top strong { color: var(--link); letter-spacing: 0.06em; }
+    .ic-body { padding: 28px 24px; }
+    .ic-row {
+      display: grid; grid-template-columns: 96px 1fr; gap: 12px;
+      padding: 10px 0; border-bottom: 1px dashed var(--line);
+      font-size: 14px; line-height: 1.6;
+    }
+    .ic-row:last-of-type { border-bottom: none; }
+    .ic-key { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-muted); padding-top: 2px; }
+    .ic-val { color: var(--ink-body); }
+    .ic-val code { font-family: var(--font-mono); font-size: 13px; color: var(--link); }
+    .ic-foot {
+      padding: 18px 24px; border-top: 1px solid var(--line);
+      background: var(--paper);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       C. Alice in HelloWorld 위트형 (토끼굴 + 라인아트 삽화)
+    ============================================================ */
+    .c-wrap {
+      max-width: 660px; margin: 0 auto; padding: 68px 24px 120px;
+      text-align: center;
+    }
+    .c-art {
+      width: 210px; height: 170px; margin: 0 auto 14px;
+      display: none; overflow: visible;
+    }
+    .c-art.is-on { display: block; }
+    .c-motif-bar {
+      display: inline-flex; gap: 4px; padding: 3px; margin-bottom: 22px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--paper-raised);
+    }
+    .c-motif-btn {
+      border: none; background: transparent; color: var(--ink-muted);
+      font-family: var(--font-sans); font-size: 11.5px; padding: 4px 10px;
+      border-radius: 999px; cursor: pointer; transition: all 140ms ease;
+    }
+    .c-motif-btn:hover { color: var(--ink); }
+    .c-motif-btn.active { background: var(--link-soft); color: var(--link); font-weight: 700; }
+    .c-float { animation: alice-float 4.2s ease-in-out infinite; transform-origin: center; }
+    .c-watch { animation: alice-float 3.4s ease-in-out infinite reverse; transform-origin: center; }
+    @keyframes alice-float {
+      0%, 100% { transform: translateY(0px) rotate(-6deg); }
+      50% { transform: translateY(-7px) rotate(-2deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .c-float, .c-watch { animation: none; }
+    }
+    .c-mark {
+      display: inline-block; font-family: var(--font-mono); font-size: 11.5px;
+      color: var(--link); background: var(--link-soft); border: 1px solid var(--link-border);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 26px;
+    }
+    .c-quote {
+      font-family: var(--font-serif); font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.48; font-weight: 700; margin-bottom: 18px; letter-spacing: -0.02em;
+    }
+    .c-sub {
+      font-size: 15.5px; line-height: 1.82; color: var(--ink-muted);
+      max-width: 480px; margin: 0 auto 36px;
+    }
+    .c-divider {
+      width: 48px; height: 1px; background: var(--link); margin: 0 auto 32px; opacity: 0.6;
+    }
+    .c-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* ============================================================
+       D. 초미니멀 타이포 (장식 0%)
+    ============================================================ */
+    .d-wrap { max-width: 680px; margin: 0 auto; padding: 120px 24px 120px; }
+    .d-grid {
+      display: grid; grid-template-columns: 140px 1fr; gap: 36px; align-items: start;
+    }
+    .d-code {
+      font-family: var(--font-mono); font-size: 44px; font-weight: 600;
+      line-height: 1; color: var(--link); letter-spacing: -0.04em;
+    }
+    .d-body { border-left: 1px solid var(--line); padding-left: 36px; }
+    .d-body h1 { font-family: var(--font-serif); font-size: 24px; margin-bottom: 10px; }
+    .d-body p { font-size: 15px; line-height: 1.8; color: var(--ink-muted); margin-bottom: 26px; }
+    .d-links { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+    .d-links a {
+      color: var(--ink); text-decoration: none;
+      border-bottom: 1px solid var(--link); padding-bottom: 2px;
+    }
+    .d-links a:hover { color: var(--link); }
+
+    @media (max-width: 640px) {
+      .d-grid { grid-template-columns: 1fr; gap: 18px; }
+      .d-body { border-left: none; padding-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
+      .ic-row { grid-template-columns: 1fr; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="switcher">
+    <div class="sw-title"><span class="sw-dot"></span><span>404 Proposals (4)</span></div>
+    <div class="sw-tabs">
+      <button class="sw-tab" data-set-v="a">A. 서재의 빈 페이지</button>
+      <button class="sw-tab" data-set-v="b">B. 도서관 색인 카드</button>
+      <button class="sw-tab active" data-set-v="c">C. 토끼굴 (모자 삽화)</button>
+      <button class="sw-tab" data-set-v="d">D. 초미니멀 타이포</button>
+    </div>
+    <div class="sw-themes">
+      <button class="sw-t" data-t="light">라이트</button>
+      <button class="sw-t active" data-t="sepia">세피아</button>
+      <button class="sw-t" data-t="dark">다크</button>
+    </div>
+  </div>
+
+  <header class="blog-header">
+    <div class="blog-header-inner">
+      <div class="blog-brand">Alice in HelloWorld <em>· 서재</em></div>
+      <span class="mono" style="font-size:11.5px; color:var(--ink-muted);">404 NOT FOUND</span>
+    </div>
+  </header>
+
+  <!-- A: 서재의 빈 페이지 -->
+  <main class="v-pane pane-a">
+    <div class="a-wrap">
+      <div class="a-num">404</div>
+      <h1>찾으시는 페이지가 서재에 없습니다.</h1>
+      <p class="a-desc">
+        주소가 잘못되었거나, 글이 다른 서가로 옮겨졌을 수 있습니다.<br/>
+        홈으로 돌아가시거나 아래 최근 글에서 이어서 둘러보세요.
+      </p>
+      <div class="a-actions">
+        <a href="#" class="btn-primary">← 홈으로 돌아가기</a>
+        <a href="#" class="btn-ghost">전체 글 보기</a>
+      </div>
+
+      <div class="kicker" style="margin-bottom:10px;">RECENT POSTS · 대신 읽어볼 만한 최근 글</div>
+      <a href="#" class="a-recent-row"><strong>읽기 좋은 기술 블로그를 만드는 타이포그래피와 여백의 기준</strong><span>2026.11.28</span></a>
+      <a href="#" class="a-recent-row"><strong>[경성 크툴루 #4] 남산 신사 뒤편의 붉은 등불</strong><span>2026.11.24</span></a>
+      <a href="#" class="a-recent-row"><strong>로컬 에이전트와 함께 문서 파이프라인 자동화하기</strong><span>2026.11.12</span></a>
+    </div>
+  </main>
+
+  <!-- B: 도서관 색인 카드 -->
+  <main class="v-pane pane-b">
+    <div class="b-wrap">
+      <div class="index-card">
+        <div class="ic-top">
+          <strong>CATALOG CARD · 404</strong>
+          <span style="color:var(--ink-muted);">ALICE ARCHIVE</span>
+        </div>
+        <div class="ic-body">
+          <div class="ic-row">
+            <span class="ic-key">STATUS</span>
+            <span class="ic-val"><strong>서가에서 문서를 찾을 수 없음</strong> (Not Found)</span>
+          </div>
+          <div class="ic-row">
+            <span class="ic-key">PATH</span>
+            <span class="ic-val"><code>/post/trpg/unknown-entry</code></span>
+          </div>
+          <div class="ic-row">
+            <span class="ic-key">NOTE</span>
+            <span class="ic-val">요청하신 글이 삭제되었거나, 주소가 변경되었거나, 아직 작성 중인 초안(draft)일 수 있습니다.</span>
+          </div>
+        </div>
+        <div class="ic-foot">
+          <span class="mono" style="font-size:11.5px; color:var(--ink-muted);">TIP: ⌘K로 글 제목 검색 가능</span>
+          <div style="display:flex; gap:8px;">
+            <a href="#" class="btn-ghost" style="padding:6px 14px; font-size:12.5px;">전체 글</a>
+            <a href="#" class="btn-primary" style="padding:6px 14px; font-size:12.5px;">← 홈으로</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- C: Alice in HelloWorld 위트형 -->
+  <main class="v-pane pane-c">
+    <div class="c-wrap">
+      <!-- 1. Keyhole & Small Key (Minimalist Editorial) -->
+      <svg class="c-art is-on" data-motif="keyhole" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Ornate minimal door plate -->
+        <rect x="64" y="18" width="92" height="134" rx="46" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.6"/>
+        <rect x="72" y="26" width="76" height="118" rx="38" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+        <!-- Keyhole silhouette -->
+        <path d="M110 56 C100 56 93 63 93 73 C93 80 97 86 103 88 L97 124 L123 124 L117 88 C123 86 127 80 127 73 C127 63 120 56 110 56 Z" fill="var(--link-soft)" stroke="var(--link)" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Subtle 404 inside keyhole -->
+        <text x="110" y="77" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--link)">404</text>
+        <!-- Tiny floating vintage key on the right -->
+        <g class="c-watch">
+          <circle cx="174" cy="70" r="9" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.5"/>
+          <circle cx="174" cy="70" r="4" stroke="var(--link)" stroke-width="1.2"/>
+          <line x1="174" y1="79" x2="174" y2="112" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="174" y1="101" x2="182" y2="101" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="174" y1="108" x2="180" y2="108" stroke="var(--link)" stroke-width="1.5" stroke-linecap="round"/>
+        </g>
+        <!-- Sparkle -->
+        <path d="M44 64 L46 69 L51 71 L46 73 L44 78 L42 73 L37 71 L42 69 Z" fill="var(--link)" opacity="0.65"/>
+      </svg>
+
+      <!-- 2. White Rabbit Silhouette + Pocket Watch -->
+      <svg class="c-art" data-motif="rabbit" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="110" cy="148" rx="76" ry="14" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <ellipse cx="110" cy="148" rx="44" ry="8" fill="var(--link-soft)" stroke="var(--link)" stroke-width="1.3"/>
+        <g class="c-float">
+          <!-- Minimalist rabbit ears & head peeking over hole -->
+          <path d="M96 92 C86 58, 86 30, 96 28 C105 26, 108 54, 106 86" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M114 86 C116 54, 124 30, 134 34 C142 38, 134 64, 122 92" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M97 44 C94 56, 95 70, 99 82" stroke="var(--link)" stroke-width="1.2" opacity="0.6" stroke-linecap="round"/>
+          <path d="M128 46 C125 58, 122 70, 118 82" stroke="var(--link)" stroke-width="1.2" opacity="0.6" stroke-linecap="round"/>
+          <!-- Head oval -->
+          <ellipse cx="110" cy="108" rx="26" ry="22" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.6"/>
+          <!-- Calm eyes & nose -->
+          <circle cx="101" cy="104" r="1.8" fill="var(--ink)"/>
+          <circle cx="119" cy="104" r="1.8" fill="var(--ink)"/>
+          <path d="M107 112 L110 115 L113 112" stroke="var(--link)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <!-- Tiny watch -->
+        <g class="c-watch">
+          <circle cx="164" cy="96" r="13" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.4"/>
+          <line x1="164" y1="96" x2="170" y2="100" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="164" y1="96" x2="167" y2="89" stroke="var(--link)" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <!-- 3. DRINK ME Bottle -->
+      <svg class="c-art" data-motif="bottle" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="110" cy="150" rx="56" ry="9" fill="var(--link-soft)" stroke="var(--line)" stroke-width="1.2"/>
+        <g class="c-float">
+          <!-- Cork -->
+          <rect x="99" y="24" width="22" height="14" rx="2" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+          <!-- Bottle neck & lip -->
+          <rect x="94" y="38" width="32" height="6" rx="3" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.5"/>
+          <path d="M100 44 L100 62 C78 70, 72 90, 72 112 C72 132, 86 144, 110 144 C134 144, 148 132, 148 112 C148 90, 142 70, 120 62 L120 44" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/>
+          <!-- Liquid inside -->
+          <path d="M77 110 Q94 104 110 110 T143 110 C143 128, 130 139, 110 139 C90 139, 77 128, 77 110 Z" fill="var(--link-soft)" stroke="var(--link)" stroke-width="1.2"/>
+          <!-- Tied tag: "404 / DRINK ME" -->
+          <path d="M120 54 C136 52, 148 62, 146 74" stroke="var(--ink-muted)" stroke-width="1.2"/>
+          <g transform="translate(132, 70) rotate(8)">
+            <rect x="0" y="0" width="48" height="28" rx="3" fill="var(--paper)" stroke="var(--link)" stroke-width="1.4"/>
+            <text x="24" y="12" text-anchor="middle" font-family="var(--font-mono)" font-size="8" font-weight="700" fill="var(--link)">DRINK ME</text>
+            <text x="24" y="22" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" fill="var(--ink-muted)">404 ml</text>
+          </g>
+        </g>
+      </svg>
+
+      <!-- 4. Mad Hatter's Top Hat + Pocket Watch -->
+      <svg class="c-art" data-motif="hat" viewBox="0 0 220 175" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Rabbit hole concentric rings at bottom -->
+        <ellipse cx="110" cy="146" rx="84" ry="18" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <ellipse cx="110" cy="146" rx="60" ry="12" stroke="var(--ink-muted)" stroke-width="1.2" opacity="0.55"/>
+        <ellipse cx="110" cy="147" rx="38" ry="7.5" fill="var(--link-soft)" stroke="var(--link)" stroke-width="1.4"/>
+
+        <!-- Tiny floating sparkles / stars -->
+        <path d="M38 56 L40 61 L45 63 L40 65 L38 70 L36 65 L31 63 L36 61 Z" fill="var(--link)" opacity="0.65"/>
+        <circle cx="182" cy="48" r="2.2" fill="var(--link)" opacity="0.5"/>
+        <circle cx="48" cy="108" r="1.8" fill="var(--ink-muted)" opacity="0.45"/>
+
+        <!-- Falling Pocket Watch (right) -->
+        <g class="c-watch">
+          <path d="M168 62 C173 50, 184 52, 182 64" stroke="var(--ink-muted)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+          <circle cx="166" cy="84" r="15" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.5"/>
+          <circle cx="166" cy="84" r="11" stroke="var(--line)" stroke-width="1"/>
+          <!-- Crown / ring -->
+          <rect x="163" y="65" width="6" height="4" rx="1" stroke="var(--ink)" stroke-width="1.3" fill="var(--paper)"/>
+          <circle cx="166" cy="63" r="2.5" stroke="var(--link)" stroke-width="1.2"/>
+          <!-- Clock hands (4:04!) -->
+          <line x1="166" y1="84" x2="173" y2="88" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="166" y1="84" x2="169" y2="76" stroke="var(--link)" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="166" cy="84" r="1.5" fill="var(--ink)"/>
+        </g>
+
+        <!-- Falling Mad Hatter's Top Hat (center-left) -->
+        <g class="c-float">
+          <!-- Rabbit ears peeking subtly from top? No, classic tilted top hat with 404 card! -->
+          <!-- Hat crown (slightly flared vintage silhouette) -->
+          <path d="M74 96 L67 44 C66 37, 134 37, 133 44 L126 96 Z" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/>
+          <!-- Hat top oval -->
+          <ellipse cx="100" cy="43" rx="33" ry="7.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+          <!-- Teal ribbon band -->
+          <path d="M72.5 82 Q100 88 127.5 82 L126 95 Q100 101 74 95 Z" fill="var(--link-soft)" stroke="var(--link)" stroke-width="1.4"/>
+          <!-- Hat brim (curved) -->
+          <path d="M46 98 C64 111, 136 111, 154 98 C144 92, 132 91, 126 95 Q100 101 74 95 C68 91, 56 92, 46 98 Z" fill="var(--paper-raised)" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/>
+          <!-- Iconic Mad Hatter Card tucked in the band: "404" instead of "10/6" -->
+          <g transform="translate(107, 57) rotate(11)">
+            <rect x="0" y="0" width="24" height="28" rx="2" fill="var(--paper)" stroke="var(--link)" stroke-width="1.4"/>
+            <text x="12" y="13" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="700" fill="var(--link)">404</text>
+            <line x1="5" y1="18" x2="19" y2="18" stroke="var(--line)" stroke-width="1"/>
+            <text x="12" y="24" text-anchor="middle" font-family="var(--font-mono)" font-size="5.5" fill="var(--ink-muted)">10/6</text>
+          </g>
+        </g>
+
+        <!-- Dotted motion trail going down into the hole -->
+        <path d="M98 116 Q104 128 108 142" stroke="var(--link)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>
+      </svg>
+
+      <!-- Motif Switcher inside C -->
+      <div>
+        <div class="c-motif-bar" aria-label="삽화 모티프 선택">
+          <button class="c-motif-btn active" data-set-motif="keyhole">열쇠구멍</button>
+          <button class="c-motif-btn" data-set-motif="rabbit">토끼 &amp; 시계</button>
+          <button class="c-motif-btn" data-set-motif="bottle">DRINK ME</button>
+          <button class="c-motif-btn" data-set-motif="hat">모자</button>
+        </div>
+      </div>
+
+      <span class="c-mark">404 · DOWN THE RABBIT HOLE</span>
+      <h1 class="c-quote">“토끼굴을 너무 깊이<br/>내려오신 것 같습니다.”</h1>
+      <p class="c-sub">
+        이곳에는 아직 쓰이지 않은 페이지뿐입니다.<br/>
+        서재 첫 화면으로 올라가거나, 전체 글 목록에서 원하시는 기록을 찾아보세요.
+      </p>
+      <div class="c-divider"></div>
+      <div class="c-actions">
+        <a href="#" class="btn-primary">서재 홈으로 돌아가기</a>
+        <a href="#" class="btn-ghost">전체 글 보기</a>
+        <a href="#" class="btn-ghost">데스크톱 화면</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- D: 초미니멀 타이포 -->
+  <main class="v-pane pane-d">
+    <div class="d-wrap">
+      <div class="d-grid">
+        <div class="d-code">404</div>
+        <div class="d-body">
+          <h1>페이지를 찾을 수 없습니다.</h1>
+          <p>
+            주소가 바뀌었거나 삭제된 페이지입니다.
+            오타가 없는지 확인하시거나 아래 링크로 이동해 주세요.
+          </p>
+          <div class="d-links">
+            <a href="#">홈으로</a>
+            <a href="#">전체 글</a>
+            <a href="#">이전 페이지</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const html = document.documentElement;
+    const tabs = document.querySelectorAll('[data-set-v]');
+    tabs.forEach(t => {
+      t.onclick = () => {
+        html.setAttribute('data-v', t.dataset.setV);
+        tabs.forEach(x => x.classList.toggle('active', x === t));
+      };
+    });
+    const tBtns = document.querySelectorAll('[data-t]');
+    tBtns.forEach(b => {
+      b.onclick = () => {
+        html.setAttribute('data-theme', b.dataset.t);
+        tBtns.forEach(x => x.classList.toggle('active', x === b));
+      };
+    });
+
+    const mBtns = document.querySelectorAll('[data-set-motif]');
+    const mArts = document.querySelectorAll('[data-motif]');
+    mBtns.forEach(btn => {
+      btn.onclick = () => {
+        mBtns.forEach(x => x.classList.toggle('active', x === btn));
+        mArts.forEach(svg => svg.classList.toggle('is-on', svg.dataset.motif === btn.dataset.setMotif));
+      };
+    });
+  </script>
+</body>
+</html>
