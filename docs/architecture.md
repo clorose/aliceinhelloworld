@@ -5,8 +5,9 @@
 ```
 app/                      # Next.js App Router
 ├── layout.tsx           # Root layout (fonts, metadata, ThemeProvider)
-├── loading.tsx          # Global loading state
-├── (blog)/              # Blog UI (layout: BlogHeader, fonts, blog.css)
+├── not-found.tsx        # 404 (BlogShell + DRINK ME). No root loading.tsx: it made notFound() answer 200
+├── sitemap.ts, robots.ts, rss.xml/route.ts # SEO / feed (absolute URLs from lib/site.ts)
+├── (blog)/              # Blog UI (layout → BlogShell)
 │   ├── page.tsx         # `/` - Magazine home (featured, latest, domain shelves)
 │   ├── category/[[...key]]/page.tsx # `/category/<key>?page=N` - Category list
 │   └── post/[...id]/page.tsx        # `/post/<id>` - Server-rendered post reader
@@ -17,7 +18,8 @@ app/                      # Next.js App Router
 
 components/
 ├── blog/                # Blog (non-desktop) pages
-│   ├── BlogHeader.tsx   # Top bar: brand, search (⌘K), body-font toggle, theme
+│   ├── BlogShell.tsx    # Fonts, Pretendard Variable, blog.css, header — shared by (blog)/layout and not-found
+│   ├── BlogHeader.tsx   # Top bar: brand, search (⌘K), body-font button (shows 고딕/명조), theme
 │   ├── BlogSidebar.tsx  # Category tree
 │   ├── PageNav.tsx      # Page numbers
 │   ├── PostToc.tsx      # Table of contents (scroll-spy)

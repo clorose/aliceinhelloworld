@@ -3,6 +3,10 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 > **용어 사전**: [docs/glossary.md](docs/glossary.md)에서 프로젝트 용어 확인 (Finder vs Folder 등)
+>
+> **인수인계**: 작업 현황·남은 일은 GUIDE.md (로컬 전용, gitignore)
+
+@GUIDE.md
 
 ## Project Overview
 
@@ -29,11 +33,12 @@ pnpm build               # Production build (includes post map generation)
 pnpm build:analyze       # Build with bundle analyzer
 pnpm start               # Start production server
 pnpm lint                # ESLint
+pnpm test:e2e            # Playwright smoke tests (e2e/, desktop + Pixel 7; reuses the dev server)
 pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX)
 ```
 
 - pnpm only: `pnpm view` / `pnpm exec` instead of `npm view` / `npx`.
-- Don't run `pnpm build` while `pnpm dev` is running (it overwrites `.next`). Check with `pnpm lint`, `pnpm exec tsc --noEmit` (ignore errors under `.next/`), and `curl` the changed pages for 200 — build errors don't show up in lint/tsc.
+- Don't run `pnpm build` while `pnpm dev` is running (it overwrites `.next`). Check with `pnpm lint`, `pnpm exec tsc --noEmit` (ignore errors under `.next/`), `pnpm test:e2e`, and `curl` the changed pages for 200 — build errors don't show up in lint/tsc.
 
 ## Routes
 
@@ -44,6 +49,11 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Server Component. MDX rendered on the server via `lib/post-body.ts`; category strip (`?list=N`), TOC, ←/→ prev/next |
 | `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
+| 404 | `app/not-found.tsx` | Wrapped in `BlogShell`. Don't add a root `app/loading.tsx` — it makes `notFound()` answer 200 |
+| `/rss.xml` | `app/rss.xml/route.ts` | RSS 2.0, latest 20 posts |
+| `/sitemap.xml`, `/robots.txt` | `app/sitemap.ts`, `app/robots.ts` | Home, categories, posts |
+
+Absolute URLs come from `lib/site.ts` (`SITE_URL`): `NEXT_PUBLIC_SITE_URL`, else Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`. Drafts are excluded in production because all of these use `getAllPosts()`.
 
 ## Critical Architecture: Dual-Pipeline MDX System
 
@@ -129,12 +139,12 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 - Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`, `bg-cat-ai|dev|trpg`) defined as CSS variables in `:root` (light), `.theme-sepia` and `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
 - MDX body typography is `.prose-alice` in `globals.css` (no typography plugin); the Blog UI overrides it as `.blog .prose-alice` in `app/(blog)/blog.css`.
 - Blog UI layout styles are plain CSS classes (`.blog-*`) in `app/(blog)/blog.css`, not Tailwind utilities.
-- Body font toggle (serif/sans): `lib/body-font.ts`, localStorage `alice-body-font` → `html[data-body]`, applied before paint by a `beforeInteractive` script in `app/layout.tsx`.
+- Body font toggle (serif/sans): `lib/body-font.ts`, localStorage `alice-body-font` → `html[data-body]`, applied before paint by a `beforeInteractive` script in `app/layout.tsx`. The header button shows the current font (고딕/명조) by reading `html[data-body]` in CSS.
 - Hydration-safe client values (mounted, clock, isMac): `hooks/useClientValue.ts`.
 
 ## Component Architecture
 
-- `components/blog/` — Blog UI: `BlogHeader` (search ⌘K, body-font toggle, theme), `BlogSidebar` (category tree), `PageNav`, `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (search ⌘K, body-font button, theme), `BlogSidebar` (category tree), `PageNav`, `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
 - `components/finder/` — `FinderApp`, `PostList`, `PostReader`, `Sidebar`
@@ -227,3 +237,4 @@ useEffect(() => {
 - **[components.md](docs/components.md)** — Component API reference
 - **[plan.md](docs/plan.md)** — Development plan & backlog
 - **[roadmap.md](docs/roadmap.md)** — Long-term roadmap
+- **[commit.md](docs/commit.md)** — Commit plan approval, message format, dated commits. Read before any commit

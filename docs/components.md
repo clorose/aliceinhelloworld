@@ -313,7 +313,7 @@ interface SidebarProps {
 
 ## Blog Components
 
-블로그 뷰(`/`, `/category/[[...key]]`, `/post/[...id]`)에서 사용하는 컴포넌트. Desktop과 달리 Window 없이 일반 페이지로 렌더링. 페이지는 모두 Server Component이고, 레이아웃(`app/(blog)/layout.tsx`)이 `BlogHeader`와 글꼴을 넣는다. 스타일은 `app/(blog)/blog.css`의 `.blog-*` 클래스.
+블로그 뷰(`/`, `/category/[[...key]]`, `/post/[...id]`)에서 사용하는 컴포넌트. Desktop과 달리 Window 없이 일반 페이지로 렌더링. 페이지는 모두 Server Component이고, 레이아웃(`app/(blog)/layout.tsx`)과 404(`app/not-found.tsx`)는 `BlogShell`(글꼴, `blog.css`, `BlogHeader`)로 감싼다. 스타일은 `app/(blog)/blog.css`의 `.blog-*` 클래스.
 
 데이터 모델은 `lib/blog-nav.ts`:
 - `buildNav(posts)` — 분야 → 카테고리 → 글 트리 (`NavDomain[]`)
@@ -325,7 +325,7 @@ interface SidebarProps {
 
 ### BlogHeader (`components/blog/BlogHeader.tsx`)
 
-Client Component. 상단 바: 로고, 검색 버튼(⌘K, 열 때 `/api/posts`를 불러옴), 본문 명조/고딕 전환(`lib/body-font.ts`), 테마(라이트/세피아/다크). QuickSearch, TerminalModal을 띄우고 `useGlobalShortcuts`로 단축키를 건다.
+Client Component. 상단 바: 로고, 검색 버튼(⌘K, 열 때 `/api/posts`를 불러옴), 본문 글꼴 버튼(버튼 하나, 지금 글꼴 "고딕"/"명조"를 표시하고 누르면 전환. 글자는 `html[data-body]`를 CSS로 읽음, `lib/body-font.ts`), 테마(라이트/세피아/다크). QuickSearch, TerminalModal을 띄우고 `useGlobalShortcuts`로 단축키를 건다.
 
 ### BlogSidebar (`components/blog/BlogSidebar.tsx`)
 

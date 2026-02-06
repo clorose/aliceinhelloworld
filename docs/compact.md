@@ -38,6 +38,7 @@ scripts/generate-post-map.ts → lib/post-map.ts (자동생성, 수정금지!)
 ```
 components/
 ├── blog/
+│   ├── BlogShell.tsx       # 글꼴·blog.css·헤더 (블로그 레이아웃과 404 공용)
 │   ├── BlogHeader.tsx      # 블로그 상단 바 (검색, 글꼴, 테마)
 │   ├── BlogSidebar.tsx     # 카테고리 트리
 │   └── PostToc.tsx 등      # 목차, 페이지 번호, ←/→ 이동
