@@ -18,7 +18,8 @@ AI·개발·TRPG 글을 모아 두는 개인 블로그.
 - 글 읽기: 왼쪽 카테고리 · 가운데 본문 · 오른쪽 목차 3단, 같은 카테고리 글 목록과 이전/다음 글(`←` `→`)
 - 카테고리별 목록과 페이지 번호
 - Quick Search(`⌘K`), `#tag` 필터 검색
-- 테마 라이트 / 세피아(기본) / 다크, 본문 명조/고딕 전환
+- 테마 라이트 / 세피아(기본) / 다크, 본문 글꼴 고딕/명조 전환
+- RSS 피드(`/rss.xml`), 사이트맵. 배포 주소는 `NEXT_PUBLIC_SITE_URL`로 지정 (Vercel은 자동)
 
 ### 데스크탑 (`/desktop`)
 - 상단 메뉴바, Dock(magnification), Mission Control
@@ -49,6 +50,7 @@ AI·개발·TRPG 글을 모아 두는 개인 블로그.
 📦 aliceinhelloworld/
 ├── 📂 app/
 │   ├── 📘 layout.tsx              # 루트 레이아웃 (폰트, ThemeProvider)
+│   ├── 📘 not-found.tsx           # 404
 │   ├── 📂 (blog)/                 # 블로그 화면 (layout, blog.css)
 │   │   ├── 📘 page.tsx            # / 홈
 │   │   ├── 📂 category/[[...key]]/ # /category/* 카테고리 목록
@@ -62,7 +64,7 @@ AI·개발·TRPG 글을 모아 두는 개인 블로그.
 │   └── 📂 trpg/{scenarios,tools}/
 │
 ├── 📂 components/
-│   ├── 📂 blog/                   # BlogHeader, BlogSidebar, PostToc, PageNav 등
+│   ├── 📂 blog/                   # BlogShell, BlogHeader, BlogSidebar, PostToc, PageNav 등
 │   ├── 📂 desktop/                # Desktop, Window, MenuBar, Dock, MissionControl
 │   ├── 📂 finder/                 # FinderApp, PostList, PostReader, Sidebar
 │   ├── 📂 settings/               # SettingsApp + 섹션별 *Settings
@@ -83,6 +85,7 @@ AI·개발·TRPG 글을 모아 두는 개인 블로그.
 │   ├── 📂 terminal/               # 터미널 명령어
 │   └── 📂 utils/
 ├── 📂 scripts/generate-post-map.ts
+├── 📂 e2e/                        # Playwright 테스트
 ├── 📂 docs/                       # 설계/계획 문서
 └── ⚙️ mdx-components.tsx          # @next/mdx 진입점 (필수)
 ```
@@ -96,6 +99,7 @@ pnpm install       # 의존성 설치
 pnpm dev           # 개발 서버 (post map 자동 생성)
 pnpm build         # 빌드
 pnpm start         # 프로덕션 실행
+pnpm test:e2e      # Playwright 점검 (dev 서버 켜둔 채로)
 
 # MDX 파일 추가/이동/이름 변경 후
 pnpm run generate:posts
@@ -109,6 +113,8 @@ pnpm run generate:posts
 /post/[...id]           # 글 (예: /post/ai/llm/agents-tools-post-1)
 /desktop                # OS 데스크탑
 /api/posts              # 포스트 메타데이터 JSON
+/rss.xml                # RSS 피드 (최근 20개)
+/sitemap.xml            # 사이트맵
 ```
 
 ## 라이선스
