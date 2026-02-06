@@ -291,3 +291,7 @@ lighthouse*
 
 # 자동 생성 (pnpm dev / build 때 scripts/generate-post-map.ts가 만듦)
 lib/post-map.ts
+
+# Playwright 결과물
+/test-results/
+/playwright-report/
