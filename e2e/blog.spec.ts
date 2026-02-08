@@ -60,3 +60,14 @@ test("theme control marks the current theme", async ({ page }) => {
     await expect(page.locator("html")).toHaveClass(/dark/);
   }
 });
+
+test("link previews point to a PNG card", async ({ page, request }) => {
+  for (const path of ["/", "/category/ai", POST]) {
+    await page.goto(path);
+    const src = await page.locator('meta[property="og:image"]').getAttribute("content");
+    expect(src, path).toBeTruthy();
+    const res = await request.get(new URL(src!).pathname);
+    expect(res.status(), src!).toBe(200);
+    expect(res.headers()["content-type"]).toBe("image/png");
+  }
+});

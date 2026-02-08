@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: SITE_NAME }] } },
   openGraph: { ...OG_BASE, type: "website", url: "/", title: SITE_NAME, description: SITE_DESCRIPTION },
-  twitter: { card: "summary", title: SITE_NAME, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION },
 };
 
 export default function RootLayout({
