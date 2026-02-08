@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (key && postsUnder(await getAllPosts(), key).length === 0) return {};
   const title = `${titleOf(key)} · ${SITE_NAME}`;
   const url = categoryHref(key);
-  return { title, alternates: { canonical: url }, openGraph: { ...OG_BASE, type: "website", url, title }, twitter: { card: "summary", title } };
+  return { title, alternates: { canonical: url }, openGraph: { ...OG_BASE, type: "website", url, title, images: "/opengraph-image" }, twitter: { card: "summary_large_image", title } };
 }
 
 // Category list: /category (all), /category/ai, /category/ai/llm — ?page=N

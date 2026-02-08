@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${title} · ${SITE_NAME}`,
     description,
     alternates: { canonical: url },
-    openGraph: { ...OG_BASE, type: "article", url, title, description, publishedTime: new Date(date).toISOString(), section: post.path[0], tags },
-    twitter: { card: "summary", title, description },
+    openGraph: { ...OG_BASE, type: "article", url, title, description, publishedTime: new Date(date).toISOString(), section: post.path[0], tags, images: { url: `/og/${post.id}`, width: 1200, height: 630, alt: title } },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
