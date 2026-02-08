@@ -52,6 +52,7 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | 404 | `app/not-found.tsx` | Wrapped in `BlogShell`. Don't add a root `app/loading.tsx` — it makes `notFound()` answer 200 |
 | `/rss.xml` | `app/rss.xml/route.ts` | RSS 2.0, latest 20 posts |
 | `/sitemap.xml`, `/robots.txt` | `app/sitemap.ts`, `app/robots.ts` | Home, categories, posts |
+| `/opengraph-image`, `/og/[...id]` | `app/opengraph-image.tsx`, `app/og/[...id]/route.tsx` | Link-preview PNGs (site card; post card). Both use `lib/og.tsx` (Noto Serif KR fetched from Google Fonts per title). Post cards are a separate route because `/post/[...id]` would swallow an `opengraph-image` suffix |
 
 Absolute URLs come from `lib/site.ts` (`SITE_URL`): `NEXT_PUBLIC_SITE_URL`, else Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`. Drafts are excluded in production because all of these use `getAllPosts()`.
 

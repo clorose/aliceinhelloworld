@@ -7,6 +7,7 @@ app/                      # Next.js App Router
 ├── layout.tsx           # Root layout (fonts, metadata, ThemeProvider)
 ├── not-found.tsx        # 404 (BlogShell + DRINK ME). No root loading.tsx: it made notFound() answer 200
 ├── sitemap.ts, robots.ts, rss.xml/route.ts # SEO / feed (absolute URLs from lib/site.ts)
+├── opengraph-image.tsx, og/[...id]/route.tsx # Link-preview cards (site / post), drawn by lib/og.tsx
 ├── (blog)/              # Blog UI (layout → BlogShell)
 │   ├── page.tsx         # `/` - Magazine home (featured, latest, domain shelves)
 │   ├── category/[[...key]]/page.tsx # `/category/<key>?page=N` - Category list
