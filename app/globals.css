@@ -221,7 +221,8 @@ body {
 }
 .term-popover strong { display: block; margin-bottom: 4px; font-size: 13px; color: var(--link); }
 .term-tip:is(:hover, :focus) .term-popover { visibility: visible; opacity: 1; transform: none; }
-@media (max-width: 880px) { .term-popover { width: 230px; } }
+/* Narrow screens: pin to the bottom of the viewport so a term near the right edge can't push it off-screen */
+@media (max-width: 880px) { .term-popover { position: fixed; left: 16px; right: 16px; bottom: 16px; width: auto; } }
 @media (prefers-reduced-motion: reduce) { .term-popover { transition: none; } }
 
 .fold-box { margin: 28px 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
