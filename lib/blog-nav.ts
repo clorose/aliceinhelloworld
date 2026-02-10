@@ -71,3 +71,26 @@ export function postsUnder(posts: BlogPost[], key?: string) {
   if (!key) return posts;
   return posts.filter((p) => `${p.path.join("/")}/`.startsWith(`${key}/`));
 }
+
+export interface Series {
+  name: string;
+  episodes: NavPost[]; // oldest first
+  index: number; // this post's position in episodes
+}
+
+/** The series a post belongs to (frontmatter `series`), episodes ordered by date then id. */
+export function seriesOf(posts: BlogPost[], post: BlogPost): Series | null {
+  const name = post.frontmatter.series;
+  if (!name) return null;
+  const episodes = posts
+    .filter((p) => p.frontmatter.series === name)
+    .map((p) => ({ id: p.id, title: p.frontmatter.title, date: p.frontmatter.date }))
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime() || a.id.localeCompare(b.id));
+  return { name, episodes, index: episodes.findIndex((e) => e.id === post.id) };
+}
+
+/** "📚 경성 크툴루 · 2화" for list rows, or null */
+export function seriesLabel(posts: BlogPost[], post: BlogPost): string | null {
+  const s = seriesOf(posts, post);
+  return s && `📚 ${s.name} · ${s.index + 1}화`;
+}
