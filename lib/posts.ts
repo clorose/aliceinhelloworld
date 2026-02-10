@@ -16,6 +16,7 @@ const FrontmatterSchema = z.object({
   description: z.string().min(1, 'Description is required'),
   tags: z.array(z.string()).optional(),
   draft: z.boolean().optional(),
+  series: z.string().min(1).optional(),
 }).passthrough(); // Allow additional fields
 
 export interface BlogPostFrontmatter {
@@ -25,6 +26,8 @@ export interface BlogPostFrontmatter {
   tags?: string[];
   /** Hidden in production builds; still listed by `pnpm dev` */
   draft?: boolean;
+  /** Series name; posts with the same name are episodes, ordered by date */
+  series?: string;
   [key: string]: unknown;
 }
 
