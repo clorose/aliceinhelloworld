@@ -85,7 +85,7 @@ export function Alert({
 
 export function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="mr-3 inline-flex min-w-[120px] flex-col rounded-md border border-line px-4 py-3">
+    <div className="mr-3 inline-flex min-w-[120px] flex-col rounded-md border border-line bg-paper-raised px-4 py-3">
       <span className="text-2xl font-bold text-ink tabular-nums">{value}</span>
       <span className="text-[13px] text-ink-muted">{label}</span>
     </div>
