@@ -111,10 +111,13 @@ date: "YYYY-MM-DD"
 description: "Brief description"
 tags: ["tag1", "tag2"]  # Optional
 draft: true             # Optional — hidden when NODE_ENV=production (getAllPosts), listed in pnpm dev
+series: "경성 크툴루"     # Optional — same name = one series, episodes ordered by date (seriesOf in lib/blog-nav.ts)
 ---
 ```
 
 Validated by Zod in `lib/posts.ts` (extra fields allowed). Invalid frontmatter falls back to defaults.
+
+Every MDX feature (Term, Fold, Alert, Stat, code blocks, tables, series) is used in the draft `content/blog/dev/blog/mdx-features.mdx` (+ `mdx-features-2.mdx` for the series). Add new features there; `e2e/blog.spec.ts` tests them.
 
 ## State Management
 
