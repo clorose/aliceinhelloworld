@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const POST = "/post/ai/llm/agents-tools-post-1";
-const PAGES = ["/", "/category", "/category/ai/llm", POST];
+// Draft that uses every MDX feature (content/blog/dev/blog/mdx-features.mdx); visible in dev only
+const FEATURES = "/post/dev/blog/mdx-features";
+const PAGES = ["/", "/category", "/category/ai/llm", POST, FEATURES];
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
 
@@ -70,4 +72,99 @@ test("link previews point to a PNG card", async ({ page, request }) => {
     expect(res.status(), src!).toBe(200);
     expect(res.headers()["content-type"]).toBe("image/png");
   }
+});
+
+test("Term shows its explanation on focus", async ({ page }) => {
+  await page.goto(FEATURES);
+  const tip = page.locator(".term-tip").first();
+  const popover = tip.locator(".term-popover");
+  await expect(popover).toBeHidden();
+  await tip.focus();
+  await expect(popover).toBeVisible();
+  await expect(popover).toContainText("키와 값으로");
+  const box = (await popover.boundingBox())!;
+  const width = page.viewportSize()!.width;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+});
+
+test("code blocks: title or language in the header bar, highlighted line, copy button", async ({ page }) => {
+  await page.goto(FEATURES);
+  const titled = page.locator("figure[data-rehype-pretty-code-figure]", { has: page.locator("figcaption") });
+  await expect(titled.locator("[data-rehype-pretty-code-title]")).toHaveText("agent.py");
+  const bar = await titled.locator("figcaption").boundingBox();
+  const code = await titled.locator("pre").boundingBox();
+  expect(bar!.y + bar!.height).toBeLessThanOrEqual(code!.y + 1);
+  await expect(titled.locator("[data-highlighted-line]")).toHaveCount(1);
+  await expect(titled.getByRole("button", { name: "코드 복사" })).toBeVisible();
+  await expect(page.locator('pre[data-language="tsx"]')).toBeVisible();
+});
+
+test("Fold opens and closes", async ({ page }) => {
+  await page.goto(FEATURES);
+  const fold = page.locator("details.fold-box");
+  await expect(fold.locator(".fold-content")).toBeHidden();
+  await fold.locator("summary").click();
+  await expect(fold.locator(".fold-content")).toBeVisible();
+});
+
+test("table of contents marks the last heading at the end of the post", async ({ page }) => {
+  await page.goto(FEATURES);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator(".blog-toc a[aria-current]")).toContainText("마지막 소제목");
+});
+
+test("series: collapsed episode list above the body, prev/next episode below", async ({ page }) => {
+  await page.goto(FEATURES);
+  const box = page.locator("details.blog-series");
+  await expect(box.locator("summary")).toContainText("MDX 점검");
+  await expect(box.locator("summary")).toContainText("1 / 2");
+  await expect(box.locator(".blog-series-list")).toBeHidden();
+  await box.locator("summary").click();
+  await expect(box.locator('a[aria-current="page"]')).toContainText("1화");
+
+  const foot = page.getByRole("navigation", { name: "시리즈 이전 화와 다음 화" });
+  await foot.getByRole("link", { name: "다음 화 →" }).click();
+  await expect(page).toHaveURL(/mdx-features-2$/);
+  await expect(page.locator("details.blog-series summary")).toContainText("2 / 2");
+  await expect(page.getByRole("navigation", { name: "시리즈 이전 화와 다음 화" }).getByRole("link", { name: "다음 화 →" })).toHaveCount(0);
+});
+
+test("category list shows the series episode", async ({ page }) => {
+  await page.goto("/category/dev/blog");
+  await expect(page.locator(".blog-row", { hasText: "MDX 기능 모음 2" })).toContainText("📚 MDX 점검 · 2화");
+});
+
+test("code block inside Fold keeps its header bar and copy button", async ({ page }) => {
+  await page.goto(FEATURES);
+  const fold = page.locator("details.fold-box");
+  await fold.locator("summary").click();
+  const figure = fold.locator("figure[data-rehype-pretty-code-figure]");
+  const fig = (await figure.boundingBox())!;
+  const btn = (await figure.getByRole("button", { name: "코드 복사" }).boundingBox())!;
+  expect(btn.y).toBeGreaterThanOrEqual(fig.y);
+  expect(btn.y + btn.height).toBeLessThanOrEqual(fig.y + fig.height);
+  expect(await figure.evaluate((el) => getComputedStyle(el).position)).toBe("relative");
+});
+
+test("code block without a language gets the same figure and header bar", async ({ page }) => {
+  await page.goto(FEATURES);
+  const pre = page.locator("pre", { hasText: "pnpm dev" });
+  await expect(pre).toHaveAttribute("data-language", "text");
+  await expect(pre.locator("xpath=ancestor::figure[@data-rehype-pretty-code-figure]")).toHaveCount(1);
+});
+
+test("task list shows checkboxes without bullets", async ({ page }) => {
+  await page.goto(FEATURES);
+  const item = page.locator("ul.contains-task-list > li").first();
+  expect(await item.evaluate((el) => getComputedStyle(el).listStyleType)).toBe("none");
+  await expect(item.locator('input[type="checkbox"]')).toBeChecked();
+});
+
+test("Alert title takes its type's colour, Stat sits on raised paper", async ({ page }) => {
+  await page.goto(FEATURES);
+  const colors = await page.locator('[role="note"] > p').evaluateAll((ps) => ps.map((p) => getComputedStyle(p).color));
+  expect(new Set(colors).size).toBe(3);
+  const stat = page.locator(".prose-alice .tabular-nums").first().locator("..");
+  expect(await stat.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
 });

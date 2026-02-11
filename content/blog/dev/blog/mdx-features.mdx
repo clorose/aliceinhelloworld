@@ -1,0 +1,97 @@
+---
+title: "MDX 기능 모음"
+date: "2025-12-01"
+description: "글에서 쓰는 MDX 기능을 한 문서에 모아 둔 점검용 예시. 배포 화면에는 나오지 않는다."
+tags: ["MDX", "예시"]
+draft: true
+series: "MDX 점검"
+---
+
+글에서 쓰는 기능을 전부 한 번씩 써 본 문서다. 화면이 깨지는지 볼 때와 e2e 테스트에서 쓴다.
+
+## 글자
+
+보통 문단. **굵게**, *기울임*, ~~취소선~~, `인라인 코드`, [링크](/category/dev), 자동 링크 https://example.com.
+
+본문에서 어려운 낱말은 <Term tip="키와 값으로 데이터를 적는 텍스트 형식. API가 주고받는 데이터에 많이 쓴다." title="JSON">JSON</Term>처럼 설명 풍선을 붙인다. 설명 제목을 따로 안 주면 <Term tip="줄을 바꿀 때 한국어 단어를 쪼개지 않는 CSS 설정.">keep-all</Term>처럼 본문 낱말이 제목이 된다.
+
+> 인용문. 다른 글이나 말을 가져올 때 쓴다.
+
+---
+
+## 목록
+
+- 순서 없는 목록
+- 두 번째 항목
+  - 안쪽 목록
+
+1. 순서 있는 목록
+2. 두 번째 항목
+
+- [x] 끝난 일
+- [ ] 남은 일
+
+### 표
+
+| 기능 | 문법 | 비고 |
+| --- | --- | --- |
+| 표 | GFM | remark-gfm |
+| 코드 강조 | 펜스 + 언어 | rehype-pretty-code |
+| 설명 풍선 | `<Term>` | 마우스 올리기·포커스 |
+
+## 코드 블록
+
+제목 없는 블록은 헤더 바에 언어가 나온다.
+
+```tsx
+export function Hello({ name }: { name: string }) {
+  return <p>안녕, {name}</p>;
+}
+```
+
+제목이 있으면 헤더 바에 제목이 나온다. `{2}`로 줄을 강조할 수 있다.
+
+```python title="agent.py" {2}
+response = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+call = response.choices[0].message.tool_calls[0]
+result = TOOLS[call.function.name](**json.loads(call.function.arguments))
+```
+
+언어가 없는 블록.
+
+```
+pnpm dev
+```
+
+## 시리즈
+
+프론트매터에 `series: "MDX 점검"`을 적으면 같은 이름의 글이 날짜순으로 한 시리즈가 된다. 본문 위에 접힌 회차 목록, 본문 아래에 이전 화·다음 화가 붙는다.
+
+## 컴포넌트
+
+<Alert title="알림" type="info">
+  기본(info) 알림 상자.
+</Alert>
+
+<Alert title="주의" type="warning">
+  경고 알림 상자.
+</Alert>
+
+<Alert title="오류" type="error">
+  오류 알림 상자.
+</Alert>
+
+<Stat value="49" label="글" />
+<Stat value="3" label="분야" />
+
+<Fold title="접힌 내용 (펼치기)">
+  긴 로그나 배경 설명은 접어 둔다.
+
+  ```bash
+  pnpm test:e2e
+  ```
+</Fold>
+
+### 마지막 소제목
+
+목차가 글 끝에서 마지막 제목을 표시하는지 볼 수 있게 소제목을 맨 끝에 둔다.
