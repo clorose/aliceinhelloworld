@@ -154,6 +154,9 @@ html[data-body="serif"] .blog-font-sans { display: none; }
 .blog .prose-alice [role="note"] { border-left-width: 2.5px; border-radius: 0; padding: 4px 0 4px 20px; background: none; line-height: 1.8; }
 .blog .prose-alice [role="note"].border-cat-dev { border-left-color: var(--link); }
 .blog .prose-alice [role="note"] > p { color: var(--link); font-size: 15px; margin-bottom: 4px; }
+.blog .prose-alice [role="note"].border-amber-500 > p { color: #b45309; }
+.dark .blog .prose-alice [role="note"].border-amber-500 > p { color: #fbbf24; }
+.blog .prose-alice [role="note"].border-cat-trpg > p { color: var(--cat-trpg); }
 .blog .prose-alice [role="note"] > div { color: var(--ink); }
 /* <Term> and <Fold> */
 .blog .term-popover { border-radius: 10px; font-family: var(--blog-sans); box-shadow: var(--shadow-pop); }
@@ -165,7 +168,7 @@ html[data-body="serif"] .blog-font-sans { display: none; }
 /* Code: shiki catppuccin-mocha (next.config.mjs) in every theme, with line numbers on every block. Each block gets a header bar — the file name when the
    fence has title="…", otherwise the language. .group/pre stay static so the bar and copy button
    are placed against the figure, not the horizontally scrolling pre. */
-.blog .prose-alice > figure[data-rehype-pretty-code-figure] { position: relative; margin: 28px 0; overflow: hidden; border-radius: 8px; background: #1e1e2e; }
+.blog .prose-alice figure[data-rehype-pretty-code-figure] { position: relative; margin: 28px 0; overflow: hidden; border-radius: 8px; background: #1e1e2e; }
 .blog .prose-alice pre { margin: 0; padding: 16px 0; border-radius: 0; background: #1e1e2e; color: #cdd6f4; font-size: 13px; line-height: 1.75; overflow-x: auto; }
 .blog .prose-alice pre[style] { background-color: #1e1e2e !important; color: #cdd6f4 !important; }
 .blog .prose-alice pre code { background: none; padding: 0; color: inherit; }

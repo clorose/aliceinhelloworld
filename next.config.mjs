@@ -39,6 +39,8 @@ const withMDX = createMDX({
         {
           theme: 'catppuccin-mocha',
           keepBackground: true,
+          // Fences without a language still get the figure, header bar and line numbers
+          defaultLang: { block: 'text' },
         },
       ],
     ],

@@ -173,6 +173,8 @@ body {
 .prose-alice strong { font-weight: 700; }
 .prose-alice ul, .prose-alice ol { padding-left: 1.4em; }
 .prose-alice ul { list-style: disc; }
+.prose-alice ul.contains-task-list { list-style: none; padding-left: 0.2em; }
+.prose-alice .task-list-item input { margin-right: 0.5em; accent-color: var(--link); }
 .prose-alice ol { list-style: decimal; }
 .prose-alice li + li { margin-top: 0.4em; }
 .prose-alice li::marker { color: var(--ink-muted); }
