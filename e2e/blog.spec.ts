@@ -57,6 +57,8 @@ test("theme control marks the current theme", async ({ page }) => {
     await expect(btn).not.toHaveText(before ?? "");
   } else {
     const group = page.getByRole("group", { name: "테마" });
+    // Wait for hydration: a theme is marked only after mount, and an earlier click is lost
+    await expect(group.getByRole("button", { pressed: true })).toHaveCount(1);
     await group.getByRole("button", { name: "다크" }).click();
     await expect(group.getByRole("button", { name: "다크" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveClass(/dark/);
