@@ -62,8 +62,8 @@ This is the most important architectural constraint in the codebase. There are T
 
 ### Pipeline 1: Metadata (Server-Side)
 - **File:** `lib/posts.ts`
-- **Method:** `fs` + `gray-matter` to read files, `zod` to validate, `reading-time` for estimates
-- **Output:** `BlogPost[]` — metadata only (id, slug, path, frontmatter, readingTime)
+- **Method:** `fs` + `gray-matter` to read files, `zod` to validate
+- **Output:** `BlogPost[]` — metadata only (id, slug, path, frontmatter)
 - **Usage:** `app/(blog)/*` pages, `app/desktop/page.tsx`, `app/api/posts/route.ts`
 - Blog UI posts are rendered on the server by `lib/post-body.ts` (`await import()` of the `.mdx`), not through `POST_MAP`
 
@@ -88,7 +88,6 @@ interface BlogPost {
   slug: string               // 'comfyui-nodes-post-1'
   path: string[]             // ['ai', 'img']
   frontmatter: BlogPostFrontmatter
-  readingTime: string        // '5 min read'
 }
 
 interface TreeNode {

@@ -83,7 +83,7 @@ export default async function PostPage({ params, searchParams }: Props) {
           <article>
             <Link href={categoryHref(cat.key)} className="blog-crumb">{domainLabel(post.path[0])} › {cat.name} ›</Link>
             <h1 className="blog-title">{title}</h1>
-            <p className="blog-meta">{format(new Date(date), "yyyy년 M월 d일", { locale: ko })} · {parseInt(post.readingTime, 10) || 1}분 읽기</p>
+            <p className="blog-meta">{format(new Date(date), "yyyy년 M월 d일", { locale: ko })}</p>
             {series && <SeriesBox series={series} />}
             <div className="prose-alice"><Body /></div>
             {tags && tags.length > 0 && (

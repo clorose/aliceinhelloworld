@@ -23,6 +23,8 @@ for (const path of PAGES) {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
+    // Reading-time estimates were removed: Korean blogs do not show them
+    await expect(page.locator("body")).not.toContainText(/분 읽기|MIN READ|분 분량/);
   });
 }
 

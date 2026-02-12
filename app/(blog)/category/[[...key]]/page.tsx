@@ -41,7 +41,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         <h1 className="blog-list-head">{titleOf(key)} <span>({list.length})</span></h1>
         {list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map((p) => (
           <Link key={p.id} href={postHref(p.id)} className="blog-row">
-            <span className="font-mono text-[11.5px] text-ink-muted">{[seriesLabel(posts, p), format(new Date(p.frontmatter.date), "yyyy.MM.dd"), `${parseInt(p.readingTime, 10) || 1}분 읽기`].filter(Boolean).join(" · ")}</span>
+            <span className="font-mono text-[11.5px] text-ink-muted">{[seriesLabel(posts, p), format(new Date(p.frontmatter.date), "yyyy.MM.dd")].filter(Boolean).join(" · ")}</span>
             <h2>{p.frontmatter.title}</h2>
             <p>{p.frontmatter.description}</p>
           </Link>

@@ -8,7 +8,6 @@ import { BlogPost } from "@/lib/posts";
 import { POST_MAP } from "@/lib/post-map";
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { CategoryMark } from "@/components/blog/CategoryMark";
-import { readingLabel } from "@/components/blog/PostListItem";
 
 interface PostReaderProps {
   post: BlogPost;
@@ -57,7 +56,6 @@ export function PostReader({ post, posts, onTagClick, onNavigatePost }: PostRead
           </h1>
           <div className="mt-4 flex items-center gap-4 text-[14px] text-ink-muted">
             <time dateTime={date}>{format(new Date(date), "yyyy년 M월 d일", { locale: ko })}</time>
-            <span>{readingLabel(post.readingTime)}</span>
           </div>
         </header>
 

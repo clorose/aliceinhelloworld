@@ -2,7 +2,6 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { z } from 'zod';
-import readingTime from 'reading-time';
 import { cache } from 'react';
 
 const contentDirectory = path.join(process.cwd(), 'content/blog');
@@ -36,7 +35,6 @@ export interface BlogPost {
   slug: string;
   path: string[]; // ['ai', 'agents']
   frontmatter: BlogPostFrontmatter;
-  readingTime: string; // e.g., "5 min read"
 }
 
 export interface TreeNode {
@@ -81,8 +79,7 @@ export const getAllPosts = cache(async function getAllPosts(): Promise<BlogPost[
       const pathParts = relativePath.replace(/\.mdx$/, '').split('/');
 
       const fileContent = fs.readFileSync(filePath, 'utf8');
-      const { data, content } = matter(fileContent);
-      const stats = readingTime(content);
+      const { data } = matter(fileContent);
 
       // Validate frontmatter with Zod
       let frontmatter: BlogPostFrontmatter;
@@ -105,7 +102,6 @@ export const getAllPosts = cache(async function getAllPosts(): Promise<BlogPost[
         slug: pathParts[pathParts.length - 1],
         path: pathParts.slice(0, -1), // everything except filename is directory path
         frontmatter,
-        readingTime: stats.text, // e.g., "5 min read"
       };
     })
   );

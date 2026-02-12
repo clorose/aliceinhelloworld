@@ -4,12 +4,6 @@ import { ko } from "date-fns/locale";
 import type { BlogPost } from "@/lib/posts";
 import { CategoryMark } from "./CategoryMark";
 
-/** reading-time's "3 min read" → "3분 분량" */
-export function readingLabel(readingTime: string): string {
-  const minutes = parseInt(readingTime, 10);
-  return Number.isNaN(minutes) ? readingTime : `${minutes}분 분량`;
-}
-
 interface PostListItemProps {
   post: BlogPost;
   /** Intercept plain clicks (e.g. SPA navigation); modifier clicks still open normally */
@@ -39,7 +33,6 @@ export function PostListItem({ post, onNavigate }: PostListItemProps) {
         )}
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-muted">
           <time dateTime={date}>{format(new Date(date), "yyyy년 M월 d일", { locale: ko })}</time>
-          <span>{readingLabel(post.readingTime)}</span>
           {tags && tags.length > 0 && (
             <span className="flex flex-wrap gap-x-2">
               {tags.slice(0, 3).map((tag) => (
