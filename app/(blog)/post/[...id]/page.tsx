@@ -14,6 +14,7 @@ import { PostToc } from "@/components/blog/PostToc";
 import { PostKeys } from "@/components/blog/PostKeys";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { PostTags } from "@/components/blog/PostTags";
+import { getViews, viewsLabel } from "@/lib/views";
 
 const STRIP = 5; // rows in the top "posts in this category" strip
 
@@ -51,6 +52,7 @@ export default async function PostPage({ params, searchParams }: Props) {
   const { Body, headings } = await loadPostBody(id);
   const { title, date, tags } = post.frontmatter;
   const series = seriesOf(posts, post);
+  const views = await getViews(id);
 
   // Strip shows the page holding this post unless ?list=N picks another page
   const pages = Math.max(1, Math.ceil(cat.posts.length / STRIP));
@@ -84,7 +86,7 @@ export default async function PostPage({ params, searchParams }: Props) {
           <article>
             <Link href={categoryHref(cat.key)} className="blog-crumb">{domainLabel(post.path[0])} › {cat.name} ›</Link>
             <h1 className="blog-title">{title}</h1>
-            <p className="blog-meta">{format(new Date(date), "yyyy년 M월 d일", { locale: ko })}</p>
+            <p className="blog-meta">{format(new Date(date), "yyyy년 M월 d일", { locale: ko })} · {viewsLabel(views)}</p>
             {series && <SeriesBox series={series} />}
             <div className="prose-alice"><Body /></div>
             {tags && tags.length > 0 && <PostTags tags={tags} />}

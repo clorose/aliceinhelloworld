@@ -149,6 +149,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 ## Component Architecture
 
 - `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (search ⌘K, body-font button, theme), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `lib/views.ts` — view counts for the post meta. **Mock** numbers from the post id until a store is connected — replace `getViews` before deploying
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
 - `components/finder/` — `FinderApp`, `PostList`, `PostReader`, `Sidebar`
