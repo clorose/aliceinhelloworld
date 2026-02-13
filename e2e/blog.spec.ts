@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const POST = "/post/ai/llm/agents-tools-post-1";
 // Draft that uses every MDX feature (content/blog/dev/blog/mdx-features.mdx); visible in dev only
 const FEATURES = "/post/dev/blog/mdx-features";
-const PAGES = ["/", "/category", "/category/ai/llm", POST, FEATURES];
+const PAGES = ["/", "/category", "/category/ai/llm", "/tag/Function%20Calling", POST, FEATURES];
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
 
@@ -171,4 +171,28 @@ test("Alert title takes its type's colour, Stat sits on raised paper", async ({ 
   expect(new Set(colors).size).toBe(3);
   const stat = page.locator(".prose-alice .tabular-nums").first().locator("..");
   expect(await stat.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("tag under a post opens its tag page with only that tag's posts", async ({ page }) => {
+  await page.goto(POST);
+  await page.getByRole("link", { name: "#Agent", exact: true }).click();
+  await expect(page).toHaveURL(/\/tag\/Agent$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("#Agent (1)");
+  // whole-tag match: tags that merely contain "agent" stay out
+  await expect(page.locator(".blog-row")).toHaveCount(1);
+  await expect(page.locator(".blog-row")).toContainText("LLM 에이전트에 도구 연결하기");
+});
+
+test("tag page is paged, 10 posts per page", async ({ page }) => {
+  // "stub" is on 39 draft posts (listed in dev)
+  await page.goto("/tag/stub");
+  await expect(page.locator(".blog-row")).toHaveCount(10);
+  await page.getByRole("navigation", { name: "페이지" }).getByRole("link", { name: "2", exact: true }).click();
+  await expect(page).toHaveURL(/\/tag\/stub\?page=2$/);
+  await expect(page.locator(".blog-row")).toHaveCount(10);
+});
+
+test("unknown tag answers 404", async ({ page }) => {
+  const res = await page.goto("/tag/no-such-tag");
+  expect(res?.status()).toBe(404);
 });

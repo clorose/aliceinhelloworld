@@ -26,6 +26,8 @@ export const postHref = (id: string) => `/post/${id}`;
 export const categoryHref = (key?: string, page = 1) =>
   `/category${key ? `/${key}` : ""}${page > 1 ? `?page=${page}` : ""}`;
 
+export const tagHref = (tag: string, page = 1) => `/tag/${encodeURIComponent(tag)}${page > 1 ? `?page=${page}` : ""}`;
+
 const byDateDesc = (a: { date: string }, b: { date: string }) => new Date(b.date).getTime() - new Date(a.date).getTime();
 
 export function sortByDate(posts: BlogPost[]) {
@@ -93,4 +95,10 @@ export function seriesOf(posts: BlogPost[], post: BlogPost): Series | null {
 export function seriesLabel(posts: BlogPost[], post: BlogPost): string | null {
   const s = seriesOf(posts, post);
   return s && `📚 ${s.name} · ${s.index + 1}화`;
+}
+
+/** Posts carrying this tag (whole tag, case ignored) */
+export function postsTagged(posts: BlogPost[], tag: string) {
+  const t = tag.toLowerCase();
+  return posts.filter((p) => p.frontmatter.tags?.some((x) => x.toLowerCase() === t));
 }

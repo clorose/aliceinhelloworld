@@ -13,6 +13,7 @@ import { PageNav } from "@/components/blog/PageNav";
 import { PostToc } from "@/components/blog/PostToc";
 import { PostKeys } from "@/components/blog/PostKeys";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
+import { PostTags } from "@/components/blog/PostTags";
 
 const STRIP = 5; // rows in the top "posts in this category" strip
 
@@ -86,11 +87,7 @@ export default async function PostPage({ params, searchParams }: Props) {
             <p className="blog-meta">{format(new Date(date), "yyyy년 M월 d일", { locale: ko })}</p>
             {series && <SeriesBox series={series} />}
             <div className="prose-alice"><Body /></div>
-            {tags && tags.length > 0 && (
-              <p className="mt-10 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-ink-muted">
-                {tags.map((t) => <span key={t}>#{t}</span>)}
-              </p>
-            )}
+            {tags && tags.length > 0 && <PostTags tags={tags} />}
             {series && <SeriesFoot series={series} />}
           </article>
 
