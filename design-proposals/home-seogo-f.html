@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice in HelloWorld — 심야 폐가서고 (시안 F)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #101214;
+      --surface: #171a1e;
+      --surface-2: #1e2228;
+      --ink: #ece6da;
+      --ink-muted: #a39c90;
+      --ink-dim: #6f6a61;
+      --line: rgba(236, 230, 218, 0.11);
+      --line-strong: rgba(236, 230, 218, 0.22);
+      --lamp: #d8a962;
+      --lamp-glow: rgba(216, 169, 98, 0.14);
+      --spine-ai: #3a2325;
+      --spine-dev: #1e2c3a;
+      --spine-trpg: #1f3229;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Gowun Batang", Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% -8%, rgba(216, 169, 98, 0.15), transparent 65%),
+        radial-gradient(circle at 85% 90%, rgba(72, 107, 101, 0.08), transparent 45%);
+      line-height: 1.75;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    .en {
+      font-family: "Cormorant Garamond", Georgia, serif;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Header */
+    header {
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(16, 18, 20, 0.86);
+      backdrop-filter: blur(10px);
+      z-index: 30;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lamp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--lamp);
+      box-shadow: 0 0 12px var(--lamp);
+    }
+
+    .logo-name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-cta {
+      padding: 7px 14px;
+      border: 1px solid rgba(216, 169, 98, 0.45);
+      color: var(--lamp) !important;
+      border-radius: 2px;
+      font-size: 0.78rem;
+      transition: background 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--lamp-glow);
+    }
+
+    /* Hero: On the Reading Desk */
+    .hero {
+      padding: 68px 0 60px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 48px;
+      align-items: end;
+    }
+
+    .stack-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: var(--lamp);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero-intro {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      max-width: 44ch;
+    }
+
+    /* Spotlight Desk Folio */
+    .desk-folio {
+      position: relative;
+      background: linear-gradient(155deg, #1b1f25 0%, #14171b 100%);
+      border: 1px solid var(--line-strong);
+      padding: 30px 32px;
+      border-radius: 3px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .desk-folio::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+      background: radial-gradient(circle at 18% 0%, rgba(216, 169, 98, 0.12), transparent 55%);
+      pointer-events: none;
+    }
+
+    .folio-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--lamp);
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .desk-folio h2 {
+      font-size: 1.48rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .desk-folio p {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-bottom: 24px;
+    }
+
+    .folio-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .folio-link {
+      color: var(--lamp);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: gap 0.2s ease;
+    }
+
+    .folio-link:hover {
+      gap: 13px;
+    }
+
+    /* Interactive Book Spines Shelf */
+    .shelf-section {
+      padding: 64px 0;
+    }
+
+    .shelf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    .shelf-header h3 {
+      font-size: 1.42rem;
+      font-weight: 400;
+    }
+
+    .shelf-header p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .shelf-stage {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .spines-rack {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      padding: 28px 24px 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-bottom: 10px solid #26211c;
+      min-height: 360px;
+      position: relative;
+      overflow-x: auto;
+    }
+
+    .spine {
+      flex: 1 0 78px;
+      height: 292px;
+      border: 1px solid rgba(236, 230, 218, 0.14);
+      border-bottom: none;
+      border-radius: 3px 3px 0 0;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+      position: relative;
+      color: var(--ink);
+      font-family: inherit;
+    }
+
+    .spine[data-domain="ai"] { background: linear-gradient(180deg, #3f2628 0%, #261719 100%); height: 312px; }
+    .spine[data-domain="dev"] { background: linear-gradient(180deg, #213244 0%, #15202b 100%); height: 290px; }
+    .spine[data-domain="trpg"] { background: linear-gradient(180deg, #21382d 0%, #14221c 100%); height: 302px; }
+
+    .spine::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 46px;
+      height: 1px;
+      background: rgba(216, 169, 98, 0.35);
+    }
+
+    .spine:hover,
+    .spine.active {
+      transform: translateY(-18px);
+      border-color: var(--lamp);
+      box-shadow: 0 -8px 26px rgba(216, 169, 98, 0.16);
+    }
+
+    .spine-code {
+      font-size: 0.66rem;
+      color: var(--lamp);
+      letter-spacing: 0.08em;
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      max-height: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .spine-cat {
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* Pulled Book Preview Panel */
+    .preview-panel {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .preview-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--lamp);
+      margin-bottom: 18px;
+    }
+
+    .preview-panel h4 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.42;
+      margin-bottom: 14px;
+    }
+
+    .preview-panel p {
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      margin-bottom: 28px;
+    }
+
+    .preview-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 24px;
+      font-size: 0.78rem;
+    }
+
+    .meta-key {
+      color: var(--ink-dim);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .btn-lamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--lamp);
+      color: #12100d;
+      font-weight: 700;
+      font-size: 0.86rem;
+      border-radius: 2px;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-lamp:hover {
+      opacity: 0.9;
+    }
+
+    /* Gateway to Full Archive */
+    .vault-door {
+      margin-top: 52px;
+      padding: 36px 38px;
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(90deg, rgba(216, 169, 98, 0.06), transparent 60%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .vault-door h3 {
+      font-size: 1.24rem;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+
+    .vault-door p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .vault-counts {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--ink-dim);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 30px 0 46px;
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-top,
+      .shelf-stage {
+        grid-template-columns: 1fr;
+      }
+      .vault-door {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-bar">
+      <a href="#" class="logo">
+        <span class="lamp-dot"></span>
+        <span class="logo-name">Alice in HelloWorld</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#desk">열람대</a>
+        <a href="#stacks">책등 서가</a>
+        <a href="/posts" class="nav-cta mono">전체 서고 [9편] →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="desk" class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="stack-label mono">CLOSED STACKS · NIGHT READING</span>
+          <h1>
+            불 켜진 열람대 위,<br />
+            세 분야의 기록을<br />
+            천천히 꺼내 읽는 서고
+          </h1>
+          <p class="hero-intro">
+            AI 워크플로우, 웹 개발 아키텍처, 그리고 TRPG 세션 노트를 보관합니다.
+            홈에는 지금 열람대에 올려 둔 한 편과 서가의 책등 다섯 권만 비춥니다.
+          </p>
+        </div>
+
+        <article class="desk-folio">
+          <div class="folio-meta mono">
+            <span>ON THE DESK · 최신 입수</span>
+            <span>2025-12-21 · ai/img</span>
+          </div>
+          <h2>인기 ComfyUI 커스텀 노드 TOP 10</h2>
+          <p>
+            2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음.
+            ControlNet부터 AnimateDiff까지, 실전 워크플로우의 뼈대가 되는 핵심 노드를 정리했습니다.
+          </p>
+          <div class="folio-foot">
+            <span class="mono" style="color: var(--ink-dim); font-size: 0.76rem;">STACK 01 · VOL.09</span>
+            <a href="/posts" class="folio-link">열람대 글 읽기 <span>→</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="stacks" class="shelf-section">
+      <div class="shelf-header">
+        <div>
+          <h3>서가에서 꺼내 보기</h3>
+          <p>책등을 누르면 해당 기록의 서지 정보와 요약을 열람할 수 있습니다.</p>
+        </div>
+        <span class="mono" style="font-size: 0.76rem; color: var(--ink-dim);">CURATED 05 OF 09</span>
+      </div>
+
+      <div class="shelf-stage">
+        <div class="spines-rack" id="spines-rack" role="tablist" aria-label="책등 목록"></div>
+
+        <aside class="preview-panel" id="preview-panel" aria-live="polite">
+          <div>
+            <div class="preview-tag mono" id="pv-tag"></div>
+            <h4 id="pv-title"></h4>
+            <p id="pv-desc"></p>
+          </div>
+          <div>
+            <div class="preview-meta mono">
+              <div>
+                <span class="meta-key">분류 · SHELF</span>
+                <span id="pv-cat"></span>
+              </div>
+              <div>
+                <span class="meta-key">기록일 · DATE</span>
+                <span id="pv-date"></span>
+              </div>
+            </div>
+            <a href="/posts" class="btn-lamp" style="width: 100%;">
+              <span>이 기록 열람하기</span>
+              <span class="mono">→</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <div class="vault-door">
+        <div>
+          <h3>서고 깊숙한 곳의 모든 기록 보기</h3>
+          <p>홈에 진열하지 않은 나머지 글을 포함해 총 9편의 전체 목록으로 이동합니다.</p>
+          <div class="vault-counts mono">
+            <span>AI · 05</span>
+            <span>DEV · 02</span>
+            <span>TRPG · 02</span>
+          </div>
+        </div>
+        <a href="/posts" class="btn-lamp">
+          <span>전체 글 목록 열기</span>
+          <span class="mono">→</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span>Alice in HelloWorld · 심야 폐가서고</span>
+      <span class="mono">AI · DEV · TRPG / ARCHIVE EDITION F</span>
+    </div>
+  </footer>
+
+  <script>
+    const shelfBooks = [
+      {
+        code: "VOL.09",
+        domain: "ai",
+        category: "ai/img",
+        date: "2025-12-21",
+        shortTitle: "ComfyUI 커스텀 노드 TOP 10",
+        title: "인기 ComfyUI 커스텀 노드 TOP 10",
+        desc: "2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음. ControlNet부터 AnimateDiff까지."
+      },
+      {
+        code: "VOL.05",
+        domain: "dev",
+        category: "dev/react",
+        date: "2025-12-17",
+        shortTitle: "React Hooks: useCallback vs useMemo",
+        title: "React Hooks 패턴: useCallback vs useMemo 제대로 사용하기",
+        desc: "useCallback과 useMemo의 차이를 이해하고 실전에서 효과적으로 활용하는 방법."
+      },
+      {
+        code: "VOL.04",
+        domain: "trpg",
+        category: "trpg/scenarios",
+        date: "2025-12-16",
+        shortTitle: "크툴루의 부름 입문 가이드",
+        title: "크툴루의 부름 입문: 첫 세션 준비하기",
+        desc: "CoC 초보 키퍼를 위한 첫 세션 준비 가이드. 규칙부터 분위기 연출까지."
+      },
+      {
+        code: "VOL.02",
+        domain: "ai",
+        category: "ai/llm",
+        date: "2025-12-14",
+        shortTitle: "LLM 에이전트 Function Calling",
+        title: "LLM 에이전트에 도구 연결하기: Function Calling 실전",
+        desc: "OpenAI Function Calling을 활용해 LLM 에이전트가 외부 도구를 사용하도록 만드는 방법."
+      },
+      {
+        code: "VOL.01",
+        domain: "trpg",
+        category: "trpg/tools",
+        date: "2025-12-13",
+        shortTitle: "즉석 NPC 생성기: 5분 조연",
+        title: "즉석 NPC 생성기: 5분 안에 생생한 조연 만들기",
+        desc: "랜덤 테이블을 활용해 플레이어가 기억할 만한 NPC를 즉석에서 만드는 기법."
+      }
+    ];
+
+    const rack = document.getElementById("spines-rack");
+    const pvTag = document.getElementById("pv-tag");
+    const pvTitle = document.getElementById("pv-title");
+    const pvDesc = document.getElementById("pv-desc");
+    const pvCat = document.getElementById("pv-cat");
+    const pvDate = document.getElementById("pv-date");
+
+    function selectBook(index) {
+      const b = shelfBooks[index];
+      pvTag.textContent = `${b.code} · SELECTED FROM STACK`;
+      pvTitle.textContent = b.title;
+      pvDesc.textContent = b.desc;
+      pvCat.textContent = b.category;
+      pvDate.textContent = b.date;
+
+      rack.querySelectorAll(".spine").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+    }
+
+    rack.innerHTML = shelfBooks
+      .map(
+        (b, i) => `
+        <button class="spine ${i === 0 ? "active" : ""}" data-domain="${b.domain}" data-index="${i}" type="button">
+          <span class="spine-code mono">${b.code}</span>
+          <span class="spine-title">${b.shortTitle}</span>
+          <span class="spine-cat mono">${b.domain.toUpperCase()}</span>
+        </button>
+      `
+      )
+      .join("");
+
+    rack.addEventListener("click", (e) => {
+      const btn = e.target.closest(".spine");
+      if (!btn) return;
+      selectBook(Number(btn.dataset.index));
+    });
+
+    selectBook(0);
+  </script>
+</body>
+</html>

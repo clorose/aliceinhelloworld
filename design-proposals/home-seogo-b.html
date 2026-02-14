@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice in HelloWorld — 서고 시안 B (밤의 목재 서가)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #110f0d;
+      --bg-shelf: #1a1613;
+      --bg-card: #1f1b17;
+      --bg-card-hover: #27221d;
+      --wood: #2d231b;
+      --wood-edge: #463628;
+      --ink: #ece4d4;
+      --ink-soft: #b8ae9c;
+      --ink-muted: #7f7668;
+      --brass: #cda868;
+      --brass-soft: rgba(205, 168, 104, 0.16);
+      --border: rgba(205, 168, 104, 0.2);
+
+      /* Book cloth hues */
+      --cloth-ai-1: #243b35;
+      --cloth-ai-2: #1d3230;
+      --cloth-ai-3: #2c4338;
+      --cloth-dev-1: #233148;
+      --cloth-dev-2: #1d283b;
+      --cloth-trpg-1: #4a2632;
+      --cloth-trpg-2: #3d2438;
+
+      --serif: "Gowun Batang", Georgia, serif;
+      --display: "Cormorant Garamond", "Gowun Batang", serif;
+      --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(205, 168, 104, 0.12), transparent 52%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Header */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 15, 13, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .plaque {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .plaque-badge {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--brass);
+      display: grid;
+      place-items: center;
+      font-family: var(--display);
+      font-size: 16px;
+      color: var(--brass);
+    }
+
+    .plaque-name {
+      font-family: var(--display);
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .top-filters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-soft);
+      padding: 6px 13px;
+      font-size: 13px;
+      font-family: var(--mono);
+      border-radius: 2px;
+      transition: all 0.16s ease;
+    }
+
+    .filter-tab:hover { color: var(--ink); border-color: var(--border); }
+    .filter-tab.active {
+      color: var(--bg);
+      background: var(--brass);
+      border-color: var(--brass);
+      font-weight: 500;
+    }
+
+    /* Container */
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 28px 88px;
+    }
+
+    /* Hero Intro */
+    .hero-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 38px;
+    }
+
+    .hero-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: var(--brass);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-header h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(2.4rem, 4.8vw, 3.6rem);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    .hero-header p {
+      margin: 12px 0 0;
+      font-family: var(--serif);
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    /* Interactive Bookshelf + Reading Lamp Spotlight */
+    .shelf-stage {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 56px;
+    }
+
+    .bookshelf-case {
+      background:
+        linear-gradient(180deg, #171310 0%, #120f0c 85%, #2b2119 85%, #1f1711 100%);
+      border: 1px solid var(--border);
+      padding: 28px 24px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: inset 0 24px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    .shelf-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    .spines-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 7px;
+      min-height: 290px;
+      padding: 12px 6px 0;
+      overflow-x: auto;
+    }
+
+    .book-spine {
+      width: 54px;
+      border: 1px solid rgba(255, 240, 210, 0.14);
+      border-bottom: 0;
+      border-radius: 3px 3px 0 0;
+      padding: 12px 6px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      color: var(--ink);
+      transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.2s ease, opacity 0.2s ease, box-shadow 0.24s ease;
+      box-shadow:
+        inset 3px 0 6px rgba(255, 255, 255, 0.08),
+        inset -4px 0 8px rgba(0, 0, 0, 0.45),
+        4px 0 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .book-spine::before,
+    .book-spine::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      height: 1px;
+      background: rgba(205, 168, 104, 0.45);
+    }
+    .book-spine::before { top: 24px; }
+    .book-spine::after { bottom: 26px; }
+
+    .book-spine:hover {
+      transform: translateY(-14px);
+      box-shadow:
+        inset 3px 0 6px rgba(255, 255, 255, 0.14),
+        0 18px 26px rgba(0, 0, 0, 0.6);
+    }
+
+    .book-spine.selected {
+      transform: translateY(-20px);
+      border-color: var(--brass);
+      box-shadow:
+        0 0 0 1px var(--brass),
+        0 20px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .book-spine.dimmed {
+      opacity: 0.26;
+      filter: saturate(0.35);
+    }
+
+    .spine-vol {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--brass);
+      letter-spacing: 0.06em;
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: var(--serif);
+      font-size: 12.5px;
+      line-height: 1.25;
+      max-height: 185px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      color: #f3ecde;
+    }
+
+    .spine-cat {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      color: rgba(236, 228, 212, 0.7);
+    }
+
+    .wood-plank {
+      height: 22px;
+      margin: 0 -24px;
+      background: linear-gradient(180deg, var(--wood-edge) 0%, var(--wood) 35%, #1c140e 100%);
+      border-top: 1px solid rgba(205, 168, 104, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: rgba(205, 168, 104, 0.55);
+    }
+
+    /* Spotlight Desk */
+    .spotlight-desk {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(205, 168, 104, 0.14), transparent 55%),
+        var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .spotlight-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--brass);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spotlight-title {
+      font-family: var(--serif);
+      font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.4;
+      margin: 20px 0 14px;
+      color: var(--ink);
+    }
+
+    .spotlight-desc {
+      font-size: 14.5px;
+      color: var(--ink-soft);
+      margin: 0 0 24px;
+      line-height: 1.75;
+    }
+
+    .spotlight-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-brass {
+      background: var(--brass);
+      color: var(--bg);
+      border: 0;
+      padding: 10px 18px;
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .btn-ghost.saved {
+      color: var(--brass);
+      border-color: var(--brass);
+      background: var(--brass-soft);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-head .hint {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Catalog Rows */
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .volume-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(205, 168, 104, 0.14);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      cursor: pointer;
+    }
+
+    .volume-card:hover {
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+      border-color: var(--brass);
+    }
+
+    .volume-card.active-card {
+      border-color: var(--brass);
+      box-shadow: inset 0 2px 0 var(--brass);
+    }
+
+    .vol-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    .vol-tag {
+      color: var(--brass);
+      background: var(--brass-soft);
+      padding: 2px 7px;
+      border-radius: 2px;
+    }
+
+    .vol-title {
+      font-family: var(--serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 0 0 10px;
+      color: var(--ink);
+    }
+
+    .vol-desc {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      margin: 0 0 18px;
+      line-height: 1.65;
+    }
+
+    .vol-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .bm-btn {
+      background: transparent;
+      border: 0;
+      color: var(--ink-muted);
+      font-size: 13px;
+      padding: 2px 4px;
+    }
+
+    .bm-btn.saved { color: var(--brass); }
+
+    footer {
+      margin-top: 72px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .shelf-stage { grid-template-columns: 1fr; }
+      .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { flex-direction: column; align-items: flex-start; }
+      .archive-grid { grid-template-columns: 1fr; }
+      .wrap { padding: 28px 16px 64px; }
+      .book-spine { width: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="plaque">
+        <span class="plaque-badge">A</span>
+        <span class="plaque-name">Alice in HelloWorld</span>
+      </div>
+      <nav class="top-filters" aria-label="서고 분야 필터">
+        <button class="filter-tab active" data-domain="all">ALL (9)</button>
+        <button class="filter-tab" data-domain="ai">AI (5)</button>
+        <button class="filter-tab" data-domain="dev">DEV (2)</button>
+        <button class="filter-tab" data-domain="trpg">TRPG (2)</button>
+        <button class="filter-tab" data-domain="saved" id="savedTab">책갈피 (0)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-header">
+      <div class="hero-kicker">NOCTURNAL STACKS · PRIVATE LIBRARY</div>
+      <h1>밤의 서고</h1>
+      <p>책등을 클릭해 서가에서 한 권을 꺼내 보세요. AI, Dev, TRPG 세 분야의 기록이 서재의 등불 아래 펼쳐집니다.</p>
+    </section>
+
+    <section class="shelf-stage" aria-label="서가 및 열람 등불">
+      <div class="bookshelf-case">
+        <div class="shelf-label-row">
+          <span>SHELF I · 2025 DECEMBER EDITION</span>
+          <span id="shelfHint">책등을 눌러 꺼내기</span>
+        </div>
+        <div class="spines-row" id="spinesRow"></div>
+        <div class="wood-plank">ALICE IN HELLOWORLD · STACKS</div>
+      </div>
+
+      <article class="spotlight-desk" aria-live="polite">
+        <div>
+          <div class="spotlight-meta">
+            <span id="spotCat">ai/img · VOL. 09</span>
+            <span id="spotDate">2025-12-21</span>
+          </div>
+          <h2 class="spotlight-title" id="spotTitle"></h2>
+          <p class="spotlight-desc" id="spotDesc"></p>
+        </div>
+        <div class="spotlight-actions">
+          <button class="btn-brass" id="spotReadBtn">열람하기</button>
+          <button class="btn-ghost" id="spotBookmarkBtn">책갈피 꽂기</button>
+        </div>
+      </article>
+    </section>
+
+    <section aria-label="전체 장서 목록">
+      <div class="section-head">
+        <h2 id="listHeading">전체 장서 목록</h2>
+        <span class="hint" id="listCount">09 VOLUMES</span>
+      </div>
+      <div class="archive-grid" id="archiveGrid"></div>
+    </section>
+
+    <footer>
+      <span>ALICE IN HELLOWORLD · NOCTURNAL STACKS (PROPOSAL B)</span>
+      <span>AI · DEV · TRPG ARCHIVE</span>
+    </footer>
+  </main>
+
+  <script>
+    const POSTS = [
+      { id: 9, vol: "09", domain: "ai", category: "ai/img", date: "2025-12-21", height: 266, cloth: "var(--cloth-ai-1)", title: "인기 ComfyUI 커스텀 노드 TOP 10", desc: "2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음. ControlNet부터 AnimateDiff까지." },
+      { id: 8, vol: "08", domain: "ai", category: "ai/img", date: "2025-12-20", height: 248, cloth: "var(--cloth-ai-2)", title: "ComfyUI 커스텀 노드 만들기: 기초부터 배포까지", desc: "ComfyUI에서 나만의 커스텀 노드를 만들고 공유하는 방법을 단계별로 알아봅니다." },
+      { id: 7, vol: "07", domain: "ai", category: "ai/img", date: "2025-12-19", height: 236, cloth: "var(--cloth-ai-3)", title: "txt2img 기본 워크플로우 최적화하기", desc: "ComfyUI에서 텍스트로 이미지를 생성하는 기본 워크플로우를 단계별로 개선합니다." },
+      { id: 6, vol: "06", domain: "ai", category: "ai/img", date: "2025-12-18", height: 254, cloth: "var(--cloth-ai-1)", title: "SDXL 체크포인트 추천: 실사 vs 일러스트", desc: "용도별 최적의 SDXL 체크포인트 모델을 비교하고 추천합니다." },
+      { id: 5, vol: "05", domain: "dev", category: "dev/react", date: "2025-12-17", height: 262, cloth: "var(--cloth-dev-1)", title: "React Hooks 패턴: useCallback vs useMemo 제대로 사용하기", desc: "useCallback과 useMemo의 차이를 이해하고 실전에서 효과적으로 활용하는 방법." },
+      { id: 4, vol: "04", domain: "trpg", category: "trpg/scenarios", date: "2025-12-16", height: 244, cloth: "var(--cloth-trpg-1)", title: "크툴루의 부름 입문: 첫 세션 준비하기", desc: "CoC 초보 키퍼를 위한 첫 세션 준비 가이드. 규칙부터 분위기 연출까지." },
+      { id: 3, vol: "03", domain: "dev", category: "dev/react", date: "2025-12-15", height: 252, cloth: "var(--cloth-dev-2)", title: "Next.js 15 Server Components 완벽 가이드", desc: "React Server Components를 Next.js 15에서 활용하는 실전 패턴과 주의사항." },
+      { id: 2, vol: "02", domain: "ai", category: "ai/llm", date: "2025-12-14", height: 238, cloth: "var(--cloth-ai-2)", title: "LLM 에이전트에 도구 연결하기: Function Calling 실전", desc: "OpenAI Function Calling을 활용해 LLM 에이전트가 외부 도구를 사용하도록 만드는 방법." },
+      { id: 1, vol: "01", domain: "trpg", category: "trpg/tools", date: "2025-12-13", height: 230, cloth: "var(--cloth-trpg-2)", title: "즉석 NPC 생성기: 5분 안에 생생한 조연 만들기", desc: "랜덤 테이블을 활용해 플레이어가 기억할 만한 NPC를 즉석에서 만드는 기법." }
+    ];
+
+    let selectedId = 9;
+    let activeDomain = "all";
+    const bookmarks = new Set();
+
+    const spinesRow = document.getElementById("spinesRow");
+    const archiveGrid = document.getElementById("archiveGrid");
+    const savedTab = document.getElementById("savedTab");
+
+    function isMatching(p) {
+      if (activeDomain === "all") return true;
+      if (activeDomain === "saved") return bookmarks.has(p.id);
+      return p.domain === activeDomain;
+    }
+
+    function renderSpotlight() {
+      const p = POSTS.find((x) => x.id === selectedId) || POSTS[0];
+      document.getElementById("spotCat").textContent = `${p.category} · VOL. ${p.vol}`;
+      document.getElementById("spotDate").textContent = p.date;
+      document.getElementById("spotTitle").textContent = p.title;
+      document.getElementById("spotDesc").textContent = p.desc;
+
+      const bmBtn = document.getElementById("spotBookmarkBtn");
+      const saved = bookmarks.has(p.id);
+      bmBtn.classList.toggle("saved", saved);
+      bmBtn.textContent = saved ? "★ 책갈피 꽂힘" : "☆ 책갈피 꽂기";
+    }
+
+    function renderSpines() {
+      spinesRow.innerHTML = POSTS.map((p) => {
+        const dim = !isMatching(p);
+        const sel = p.id === selectedId;
+        return `
+          <button
+            class="book-spine ${sel ? "selected" : ""} ${dim ? "dimmed" : ""}"
+            style="height: ${p.height}px; background: ${p.cloth};"
+            data-spine="${p.id}"
+            title="${p.title}"
+          >
+            <span class="spine-vol">${p.vol}</span>
+            <span class="spine-title">${p.title}</span>
+            <span class="spine-cat">${p.domain}</span>
+          </button>
+        `;
+      }).join("");
+
+      spinesRow.querySelectorAll("[data-spine]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedId = Number(btn.dataset.spine);
+          renderAll();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const items = POSTS.filter(isMatching);
+      const headingMap = {
+        all: "전체 장서 목록",
+        ai: "제1서가 · AI",
+        dev: "제2서가 · DEV",
+        trpg: "제3서가 · TRPG",
+        saved: "책갈피를 꽂아둔 글"
+      };
+      document.getElementById("listHeading").textContent = headingMap[activeDomain];
+      document.getElementById("listCount").textContent = `${String(items.length).padStart(2, "0")} VOLUMES`;
+
+      if (items.length === 0) {
+        archiveGrid.innerHTML = `<div style="grid-column: 1 / -1; padding: 40px; text-align: center; border: 1px dashed var(--border); color: var(--ink-muted); font-family: var(--serif);">아직 책갈피를 꽂은 장서가 없습니다. 서가에서 마음에 드는 책에 책갈피를 남겨 보세요.</div>`;
+        return;
+      }
+
+      archiveGrid.innerHTML = items.map((p) => {
+        const saved = bookmarks.has(p.id);
+        return `
+          <article class="volume-card ${p.id === selectedId ? "active-card" : ""}" data-card="${p.id}">
+            <div>
+              <div class="vol-top">
+                <span class="vol-tag">${p.category}</span>
+                <span>${p.date}</span>
+              </div>
+              <h3 class="vol-title">${p.title}</h3>
+              <p class="vol-desc">${p.desc}</p>
+            </div>
+            <div class="vol-foot">
+              <span>VOL. ${p.vol}</span>
+              <button class="bm-btn ${saved ? "saved" : ""}" data-bm="${p.id}" aria-label="책갈피 토글">${saved ? "★" : "☆"}</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      archiveGrid.querySelectorAll("[data-card]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("[data-bm]")) return;
+          selectedId = Number(card.dataset.card);
+          renderAll();
+          document.querySelector(".shelf-stage").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+
+      archiveGrid.querySelectorAll("[data-bm]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleBookmark(Number(btn.dataset.bm));
+        });
+      });
+    }
+
+    function toggleBookmark(id) {
+      if (bookmarks.has(id)) bookmarks.delete(id);
+      else bookmarks.add(id);
+      savedTab.textContent = `책갈피 (${bookmarks.size})`;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSpines();
+      renderSpotlight();
+      renderGrid();
+    }
+
+    document.querySelectorAll(".filter-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activeDomain = tab.dataset.domain;
+        document.querySelectorAll(".filter-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        const first = POSTS.find(isMatching);
+        if (first) selectedId = first.id;
+        renderAll();
+      });
+    });
+
+    document.getElementById("spotBookmarkBtn").addEventListener("click", () => toggleBookmark(selectedId));
+    document.getElementById("spotReadBtn").addEventListener("click", () => {
+      const p = POSTS.find((x) => x.id === selectedId);
+      if (p) alert(`[${p.category}] ${p.title}\n\n${p.desc}`);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

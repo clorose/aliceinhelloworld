@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice in HelloWorld — 서고 시안 A (도서관 목록 서랍)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f1e7;
+      --paper-elevated: #fcf9f2;
+      --paper-inset: #ede5d5;
+      --ink: #1e1a16;
+      --ink-soft: #4e463d;
+      --ink-muted: #7c7163;
+      --rule: #d6cbb8;
+      --rule-strong: #b9aa92;
+      --stamp: #9d3222;
+      --stamp-soft: rgba(157, 50, 34, 0.09);
+
+      --ai: #274c43;
+      --ai-bg: rgba(39, 76, 67, 0.09);
+      --dev: #2c4162;
+      --dev-bg: rgba(44, 65, 98, 0.09);
+      --trpg: #723b4c;
+      --trpg-bg: rgba(114, 59, 76, 0.09);
+
+      --serif: "Noto Serif KR", Georgia, serif;
+      --display: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+      --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 1px 0 rgba(30, 26, 22, 0.06), 0 8px 24px -16px rgba(30, 26, 22, 0.22);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(30, 26, 22, 0.03) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.55) 0%, rgba(237, 229, 213, 0.35) 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Archival Ledger Bar */
+    .top-ledger {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(252, 249, 242, 0.78);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .top-ledger-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .ledger-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .seal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--stamp);
+      box-shadow: 0 0 0 3px var(--stamp-soft);
+    }
+
+    .ledger-meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .ledger-meta span strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 36px 28px 80px;
+    }
+
+    /* Masthead */
+    .masthead {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--ink);
+      position: relative;
+    }
+
+    .masthead::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: var(--rule-strong);
+    }
+
+    .ex-libris-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--stamp);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .masthead h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(2.4rem, 4.4vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+    }
+
+    .masthead-sub {
+      margin: 10px 0 0;
+      font-family: var(--serif);
+      font-size: 15px;
+      color: var(--ink-soft);
+      max-width: 60ch;
+    }
+
+    .stamp-box {
+      border: 1.5px solid var(--stamp);
+      color: var(--stamp);
+      padding: 10px 14px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+      letter-spacing: 0.08em;
+      transform: rotate(-1.5deg);
+      background: rgba(252, 249, 242, 0.7);
+      min-width: 136px;
+    }
+
+    .stamp-box strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      margin-bottom: 2px;
+    }
+
+    /* Featured Reading Desk */
+    .reading-desk {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .featured-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule-strong);
+      padding: 28px 30px;
+      position: relative;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .featured-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+
+    .featured-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--ai);
+    }
+
+    .featured-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--rule);
+    }
+
+    .badge-new {
+      color: var(--stamp);
+      background: var(--stamp-soft);
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+
+    .featured-title {
+      font-family: var(--serif);
+      font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 18px 0 12px;
+      color: var(--ink);
+    }
+
+    .featured-desc {
+      margin: 0 0 22px;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .featured-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+    }
+
+    .call-no {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .read-link {
+      font-family: var(--serif);
+      font-weight: 600;
+      color: var(--stamp);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Classification Summary Box */
+    .index-summary {
+      background: var(--paper-inset);
+      border: 1px solid var(--rule);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .index-summary h2 {
+      margin: 0 0 4px;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .index-summary p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .shelf-meter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shelf-meter {
+      display: grid;
+      grid-template-columns: 78px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 10px 12px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .shelf-meter:hover {
+      border-color: var(--ink);
+      background: #fffdf8;
+    }
+
+    .shelf-meter .code {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .shelf-meter .bar-wrap {
+      height: 6px;
+      background: var(--paper-inset);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .shelf-meter .bar {
+      height: 100%;
+    }
+
+    .shelf-meter .count {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align: right;
+      color: var(--ink-muted);
+    }
+
+    /* Main Workspace: Drawer Sidebar + Catalog */
+    .workspace {
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Left Drawer Sidebar */
+    .drawer-nav {
+      position: sticky;
+      top: 66px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drawer-panel {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 18px;
+    }
+
+    .drawer-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .drawer-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-btn {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      text-align: left;
+      border-radius: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .drawer-btn:hover {
+      background: var(--paper-inset);
+      color: var(--ink);
+    }
+
+    .drawer-btn.active {
+      background: var(--ink);
+      color: var(--paper-elevated);
+      font-weight: 500;
+    }
+
+    .drawer-btn .sub {
+      padding-left: 12px;
+      font-size: 12.5px;
+    }
+
+    .drawer-btn .cnt {
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    .colophon-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    .colophon-note strong {
+      color: var(--ink);
+      font-family: var(--serif);
+    }
+
+    /* Right Catalog Area */
+    .catalog-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule-strong);
+      margin-bottom: 22px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 380px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule-strong);
+      padding: 9px 12px 9px 34px;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--ink);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .result-count {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper-elevated);
+    }
+
+    .view-toggle button {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink-muted);
+    }
+
+    .view-toggle button.active {
+      background: var(--ink);
+      color: var(--paper-elevated);
+    }
+
+    /* Index Card Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .index-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 20px 22px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 31px,
+        rgba(185, 170, 146, 0.16) 31px,
+        rgba(185, 170, 146, 0.16) 32px
+      );
+    }
+
+    .index-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--ink);
+      box-shadow: 0 12px 28px -18px rgba(30, 26, 22, 0.35);
+    }
+
+    .card-top-rule {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1.5px solid rgba(157, 50, 34, 0.35);
+    }
+
+    .cat-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .cat-ai { color: var(--ai); background: var(--ai-bg); }
+    .cat-dev { color: var(--dev); background: var(--dev-bg); }
+    .cat-trpg { color: var(--trpg); background: var(--trpg-bg); }
+
+    .card-date {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .card-title {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.65;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .punch-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      box-shadow: inset 0 1px 2px rgba(30, 26, 22, 0.14);
+    }
+
+    /* Ledger List View */
+    .ledger-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1.5px solid var(--ink);
+      background: var(--paper-elevated);
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 110px 104px 1fr 24px;
+      gap: 16px;
+      align-items: baseline;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .ledger-row:hover {
+      background: #fffdf8;
+    }
+
+    .ledger-row .l-title {
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .ledger-row .l-desc {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      background: var(--paper-elevated);
+      border: 1px dashed var(--rule-strong);
+      color: var(--ink-muted);
+      font-family: var(--serif);
+    }
+
+    /* Bookplate Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 20, 16, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--ink);
+      max-width: 580px;
+      width: 100%;
+      padding: 30px 32px;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      border: 1px solid var(--rule-strong);
+      background: transparent;
+      width: 32px;
+      height: 32px;
+      font-family: var(--mono);
+      color: var(--ink);
+    }
+
+    .modal-close:hover { background: var(--ink); color: var(--paper-elevated); }
+
+    .modal-kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--stamp);
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      line-height: 1.4;
+      margin: 0 0 14px;
+    }
+
+    .modal-desc {
+      font-size: 15px;
+      color: var(--ink-soft);
+      margin: 0 0 22px;
+      line-height: 1.75;
+    }
+
+    .modal-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .modal-meta-table td {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .modal-meta-table td:first-child {
+      font-family: var(--mono);
+      color: var(--ink-muted);
+      width: 120px;
+    }
+
+    .modal-action {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper-elevated);
+      padding: 10px 18px;
+      font-family: var(--serif);
+      font-size: 14px;
+      border: 0;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .reading-desk { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; }
+      .drawer-nav { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .masthead { grid-template-columns: 1fr; }
+      .stamp-box { justify-self: start; }
+      .card-grid { grid-template-columns: 1fr; }
+      .ledger-row { grid-template-columns: 1fr; gap: 6px; }
+      .top-ledger-inner { padding: 10px 16px; }
+      .shell { padding: 24px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-ledger">
+    <div class="top-ledger-inner">
+      <div class="ledger-brand">
+        <span class="seal-dot" aria-hidden="true"></span>
+        <span>EX LIBRIS · ALICE IN HELLOWORLD</span>
+      </div>
+      <div class="ledger-meta">
+        <span>장서 <strong>09권</strong></span>
+        <span>최근 입수 <strong>2025-12-21</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="masthead">
+      <div>
+        <div class="ex-libris-kicker">PERSONAL ARCHIVE &amp; CATALOG · EST. HELLOWORLD</div>
+        <h1>Alice in HelloWorld</h1>
+        <p class="masthead-sub">
+          AI 워크플로우, 프론트엔드 개발, 그리고 TRPG 테이블 위의 기록을 청구기호별로 정리해 둔 개인 서고입니다.
+        </p>
+      </div>
+      <div class="stamp-box" aria-label="서고 인장">
+        <strong>앨리스 서고</strong>
+        AI · DEV · TRPG<br />
+        NO. 001 — 009
+      </div>
+    </section>
+
+    <section class="reading-desk" aria-label="오늘의 열람대 및 서고 분류 요약">
+      <article class="featured-card" id="featuredCard" tabindex="0" role="button">
+        <div>
+          <div class="featured-head">
+            <span><span class="badge-new">신규 입수</span> &nbsp;청구기호 AI.IMG-09</span>
+            <span>2025-12-21</span>
+          </div>
+          <h2 class="featured-title" id="featTitle">인기 ComfyUI 커스텀 노드 TOP 10</h2>
+          <p class="featured-desc" id="featDesc">
+            2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음. ControlNet부터 AnimateDiff까지.
+          </p>
+        </div>
+        <div class="featured-foot">
+          <span class="call-no">서고 위치: 제1서고 · ai/img</span>
+          <span class="read-link">서지 카드 열람 →</span>
+        </div>
+      </article>
+
+      <aside class="index-summary">
+        <div>
+          <h2>청구기호 분류표</h2>
+          <p>분야를 클릭하면 해당 서고의 목록 서랍으로 바로 이동합니다.</p>
+          <div class="shelf-meter-list">
+            <button class="shelf-meter" data-quick-filter="ai">
+              <span class="code" style="color: var(--ai)">000 AI</span>
+              <span class="bar-wrap"><span class="bar" style="width: 56%; background: var(--ai)"></span></span>
+              <span class="count">5권</span>
+            </button>
+            <button class="shelf-meter" data-quick-filter="dev">
+              <span class="code" style="color: var(--dev)">100 DEV</span>
+              <span class="bar-wrap"><span class="bar" style="width: 22%; background: var(--dev)"></span></span>
+              <span class="count">2권</span>
+            </button>
+            <button class="shelf-meter" data-quick-filter="trpg">
+              <span class="code" style="color: var(--trpg)">200 TRPG</span>
+              <span class="bar-wrap"><span class="bar" style="width: 22%; background: var(--trpg)"></span></span>
+              <span class="count">2권</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="workspace" aria-label="서고 목록">
+      <aside class="drawer-nav">
+        <div class="drawer-panel">
+          <h3 class="drawer-title">목록 서랍 (Drawers)</h3>
+          <ul class="drawer-list" id="drawerList">
+            <li><button class="drawer-btn active" data-filter="all"><span>전체 서고</span><span class="cnt">09</span></button></li>
+            <li><button class="drawer-btn" data-filter="ai"><span>000 · AI</span><span class="cnt">05</span></button></li>
+            <li><button class="drawer-btn" data-filter="ai/img"><span class="sub">↳ ai/img</span><span class="cnt">04</span></button></li>
+            <li><button class="drawer-btn" data-filter="ai/llm"><span class="sub">↳ ai/llm</span><span class="cnt">01</span></button></li>
+            <li><button class="drawer-btn" data-filter="dev"><span>100 · DEV</span><span class="cnt">02</span></button></li>
+            <li><button class="drawer-btn" data-filter="dev/react"><span class="sub">↳ dev/react</span><span class="cnt">02</span></button></li>
+            <li><button class="drawer-btn" data-filter="trpg"><span>200 · TRPG</span><span class="cnt">02</span></button></li>
+            <li><button class="drawer-btn" data-filter="trpg/scenarios"><span class="sub">↳ trpg/scenarios</span><span class="cnt">01</span></button></li>
+            <li><button class="drawer-btn" data-filter="trpg/tools"><span class="sub">↳ trpg/tools</span><span class="cnt">01</span></button></li>
+          </ul>
+        </div>
+
+        <div class="drawer-panel colophon-note">
+          <h3 class="drawer-title">열람 안내</h3>
+          <strong>Alice in HelloWorld</strong>의 모든 글은 도서관 목록 카드처럼 색인되어 있습니다.
+          카드를 클릭하면 서지 정보와 초록을 펼쳐볼 수 있습니다.
+        </div>
+      </aside>
+
+      <div>
+        <div class="catalog-controls">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.5-3.5"></path>
+            </svg>
+            <input type="search" id="searchInput" placeholder="제목, 설명, 카테고리로 서고 검색..." aria-label="서고 검색" />
+          </label>
+          <div class="controls-right">
+            <span class="result-count" id="resultCount">09 / 09 권</span>
+            <div class="view-toggle" role="group" aria-label="보기 방식">
+              <button class="active" data-view="cards">카드</button>
+              <button data-view="ledger">대장</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="catalogContainer"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>ALICE IN HELLOWORLD · CATALOG ARCHIVE (PROPOSAL A)</span>
+      <span>AI / DEV / TRPG — 2025</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      <div class="modal-kicker" id="modalCallNo">CALL NO.</div>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <table class="modal-meta-table">
+        <tr><td>분류</td><td id="modalCat"></td></tr>
+        <tr><td>입수일</td><td id="modalDate"></td></tr>
+        <tr><td>서고 구역</td><td id="modalWing"></td></tr>
+      </table>
+      <button class="modal-action" id="modalReadBtn">이 기록 계속 읽기</button>
+    </div>
+  </div>
+
+  <script>
+    const POSTS = [
+      { id: 9, callNo: "001.9-IMG", domain: "ai", category: "ai/img", date: "2025-12-21", title: "인기 ComfyUI 커스텀 노드 TOP 10", desc: "2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음. ControlNet부터 AnimateDiff까지." },
+      { id: 8, callNo: "001.8-IMG", domain: "ai", category: "ai/img", date: "2025-12-20", title: "ComfyUI 커스텀 노드 만들기: 기초부터 배포까지", desc: "ComfyUI에서 나만의 커스텀 노드를 만들고 공유하는 방법을 단계별로 알아봅니다." },
+      { id: 7, callNo: "001.7-IMG", domain: "ai", category: "ai/img", date: "2025-12-19", title: "txt2img 기본 워크플로우 최적화하기", desc: "ComfyUI에서 텍스트로 이미지를 생성하는 기본 워크플로우를 단계별로 개선합니다." },
+      { id: 6, callNo: "001.6-IMG", domain: "ai", category: "ai/img", date: "2025-12-18", title: "SDXL 체크포인트 추천: 실사 vs 일러스트", desc: "용도별 최적의 SDXL 체크포인트 모델을 비교하고 추천합니다." },
+      { id: 5, callNo: "101.5-RCT", domain: "dev", category: "dev/react", date: "2025-12-17", title: "React Hooks 패턴: useCallback vs useMemo 제대로 사용하기", desc: "useCallback과 useMemo의 차이를 이해하고 실전에서 효과적으로 활용하는 방법." },
+      { id: 4, callNo: "201.4-SCN", domain: "trpg", category: "trpg/scenarios", date: "2025-12-16", title: "크툴루의 부름 입문: 첫 세션 준비하기", desc: "CoC 초보 키퍼를 위한 첫 세션 준비 가이드. 규칙부터 분위기 연출까지." },
+      { id: 3, callNo: "101.3-RCT", domain: "dev", category: "dev/react", date: "2025-12-15", title: "Next.js 15 Server Components 완벽 가이드", desc: "React Server Components를 Next.js 15에서 활용하는 실전 패턴과 주의사항." },
+      { id: 2, callNo: "002.2-LLM", domain: "ai", category: "ai/llm", date: "2025-12-14", title: "LLM 에이전트에 도구 연결하기: Function Calling 실전", desc: "OpenAI Function Calling을 활용해 LLM 에이전트가 외부 도구를 사용하도록 만드는 방법." },
+      { id: 1, callNo: "202.1-TLS", domain: "trpg", category: "trpg/tools", date: "2025-12-13", title: "즉석 NPC 생성기: 5분 안에 생생한 조연 만들기", desc: "랜덤 테이블을 활용해 플레이어가 기억할 만한 NPC를 즉석에서 만드는 기법." }
+    ];
+
+    const WING_NAME = {
+      ai: "제1서고 · 인공지능과 생성 모델 (000)",
+      dev: "제2서고 · 소프트웨어와 웹 공학 (100)",
+      trpg: "제3서고 · 테이블탑 롤플레잉 (200)"
+    };
+
+    let activeFilter = "all";
+    let activeView = "cards";
+    let query = "";
+
+    const container = document.getElementById("catalogContainer");
+    const resultCount = document.getElementById("resultCount");
+    const searchInput = document.getElementById("searchInput");
+
+    function filteredPosts() {
+      return POSTS.filter((p) => {
+        const matchFilter =
+          activeFilter === "all" ||
+          p.domain === activeFilter ||
+          p.category === activeFilter;
+        const q = query.trim().toLowerCase();
+        const matchQuery =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q);
+        return matchFilter && matchQuery;
+      });
+    }
+
+    function render() {
+      const items = filteredPosts();
+      resultCount.textContent = `${String(items.length).padStart(2, "0")} / ${String(POSTS.length).padStart(2, "0")} 권`;
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state">조건에 해당하는 장서가 서고에 없습니다.</div>`;
+        return;
+      }
+
+      if (activeView === "cards") {
+        container.className = "card-grid";
+        container.innerHTML = items.map((p) => `
+          <article class="index-card" data-id="${p.id}" tabindex="0" role="button">
+            <div>
+              <div class="card-top-rule">
+                <span class="cat-pill cat-${p.domain}">${p.category}</span>
+                <span class="card-date">${p.date}</span>
+              </div>
+              <h3 class="card-title">${p.title}</h3>
+              <p class="card-desc">${p.desc}</p>
+            </div>
+            <div class="card-foot">
+              <span>청구기호 ${p.callNo}</span>
+              <span class="punch-hole" aria-hidden="true"></span>
+            </div>
+          </article>
+        `).join("");
+      } else {
+        container.className = "ledger-list";
+        container.innerHTML = items.map((p) => `
+          <article class="ledger-row" data-id="${p.id}" tabindex="0" role="button">
+            <span class="call-no">${p.callNo}</span>
+            <span class="card-date">${p.date}</span>
+            <div>
+              <div class="l-title">
+                <span class="cat-pill cat-${p.domain}" style="margin-right: 8px;">${p.category}</span>${p.title}
+              </div>
+              <div class="l-desc">${p.desc}</div>
+            </div>
+            <span style="color: var(--stamp); font-family: var(--mono);">→</span>
+          </article>
+        `).join("");
+      }
+
+      container.querySelectorAll("[data-id]").forEach((el) => {
+        const open = () => openModal(Number(el.dataset.id));
+        el.addEventListener("click", open);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+        });
+      });
+    }
+
+    function setFilter(val) {
+      activeFilter = val;
+      document.querySelectorAll(".drawer-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.filter === val);
+      });
+      render();
+    }
+
+    document.querySelectorAll(".drawer-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+    });
+
+    document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setFilter(btn.dataset.quickFilter);
+        document.querySelector(".workspace").scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.querySelectorAll(".view-toggle button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeView = btn.dataset.view;
+        document.querySelectorAll(".view-toggle button").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      query = e.target.value;
+      render();
+    });
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    function openModal(id) {
+      const p = POSTS.find((item) => item.id === id);
+      if (!p) return;
+      document.getElementById("modalCallNo").textContent = `서지 카드 · 청구기호 ${p.callNo}`;
+      document.getElementById("modalTitle").textContent = p.title;
+      document.getElementById("modalDesc").textContent = p.desc;
+      document.getElementById("modalCat").textContent = p.category;
+      document.getElementById("modalDate").textContent = p.date;
+      document.getElementById("modalWing").textContent = WING_NAME[p.domain];
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() { modalBackdrop.classList.remove("open"); }
+
+    document.getElementById("featuredCard").addEventListener("click", () => openModal(9));
+    document.getElementById("featuredCard").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(9); }
+    });
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("modalReadBtn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    render();
+  </script>
+</body>
+</html>

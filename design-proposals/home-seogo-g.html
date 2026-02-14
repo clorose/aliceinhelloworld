@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alice in HelloWorld — 아카이브 인덱스 서고 (시안 G)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f6f2;
+      --panel: #ffffff;
+      --ink: #141618;
+      --ink-soft: #52575d;
+      --ink-dim: #83888e;
+      --grid: #d7d6ce;
+      --grid-strong: #141618;
+      --forest: #1e4d3b;
+      --terracotta: #b24d36;
+      --indigo: #284572;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: "Space Mono", ui-monospace, monospace;
+    }
+
+    .display {
+      font-family: "Instrument Serif", Georgia, serif;
+    }
+
+    .frame {
+      max-width: 1180px;
+      margin: 0 auto;
+      border-left: 1px solid var(--grid);
+      border-right: 1px solid var(--grid);
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Top Architectural Ticker Bar */
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr auto;
+      border-bottom: 1px solid var(--grid);
+      font-size: 0.74rem;
+    }
+
+    .topbar-cell {
+      padding: 14px 20px;
+      border-right: 1px solid var(--grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--ink-soft);
+    }
+
+    .topbar-cell:last-child {
+      border-right: none;
+      padding: 0;
+    }
+
+    .topbar-cta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 22px;
+      background: var(--ink);
+      color: var(--bg);
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    .topbar-cta:hover {
+      background: var(--forest);
+    }
+
+    /* Hero Masthead + Classification Matrix */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      border-bottom: 1px solid var(--grid);
+    }
+
+    .masthead {
+      padding: 56px 36px 48px;
+      border-right: 1px solid var(--grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    .masthead-kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      color: var(--forest);
+      margin-bottom: 14px;
+    }
+
+    .masthead h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(3rem, 5.4vw, 4.7rem);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+
+    .masthead-kr {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: var(--ink-soft);
+      max-width: 46ch;
+    }
+
+    .masthead-note {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 20px;
+      border-top: 1px solid var(--grid);
+      font-size: 0.8rem;
+      color: var(--ink-dim);
+    }
+
+    .matrix {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .matrix-head {
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--grid);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-dim);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .matrix-row {
+      flex: 1;
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--grid);
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      transition: background 0.18s ease;
+    }
+
+    .matrix-row:last-child {
+      border-bottom: none;
+    }
+
+    .matrix-row:hover {
+      background: var(--panel);
+    }
+
+    .sec-num {
+      font-size: 0.78rem;
+      color: var(--ink-dim);
+    }
+
+    .sec-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+    }
+
+    .swatch.ai { background: var(--terracotta); }
+    .swatch.dev { background: var(--indigo); }
+    .swatch.trpg { background: var(--forest); }
+
+    .sec-tags {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .sec-count {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border: 1px solid var(--grid);
+      background: var(--bg);
+    }
+
+    /* Section Header Bar */
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 36px;
+      border-bottom: 1px solid var(--grid);
+      background: var(--panel);
+    }
+
+    .bar-head h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .bar-head span {
+      font-size: 0.74rem;
+      color: var(--ink-dim);
+    }
+
+    /* 3 Pillars: One Signature Record per Domain */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--grid);
+    }
+
+    .pillar {
+      padding: 28px 30px 30px;
+      border-right: 1px solid var(--grid);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 256px;
+      transition: background 0.2s ease;
+    }
+
+    .pillar:last-child {
+      border-right: none;
+    }
+
+    .pillar:hover {
+      background: var(--panel);
+    }
+
+    .pillar-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      margin-bottom: 20px;
+      color: var(--ink-dim);
+    }
+
+    .pillar-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .pillar h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.42;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .pillar p {
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      margin-bottom: 22px;
+    }
+
+    .pillar-foot {
+      font-size: 0.76rem;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--grid);
+    }
+
+    /* Compact Recent Ledger (2 more items to keep home crisp: 3 + 2 = 5 max) */
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 110px 130px 1fr 120px;
+      gap: 20px;
+      align-items: baseline;
+      padding: 20px 36px;
+      border-bottom: 1px solid var(--grid);
+      transition: background 0.18s ease;
+    }
+
+    .ledger-row:hover {
+      background: var(--panel);
+    }
+
+    .ledger-date {
+      font-size: 0.76rem;
+      color: var(--ink-dim);
+    }
+
+    .ledger-cat {
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ledger-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .ledger-desc {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+    }
+
+    .ledger-action {
+      text-align: right;
+      font-size: 0.76rem;
+      color: var(--forest);
+      font-weight: 700;
+    }
+
+    /* Full Archive Signpost */
+    .signpost {
+      padding: 40px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--grid);
+    }
+
+    .signpost h3 {
+      font-size: 1.24rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .signpost p {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+    }
+
+    .signpost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border: 1.5px solid var(--ink);
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .signpost-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    footer {
+      padding: 22px 36px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--ink-dim);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .topbar {
+        grid-template-columns: 1fr auto;
+      }
+      .topbar-cell.hide-sm {
+        display: none;
+      }
+      .hero-grid,
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+      .masthead,
+      .pillar {
+        border-right: none;
+        border-bottom: 1px solid var(--grid);
+      }
+      .ledger-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 20px 24px;
+      }
+      .ledger-action {
+        text-align: left;
+        margin-top: 6px;
+      }
+      .signpost {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="topbar mono">
+      <div class="topbar-cell">
+        <strong style="color: var(--ink);">ALICE IN HELLOWORLD</strong>
+        <span>PERSONAL ARCHIVE</span>
+      </div>
+      <div class="topbar-cell hide-sm">
+        <span>SECTIONS: AI / DEV / TRPG</span>
+      </div>
+      <div class="topbar-cell hide-sm">
+        <span>UPDATED: 2025-12-21</span>
+      </div>
+      <div class="topbar-cell">
+        <a href="/posts" class="topbar-cta">전체 글 목록 [09] ↗</a>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <div class="masthead">
+        <div>
+          <div class="masthead-kicker mono">ARCHIVE INDEX · PERSONAL KNOWLEDGE STACKS</div>
+          <h1>Alice in<br />HelloWorld</h1>
+          <p class="masthead-kr">
+            AI 워크플로우, 웹 개발 아키텍처, TRPG 시나리오와 도구를 분류해 보관하는 개인 서고입니다.
+            홈에서는 세 분야의 대표 기록과 최근 입수 목록만 간결하게 안내합니다.
+          </p>
+        </div>
+        <div class="masthead-note mono">
+          <span>HOME SELECTION: 05 / 09 RECORDS</span>
+          <span>·</span>
+          <a href="/posts" style="color: var(--ink); text-decoration: underline;">전체 목록으로 이동</a>
+        </div>
+      </div>
+
+      <div class="matrix">
+        <div class="matrix-head mono">
+          <span>CLASSIFICATION MATRIX</span>
+          <span>VOLUMES</span>
+        </div>
+        <a href="/posts?domain=ai" class="matrix-row">
+          <span class="sec-num mono">01</span>
+          <div>
+            <div class="sec-title"><span class="swatch ai"></span> AI</div>
+            <div class="sec-tags mono">ai/img · ai/llm</div>
+          </div>
+          <span class="sec-count mono">05</span>
+        </a>
+        <a href="/posts?domain=dev" class="matrix-row">
+          <span class="sec-num mono">02</span>
+          <div>
+            <div class="sec-title"><span class="swatch dev"></span> Dev</div>
+            <div class="sec-tags mono">dev/react · Next.js</div>
+          </div>
+          <span class="sec-count mono">02</span>
+        </a>
+        <a href="/posts?domain=trpg" class="matrix-row">
+          <span class="sec-num mono">03</span>
+          <div>
+            <div class="sec-title"><span class="swatch trpg"></span> TRPG</div>
+            <div class="sec-tags mono">trpg/scenarios · trpg/tools</div>
+          </div>
+          <span class="sec-count mono">02</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="bar-head">
+      <h2>서가별 대표 기록 · THREE PILLARS</h2>
+      <span class="mono">01 — 03</span>
+    </div>
+
+    <section class="pillars">
+      <a href="/posts" class="pillar">
+        <div>
+          <div class="pillar-meta mono">
+            <span class="pillar-badge"><span class="swatch ai"></span> ai/img</span>
+            <span>2025-12-21</span>
+          </div>
+          <h3>인기 ComfyUI 커스텀 노드 TOP 10</h3>
+          <p>2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음. ControlNet부터 AnimateDiff까지.</p>
+        </div>
+        <div class="pillar-foot mono">
+          <span>IDX-09</span>
+          <span>열람 →</span>
+        </div>
+      </a>
+
+      <a href="/posts" class="pillar">
+        <div>
+          <div class="pillar-meta mono">
+            <span class="pillar-badge"><span class="swatch dev"></span> dev/react</span>
+            <span>2025-12-17</span>
+          </div>
+          <h3>React Hooks 패턴: useCallback vs useMemo 제대로 사용하기</h3>
+          <p>useCallback과 useMemo의 차이를 이해하고 실전에서 효과적으로 활용하는 방법.</p>
+        </div>
+        <div class="pillar-foot mono">
+          <span>IDX-05</span>
+          <span>열람 →</span>
+        </div>
+      </a>
+
+      <a href="/posts" class="pillar">
+        <div>
+          <div class="pillar-meta mono">
+            <span class="pillar-badge"><span class="swatch trpg"></span> trpg/scenarios</span>
+            <span>2025-12-16</span>
+          </div>
+          <h3>크툴루의 부름 입문: 첫 세션 준비하기</h3>
+          <p>CoC 초보 키퍼를 위한 첫 세션 준비 가이드. 규칙부터 분위기 연출까지.</p>
+        </div>
+        <div class="pillar-foot mono">
+          <span>IDX-04</span>
+          <span>열람 →</span>
+        </div>
+      </a>
+    </section>
+
+    <div class="bar-head">
+      <h2>추가 추천 색인 · SELECTED LEDGER</h2>
+      <span class="mono">04 — 05</span>
+    </div>
+
+    <section aria-label="추가 추천 색인">
+      <a href="/posts" class="ledger-row">
+        <span class="ledger-date mono">2025-12-15</span>
+        <span class="ledger-cat mono"><span class="swatch dev"></span> dev/react</span>
+        <div>
+          <div class="ledger-title">Next.js 15 Server Components 완벽 가이드</div>
+          <div class="ledger-desc">React Server Components를 Next.js 15에서 활용하는 실전 패턴과 주의사항.</div>
+        </div>
+        <span class="ledger-action mono">READ →</span>
+      </a>
+
+      <a href="/posts" class="ledger-row">
+        <span class="ledger-date mono">2025-12-14</span>
+        <span class="ledger-cat mono"><span class="swatch ai"></span> ai/llm</span>
+        <div>
+          <div class="ledger-title">LLM 에이전트에 도구 연결하기: Function Calling 실전</div>
+          <div class="ledger-desc">OpenAI Function Calling을 활용해 LLM 에이전트가 외부 도구를 사용하도록 만드는 방법.</div>
+        </div>
+        <span class="ledger-action mono">READ →</span>
+      </a>
+    </section>
+
+    <section class="signpost">
+      <div>
+        <h3>전체 서고 목록 (총 9편)</h3>
+        <p>ComfyUI 워크플로우 최적화, SDXL 체크포인트 추천, 즉석 NPC 생성기 등 모든 기록은 전체 글 목록 페이지에서 열람할 수 있습니다.</p>
+      </div>
+      <a href="/posts" class="signpost-btn mono">
+        <span>ALL POSTS [09]</span>
+        <span>→</span>
+      </a>
+    </section>
+
+    <footer class="mono">
+      <span>© 2025 ALICE IN HELLOWORLD</span>
+      <span>SWISS ARCHIVAL INDEX · EDITION G</span>
+    </footer>
+  </div>
+</body>
+</html>
