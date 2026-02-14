@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const POST = "/post/ai/llm/agents-tools-post-1";
 // Draft that uses every MDX feature (content/blog/dev/blog/mdx-features.mdx); visible in dev only
@@ -195,4 +195,73 @@ test("tag page is paged, 10 posts per page", async ({ page }) => {
 test("unknown tag answers 404", async ({ page }) => {
   const res = await page.goto("/tag/no-such-tag");
   expect(res?.status()).toBe(404);
+});
+
+// The home drawer is a client component: a click that lands before hydration does nothing, so retry it
+async function clickUntil(target: Locator, result: Locator, text?: string) {
+  await expect(async () => {
+    await target.click();
+    if (text) await expect(result).toContainText(text, { timeout: 1000 });
+    else await expect(result).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
+test("home desk: the newest post opens from the featured card", async ({ page }) => {
+  await page.goto("/");
+  const featured = page.locator(".shelf-featured");
+  const href = await featured.getAttribute("href");
+  expect(href).toMatch(/^\/post\//);
+  await featured.click();
+  await expect(page).toHaveURL(href!);
+  await expect(page.locator(".blog-meta")).toContainText(/조회 [\d,]+/);
+});
+
+test("home drawer previews at most 6 posts and hands off to the full list", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator(".shelf-card");
+  await expect(cards).toHaveCount(6);
+  await expect(page.locator(".shelf-handoff-btn")).toHaveAttribute("href", "/category");
+
+  // AI drawer: only AI posts, still at most 6, and the hand-off goes to the AI list
+  await clickUntil(page.getByRole("button", { name: /^000 · AI/ }), page.locator(".shelf-controls h2"), "000 · AI 서고 미리보기");
+  const count = await cards.count();
+  expect(count).toBeGreaterThan(0);
+  expect(count).toBeLessThanOrEqual(6);
+  for (const pill of await page.locator(".shelf-card .shelf-pill").allTextContents()) expect(pill).toMatch(/^ai\//);
+  await expect(page.locator(".shelf-handoff-btn")).toHaveAttribute("href", "/category/ai");
+});
+
+test("home tag list opens the tag page", async ({ page }) => {
+  await page.goto("/");
+  const tag = page.locator(".shelf-tag").first();
+  const href = await tag.getAttribute("href");
+  expect(href).toMatch(/^\/tag\//);
+  await tag.click();
+  await expect(page).toHaveURL(href!);
+  await expect(page.locator("h1")).toContainText("#");
+});
+
+test("home drawer column and post column end on the same line", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "one column on phones");
+  await page.goto("/");
+  for (const view of ["카드", "대장"]) {
+    await clickUntil(page.getByRole("button", { name: view }), page.getByRole("button", { name: view, pressed: true }));
+    const left = await page.locator(".shelf-drawer").boundingBox();
+    const right = await page.locator(".shelf-workspace > div").boundingBox();
+    expect(Math.abs(left!.y + left!.height - (right!.y + right!.height))).toBeLessThan(2);
+    expect(Math.abs(left!.y - right!.y)).toBeLessThan(2);
+  }
+});
+
+test("home view toggle switches cards to a ledger and back", async ({ page }) => {
+  await page.goto("/");
+  await clickUntil(page.getByRole("button", { name: "대장" }), page.locator(".shelf-ledger-row").first());
+  await expect(page.locator(".shelf-ledger-row")).toHaveCount(6);
+  await clickUntil(page.getByRole("button", { name: "카드" }), page.locator(".shelf-card").first());
+  await expect(page.locator(".shelf-card")).toHaveCount(6);
+});
+
+test("home call-number meter opens that domain's drawer", async ({ page }) => {
+  await page.goto("/");
+  await clickUntil(page.locator(".shelf-meter").filter({ hasText: "TRPG" }), page.locator(".shelf-controls h2"), "TRPG 서고 미리보기");
 });

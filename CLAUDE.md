@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Alice in HelloWorld** is a personal blog (AI, dev, TRPG posts). It ships two UIs over the same MDX content:
 
-- **Blog UI** (`/`, `/category`, `/tag/[tag]`, `/post/[...id]`) — magazine home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/final-c-magazine.html`; styles in `app/(blog)/blog.css`
+- **Blog UI** (`/`, `/category`, `/tag/[tag]`, `/post/[...id]`) — library "reading room" home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/final-c-magazine.html` (home: `design-proposals/home-seogo-a-1.html`); styles in `app/(blog)/blog.css`
 - **Desktop UI** (`/desktop`) — simulated macOS desktop where apps (Finder/Blogs, Terminal, Settings, …) run as draggable, resizable windows
 
 Stack:
@@ -44,7 +44,7 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 
 | Route | File | Notes |
 |---|---|---|
-| `/` | `app/(blog)/page.tsx` | Server Component. Magazine home (featured, latest, domain shelves) |
+| `/` | `app/(blog)/page.tsx` | Server Component. Reading-room home: newest post, call-number meters, drawer preview (max 6 posts per drawer, client part in `components/blog/HomeShelf.tsx`) |
 | `/category/[[...key]]` | `app/(blog)/category/[[...key]]/page.tsx` | Server Component. Category list, `?page=N` (10 per page) |
 | `/tag/[tag]` | `app/(blog)/tag/[tag]/page.tsx` | Server Component. Posts with that tag (whole tag, case ignored), `?page=N` (10 per page). Tags under a post link here |
 | `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Server Component. MDX rendered on the server via `lib/post-body.ts`; category strip (`?list=N`), TOC, ←/→ prev/next |
@@ -148,7 +148,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 
 ## Component Architecture
 
-- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (search ⌘K, body-font button, theme), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (search ⌘K, body-font button, theme), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
 - `lib/views.ts` — view counts for the post meta. **Mock** numbers from the post id until a store is connected — replace `getViews` before deploying
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
