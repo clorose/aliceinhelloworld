@@ -1,3 +1,9 @@
+# AGENTS.md
+
+여러 AI가 같이 쓰는 지침은 `shared/`에 있다. 해당하는 작업을 하기 전에 읽고 따른다.
+
+- 디자인·UI 시안을 만들 때: `shared/mockup-rules.md`
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

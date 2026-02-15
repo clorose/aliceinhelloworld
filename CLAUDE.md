@@ -5,6 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 > **용어 사전**: [docs/glossary.md](docs/glossary.md)에서 프로젝트 용어 확인 (Finder vs Folder 등)
 >
 > **인수인계**: 작업 현황·남은 일은 GUIDE.md (로컬 전용, gitignore)
+>
+> **공유 지침**: 여러 AI가 같이 쓰는 지침은 `shared/` (AGENTS.md가 가리킴). 디자인·UI 시안을 만들 때는 `shared/mockup-rules.md`를 읽고 따른다
 
 @GUIDE.md
 

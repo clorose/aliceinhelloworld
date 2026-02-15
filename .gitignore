@@ -296,3 +296,6 @@ lib/post-map.ts
 # Playwright 결과물
 /test-results/
 /playwright-report/
+
+# shared AI instructions (local only)
+shared/
