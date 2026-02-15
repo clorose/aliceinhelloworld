@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인기 ComfyUI 커스텀 노드 TOP 10 — Alice in HelloWorld (본문 시안 1: 열람대 표준형)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f1e7;
+      --paper-elevated: #fcf9f2;
+      --paper-inset: #ede5d5;
+      --paper-code: #231f1b;
+      --ink: #1e1a16;
+      --ink-soft: #4e463d;
+      --ink-muted: #7c7163;
+      --rule: #d6cbb8;
+      --rule-strong: #b9aa92;
+      --stamp: #9d3222;
+      --stamp-soft: rgba(157, 50, 34, 0.09);
+
+      --ai: #274c43;
+      --ai-bg: rgba(39, 76, 67, 0.09);
+      --dev: #2c4162;
+      --dev-bg: rgba(44, 65, 98, 0.09);
+      --trpg: #723b4c;
+      --trpg-bg: rgba(114, 59, 76, 0.09);
+
+      --warn: #8a5a19;
+      --warn-bg: rgba(138, 90, 25, 0.09);
+      --err: #9d3222;
+      --err-bg: rgba(157, 50, 34, 0.08);
+
+      --serif: "Noto Serif KR", Georgia, serif;
+      --display: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+      --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 1px 0 rgba(30, 26, 22, 0.06), 0 8px 24px -16px rgba(30, 26, 22, 0.22);
+
+      --body-size: 16px;
+      --body-lh: 1.88;
+    }
+
+    body.font-lg {
+      --body-size: 18px;
+      --body-lh: 1.94;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(30, 26, 22, 0.028) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.55) 0%, rgba(237, 229, 213, 0.35) 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.68;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Archival Ledger Bar */
+    .top-ledger {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(252, 249, 242, 0.86);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .top-ledger-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .ledger-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .seal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--stamp);
+      box-shadow: 0 0 0 3px var(--stamp-soft);
+    }
+
+    .ledger-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ledger-nav a {
+      color: var(--ink-soft);
+      transition: color 0.15s ease;
+    }
+
+    .ledger-nav a:hover,
+    .ledger-nav a.active {
+      color: var(--ink);
+    }
+
+    .ledger-archive-btn {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper-elevated) !important;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ledger-archive-btn:hover {
+      background: var(--stamp);
+      border-color: var(--stamp);
+    }
+
+    /* Hairline Reading Progress Bar */
+    .progress-track {
+      height: 2px;
+      background: transparent;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--stamp);
+      transition: width 0.08s linear;
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 28px 84px;
+    }
+
+    /* Breadcrumb Strip */
+    .crumb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .crumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .crumbs a:hover { color: var(--stamp); }
+    .crumbs .sep { color: var(--rule-strong); }
+
+    .cat-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .cat-ai { color: var(--ai); background: var(--ai-bg); }
+    .cat-dev { color: var(--dev); background: var(--dev-bg); }
+    .cat-trpg { color: var(--trpg); background: var(--trpg-bg); }
+
+    /* Article Masthead */
+    .post-masthead {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: end;
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--ink);
+      position: relative;
+    }
+
+    .post-masthead::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: var(--rule-strong);
+    }
+
+    .post-kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: var(--stamp);
+      margin-bottom: 12px;
+    }
+
+    .post-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      max-width: 24ch;
+    }
+
+    .post-lead {
+      margin: 14px 0 0;
+      font-family: var(--serif);
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: var(--ink-soft);
+      max-width: 62ch;
+    }
+
+    .post-meta-strip {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-item strong {
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+
+    .tag-row {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag-chip {
+      border: 1px solid var(--rule-strong);
+      background: var(--paper-elevated);
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .stamp-box {
+      border: 1.5px solid var(--ai);
+      color: var(--ai);
+      padding: 10px 14px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.48;
+      letter-spacing: 0.06em;
+      transform: rotate(-1.5deg);
+      background: rgba(252, 249, 242, 0.78);
+      min-width: 148px;
+    }
+
+    .stamp-box strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      margin-bottom: 2px;
+    }
+
+    /* Reading Workspace: Left Folio + Right Sticky TOC */
+    .reading-layout {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 268px;
+      gap: 36px;
+      align-items: start;
+    }
+
+    /* Main Folio Sheet */
+    .folio-sheet {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule-strong);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      padding: 40px 48px 48px;
+    }
+
+    .folio-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--ai);
+    }
+
+    /* Series Collapsible Box */
+    .series-box {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--ai);
+      margin-bottom: 34px;
+    }
+
+    .series-summary {
+      list-style: none;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .series-summary::-webkit-details-marker { display: none; }
+
+    .series-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ai);
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .series-name {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .series-toggle-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      border: 1px solid var(--rule-strong);
+      background: var(--paper-elevated);
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .series-box[open] .series-toggle-label::after { content: " 접기 ↑"; }
+    .series-box:not([open]) .series-toggle-label::after { content: " 펼치기 ↓"; }
+
+    .series-list {
+      margin: 0;
+      padding: 8px 18px 16px;
+      list-style: none;
+      border-top: 1px dashed var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .series-list li a {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      align-items: baseline;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      border-radius: 2px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .series-list li a:hover {
+      background: var(--paper-inset);
+      color: var(--ink);
+    }
+
+    .series-list li.current a {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule-strong);
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .series-num {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .series-current-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--stamp);
+      background: var(--stamp-soft);
+      padding: 1px 6px;
+    }
+
+    /* Article Prose Typography */
+    .prose {
+      font-size: var(--body-size);
+      line-height: var(--body-lh);
+      color: var(--ink);
+    }
+
+    .prose > p:first-of-type {
+      font-size: calc(var(--body-size) + 1px);
+      color: var(--ink);
+    }
+
+    .prose p {
+      margin: 0 0 1.35em;
+    }
+
+    .prose h2 {
+      font-family: var(--serif);
+      font-size: 1.48rem;
+      font-weight: 700;
+      line-height: 1.38;
+      margin: 2.4em 0 0.8em;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      scroll-margin-top: 86px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .prose h2 .sec-no {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--stamp);
+      letter-spacing: 0.04em;
+    }
+
+    .prose h3 {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin: 1.85em 0 0.65em;
+      color: var(--ink);
+      scroll-margin-top: 86px;
+    }
+
+    .prose strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .prose em {
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+
+    .prose del {
+      color: var(--ink-muted);
+      text-decoration-color: var(--rule-strong);
+    }
+
+    .prose a:not(.plain-link) {
+      color: var(--stamp);
+      text-decoration: underline;
+      text-decoration-color: rgba(157, 50, 34, 0.36);
+      text-underline-offset: 3px;
+      transition: text-decoration-color 0.15s ease;
+    }
+
+    .prose a:not(.plain-link):hover {
+      text-decoration-color: var(--stamp);
+    }
+
+    .prose code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--paper-inset);
+      border: 1px solid var(--rule);
+      padding: 1px 6px;
+      border-radius: 2px;
+      color: var(--ink);
+    }
+
+    .prose hr {
+      border: 0;
+      height: 1px;
+      background: var(--rule);
+      margin: 2.4em 0;
+      position: relative;
+    }
+
+    .prose ul, .prose ol {
+      margin: 0 0 1.4em;
+      padding-left: 1.5em;
+    }
+
+    .prose li {
+      margin-bottom: 0.45em;
+    }
+
+    .prose li > ul {
+      margin-top: 0.45em;
+      margin-bottom: 0.4em;
+    }
+
+    .task-list {
+      list-style: none;
+      padding-left: 0 !important;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 14px 18px !important;
+    }
+
+    .task-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.94em;
+    }
+
+    .task-list li:last-child { margin-bottom: 0; }
+
+    .task-box {
+      width: 16px;
+      height: 16px;
+      margin-top: 5px;
+      flex: 0 0 auto;
+      border: 1.5px solid var(--rule-strong);
+      background: var(--paper-elevated);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--paper-elevated);
+    }
+
+    .task-box.done {
+      background: var(--ai);
+      border-color: var(--ai);
+    }
+
+    /* Blockquote */
+    .prose blockquote {
+      margin: 1.6em 0;
+      padding: 16px 22px;
+      background: var(--paper);
+      border-left: 3px solid var(--stamp);
+      font-family: var(--serif);
+      color: var(--ink-soft);
+    }
+
+    .prose blockquote p:last-child { margin-bottom: 0; }
+
+    /* Interactive Term Tooltip (<Term>) */
+    .term-wrap {
+      position: relative;
+      display: inline;
+    }
+
+    .term-trigger {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 1.5px dotted var(--ai);
+      color: var(--ai);
+      font: inherit;
+      font-weight: 500;
+      padding: 0 1px;
+      cursor: help;
+      transition: background 0.15s ease;
+    }
+
+    .term-trigger:hover,
+    .term-trigger:focus-visible {
+      background: var(--ai-bg);
+      outline: none;
+    }
+
+    .term-popover {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%) translateY(4px);
+      width: 270px;
+      background: var(--ink);
+      color: var(--paper-elevated);
+      padding: 12px 14px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      line-height: 1.6;
+      border-top: 2px solid var(--stamp);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 60;
+      text-align: left;
+    }
+
+    .term-popover strong {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #e6c69c;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .term-wrap:hover .term-popover,
+    .term-wrap:focus-within .term-popover,
+    .term-wrap.open .term-popover {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    /* Stat Strip (<Stat>) */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 1.8em 0;
+    }
+
+    .stat-card {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-val {
+      font-family: var(--display);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* GFM Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.8em 0;
+      border: 1px solid var(--rule);
+      background: var(--paper-elevated);
+    }
+
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .prose thead th {
+      background: var(--paper-inset);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1.5px solid var(--rule-strong);
+      color: var(--ink);
+    }
+
+    .prose tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    .prose tbody tr:last-child td { border-bottom: 0; }
+    .prose tbody tr:hover td { background: rgba(237, 229, 213, 0.35); }
+
+    /* Code Block */
+    .code-block {
+      margin: 1.8em 0;
+      border: 1px solid var(--ink);
+      background: var(--paper-code);
+      color: #efe8dc;
+      overflow: hidden;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: #1a1714;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: #c2b6a3;
+    }
+
+    .copy-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: transparent;
+      color: #e6dccb;
+      padding: 3px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      transition: all 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--stamp);
+      border-color: var(--stamp);
+      color: #fff;
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 14px 0;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.72;
+    }
+
+    .code-line {
+      display: block;
+      padding: 0 18px;
+    }
+
+    .code-line.hl {
+      background: rgba(157, 50, 34, 0.26);
+      border-left: 3px solid #d46552;
+      padding-left: 15px;
+    }
+
+    .tok-k { color: #e29578; }
+    .tok-s { color: #b7d3a8; }
+    .tok-c { color: #8c8173; font-style: italic; }
+    .tok-f { color: #f2cc8f; }
+
+    /* Alerts (<Alert>) */
+    .alert {
+      margin: 1.6em 0;
+      padding: 15px 18px;
+      border: 1px solid var(--rule);
+      border-left-width: 3px;
+      font-size: 14.5px;
+      line-height: 1.72;
+    }
+
+    .alert-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-info { background: var(--ai-bg); border-left-color: var(--ai); }
+    .alert-info .alert-title { color: var(--ai); }
+
+    .alert-warning { background: var(--warn-bg); border-left-color: var(--warn); }
+    .alert-warning .alert-title { color: var(--warn); }
+
+    .alert-error { background: var(--err-bg); border-left-color: var(--err); }
+    .alert-error .alert-title { color: var(--err); }
+
+    /* Fold (<Fold>) */
+    .fold-box {
+      margin: 1.6em 0;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+    }
+
+    .fold-box summary {
+      list-style: none;
+      padding: 12px 16px;
+      font-family: var(--serif);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fold-box summary::-webkit-details-marker { display: none; }
+    .fold-box summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--stamp);
+    }
+    .fold-box[open] summary::after { content: "−"; }
+
+    .fold-body {
+      padding: 4px 16px 16px;
+      border-top: 1px dashed var(--rule);
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    /* Post Colophon & Prev/Next */
+    .colophon-card {
+      margin-top: 42px;
+      padding-top: 24px;
+      border-top: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .punch-hole {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      box-shadow: inset 0 1px 2px rgba(30, 26, 22, 0.14);
+      display: inline-block;
+    }
+
+    .post-nav-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .nav-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+
+    .nav-card.next { text-align: right; }
+
+    .nav-dir {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--stamp);
+      letter-spacing: 0.06em;
+    }
+
+    .nav-title {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .nav-call {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Right Sticky Sidebar */
+    .reading-rail {
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .rail-panel {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 18px;
+    }
+
+    .rail-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .toc-link {
+      display: block;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      border-left: 2px solid transparent;
+      line-height: 1.45;
+      transition: all 0.14s ease;
+    }
+
+    .toc-link.sub {
+      padding-left: 20px;
+      font-size: 12.2px;
+      color: var(--ink-muted);
+    }
+
+    .toc-link:hover {
+      color: var(--ink);
+      background: var(--paper-inset);
+    }
+
+    .toc-link.active {
+      color: var(--ink);
+      font-weight: 600;
+      border-left-color: var(--stamp);
+      background: var(--paper);
+    }
+
+    .tool-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      flex: 1;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      transition: all 0.14s ease;
+    }
+
+    .tool-btn:hover,
+    .tool-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper-elevated);
+    }
+
+    .shelf-mini-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shelf-mini-list a {
+      display: block;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      padding-bottom: 9px;
+      border-bottom: 1px dashed var(--rule);
+    }
+
+    .shelf-mini-list li:last-child a {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .shelf-mini-list a:hover { color: var(--stamp); }
+
+    .shelf-mini-meta {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 64px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--paper-elevated);
+      padding: 12px 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-left: 3px solid var(--stamp);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .reading-layout { grid-template-columns: 1fr; }
+      .reading-rail { position: static; order: -1; }
+      .folio-sheet { padding: 30px 28px 36px; }
+    }
+
+    @media (max-width: 640px) {
+      .post-masthead { grid-template-columns: 1fr; }
+      .stamp-box { justify-self: start; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .post-nav-grid { grid-template-columns: 1fr; }
+      .nav-card.next { text-align: left; }
+      .folio-sheet { padding: 24px 18px 28px; }
+      .top-ledger-inner { padding: 10px 16px; flex-wrap: wrap; }
+      .shell { padding: 20px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-ledger">
+    <div class="top-ledger-inner">
+      <a href="/home" class="ledger-brand" data-route="/">
+        <span class="seal-dot" aria-hidden="true"></span>
+        <span>EX LIBRIS · ALICE IN HELLOWORLD</span>
+      </a>
+      <nav class="ledger-nav" aria-label="서고 상단 메뉴">
+        <a href="/home" data-route="/">열람실 홈</a>
+        <a href="/archive/ai" class="active" data-route="/archive/ai">AI</a>
+        <a href="/archive/dev" data-route="/archive/dev">DEV</a>
+        <a href="/archive/trpg" data-route="/archive/trpg">TRPG</a>
+        <a href="/archive" class="ledger-archive-btn" data-route="/archive">전체 서고 (09)</a>
+      </nav>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="crumb-bar">
+      <nav class="crumbs" aria-label="서고 경로">
+        <a href="/home" data-route="/">열람실 홈</a>
+        <span class="sep">/</span>
+        <a href="/archive/ai" data-route="/archive/ai">000 · AI</a>
+        <span class="sep">/</span>
+        <a href="/archive/ai/img" data-route="/archive/ai/img">ai/img</a>
+        <span class="sep">/</span>
+        <span style="color: var(--ink);">001.9-IMG</span>
+      </nav>
+      <span>PROPOSAL 01 · READING DESK</span>
+    </div>
+
+    <header class="post-masthead">
+      <div>
+        <div class="post-kicker">
+          <span class="cat-pill cat-ai">ai/img</span>
+          <span>청구기호 001.9-IMG · 제1서고</span>
+        </div>
+        <h1 class="post-title">인기 ComfyUI 커스텀 노드 TOP 10</h1>
+        <p class="post-lead">
+          2025년 이미지 생성 워크플로우를 구축할 때 가장 먼저 설치해 두면 좋은 ComfyUI 커스텀 노드를
+          ControlNet 전처리부터 AnimateDiff, IP-Adapter까지 실무 기준으로 정리합니다.
+        </p>
+        <div class="post-meta-strip">
+          <span class="meta-item">입수일 <strong>2025-12-21</strong></span>
+          <span class="meta-item">열람 시간 <strong>약 6분</strong></span>
+          <div class="tag-row" aria-label="태그">
+            <a href="#tag-comfyui" class="tag-chip" data-route="/tag/comfyui">#ComfyUI</a>
+            <a href="#tag-node" class="tag-chip" data-route="/tag/custom-node">#Custom Node</a>
+            <a href="#tag-ext" class="tag-chip" data-route="/tag/extensions">#Extensions</a>
+          </div>
+        </div>
+      </div>
+      <div class="stamp-box" aria-label="서지 인장">
+        <strong>제1서고 장서</strong>
+        001.9-IMG<br />
+        2025.12.21 입수
+      </div>
+    </header>
+
+    <div class="reading-layout">
+      <div>
+        <article class="folio-sheet">
+          <details class="series-box" open>
+            <summary class="series-summary">
+              <div>
+                <span class="series-kicker">SERIES · 제1서고 연속 간행물 (3권 중 3권)</span>
+                <span class="series-name">ComfyUI 실전 워크플로우 입문</span>
+              </div>
+              <span class="series-toggle-label">목록</span>
+            </summary>
+            <ol class="series-list">
+              <li>
+                <a href="/post/7" data-route="/ai/img/txt2img-workflow">
+                  <span class="series-num">01</span>
+                  <span>txt2img 기본 워크플로우 최적화하기</span>
+                  <span class="series-num">2025-12-19</span>
+                </a>
+              </li>
+              <li>
+                <a href="/post/8" data-route="/ai/img/custom-node-guide">
+                  <span class="series-num">02</span>
+                  <span>ComfyUI 커스텀 노드 만들기: 기초부터 배포까지</span>
+                  <span class="series-num">2025-12-20</span>
+                </a>
+              </li>
+              <li class="current">
+                <a href="#top">
+                  <span class="series-num">03</span>
+                  <span>인기 ComfyUI 커스텀 노드 TOP 10</span>
+                  <span class="series-current-tag">열람 중</span>
+                </a>
+              </li>
+            </ol>
+          </details>
+
+          <div class="prose" id="articleBody">
+            <p>
+              ComfyUI의 진짜 강점은 기본 노드 조합을 넘어 커뮤니티가 만든 수많은 확장 생태계에 있습니다.
+              다만 처음부터 수십 개의 저장소를 한꺼번에 설치하면 파이썬 의존성 충돌이나
+              <span class="term-wrap">
+                <button type="button" class="term-trigger">VRAM</button>
+                <span class="term-popover" role="tooltip">
+                  <strong>VRAM (Video RAM)</strong>
+                  GPU에 탑재된 전용 메모리. 체크포인트, ControlNet, LoRA 가중치가 모두 이곳에 올라가므로 모델 조합 시 용량 관리가 핵심입니다.
+                </span>
+              </span>
+              부족으로 워크플로우가 쉽게 꼬입니다. 이 글에서는 실제 작업 환경에서 <strong>유지보수가 활발하고 대체가 어려운 핵심 노드</strong>만 추려 정리했습니다.
+            </p>
+
+            <div class="stat-grid" aria-label="핵심 요약 지표">
+              <div class="stat-card">
+                <span class="stat-val">10</span>
+                <span class="stat-label">선정 커스텀 노드</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-val">8GB+</span>
+                <span class="stat-label">권장 최소 VRAM</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-val">SDXL · Flux</span>
+                <span class="stat-label">검증 호환 아키텍처</span>
+              </div>
+            </div>
+
+            <h2 id="sec-manager"><span class="sec-no">01</span>ComfyUI Manager — 모든 설치의 시작점</h2>
+            <p>
+              가장 먼저 설치해야 할 단 하나의 노드를 꼽으라면 단연 <strong>ComfyUI Manager</strong>입니다.
+              누락된 노드를 워크플로우 JSON에서 자동 탐지해 설치하고, 버전 스냅샷을 저장해 두었다가 업데이트 후 문제가 생겼을 때 이전 상태로 되돌릴 수 있습니다.
+            </p>
+
+            <div class="alert alert-info">
+              <div class="alert-title">INFO · 설치 전 권장 습관</div>
+              새로운 노드를 추가하기 전 Manager의 <code>Save Snapshot</code>을 한 번 눌러 두세요.
+              의존성이 꼬였을 때 가상환경을 통째로 밀지 않고도 1분 안에 복구할 수 있습니다.
+            </div>
+
+            <h2 id="sec-controlnet"><span class="sec-no">02</span>ControlNet Auxiliary Preprocessors</h2>
+            <p>
+              구도와 포즈를 정밀하게 제어하려면 이미지에서 윤곽선이나 깊이 정보를 뽑아내는
+              <span class="term-wrap">
+                <button type="button" class="term-trigger">전처리기</button>
+                <span class="term-popover" role="tooltip">
+                  <strong>Preprocessor (전처리기)</strong>
+                  원본 이미지를 Canny 선화, Depth 맵, OpenPose 뼈대 등 ControlNet 모델이 이해할 수 있는 조건 맵으로 변환하는 단계입니다.
+                </span>
+              </span>
+              가 필수입니다. <code>comfyui_controlnet_aux</code> 하나만 설치하면 대표적인 전처리기를 통합 UI로 사용할 수 있습니다.
+            </p>
+            <ul>
+              <li><strong>Canny / Lineart</strong>: 건축물이나 일러스트 선화 유지에 가장 안정적</li>
+              <li><strong>Depth Anything V2</strong>: 배경 원근감과 공간 구조를 자연스럽게 보존</li>
+              <li><strong>DWPose</strong>: 손가락과 표정까지 정밀하게 추적하는 OpenPose 개선판</li>
+            </ul>
+
+            <h3 id="sec-compare">용도별 핵심 노드 비교표</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>노드 패키지</th>
+                    <th>주요 역할</th>
+                    <th>난이도</th>
+                    <th>비고</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ComfyUI Manager</strong></td>
+                    <td>노드 설치·업데이트·스냅샷</td>
+                    <td>입문</td>
+                    <td>필수 설치</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ControlNet Aux</strong></td>
+                    <td>Canny, Depth, DWPose 전처리</td>
+                    <td>초급</td>
+                    <td>실시간 프리뷰 지원</td>
+                  </tr>
+                  <tr>
+                    <td><strong>IP-Adapter Plus</strong></td>
+                    <td>스타일·캐릭터 이미지 참조</td>
+                    <td>중급</td>
+                    <td><code>CLIP Vision</code> 필요</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AnimateDiff Evolved</strong></td>
+                    <td>프레임 일관성 기반 영상 생성</td>
+                    <td>중급</td>
+                    <td>VRAM 12GB 이상 권장</td>
+                  </tr>
+                  <tr>
+                    <td><strong>WAS Node Suite</strong></td>
+                    <td>200+ 이미지·텍스트 유틸리티</td>
+                    <td>초급</td>
+                    <td>배치·후처리 자동화</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 id="sec-ipadapter"><span class="sec-no">03</span>IP-Adapter Plus &amp; AnimateDiff Evolved</h2>
+            <p>
+              프롬프트만으로 특정 화풍이나 캐릭터의 인상을 유지하기 어려울 때 <strong>IP-Adapter Plus</strong>가 결정적인 역할을 합니다.
+              참조 이미지 한 장에서 스타일 임베딩을 추출해 <code>KSampler</code>에 주입하는 구조라, <em>LoRA를 따로 학습하지 않고도</em> 일관된 톤을 만들 수 있습니다.
+            </p>
+
+            <blockquote>
+              “좋은 워크플로우는 노드가 많은 그래프가 아니라, 각 단계의 입출력이 한눈에 읽히고 재현 가능한 그래프입니다.”
+            </blockquote>
+
+            <p>
+              CLI 환경에서 자주 쓰는 핵심 노드 3종을 한 번에 받아 두고 싶다면, ComfyUI 루트에서 아래 스크립트를 실행하면 됩니다.
+              강조된 줄은 의존성 패키지를 현재 가상환경에 맞춰 설치하는 단계입니다.
+            </p>
+
+            <div class="code-block">
+              <div class="code-head">
+                <span>install_core_nodes.sh</span>
+                <button type="button" class="copy-btn" data-copy>복사</button>
+              </div>
+              <pre><code><span class="code-line"><span class="tok-c"># custom_nodes 디렉터리로 이동</span></span><span class="code-line"><span class="tok-k">cd</span> ComfyUI/custom_nodes</span><span class="code-line">git clone https://github.com/ltdrdata/ComfyUI-Manager.git</span><span class="code-line">git clone https://github.com/Fannovel16/comfyui_controlnet_aux.git</span><span class="code-line hl">pip install -r comfyui_controlnet_aux/requirements.txt</span><span class="code-line"><span class="tok-f">echo</span> <span class="tok-s">"핵심 노드 설치 완료. ComfyUI를 재시작하세요."</span></span></code></pre>
+            </div>
+
+            <div class="alert alert-warning">
+              <div class="alert-title">WARNING · 파이썬 패키지 충돌 주의</div>
+              <code>opencv-python</code>과 <code>opencv-python-headless</code>가 동시에 깔리면 프리뷰 노드가 멈출 수 있습니다.
+              설치 후 반드시 로그에서 <code>IMPORT FAILED</code> 항목이 없는지 확인하세요.
+            </div>
+
+            <details class="fold-box">
+              <summary>의존성 충돌 시 빠른 진단 로그 확인법 (펼치기)</summary>
+              <div class="fold-body">
+                <p>터미널에서 ComfyUI를 실행할 때 초반 30줄에 로드 실패한 노드 목록이 출력됩니다. 아래 명령으로 실패한 모듈만 골라 볼 수 있습니다.</p>
+                <div class="code-block" style="margin: 10px 0 0;">
+                  <div class="code-head">
+                    <span>bash</span>
+                    <button type="button" class="copy-btn" data-copy>복사</button>
+                  </div>
+                  <pre><code><span class="code-line">python main.py 2&gt;&amp;1 | grep -E <span class="tok-s">"IMPORT FAILED|ModuleNotFoundError"</span></span></code></pre>
+                </div>
+              </div>
+            </details>
+
+            <h2 id="sec-checklist"><span class="sec-no">04</span>설치 후 점검 체크리스트</h2>
+            <p>
+              새 커스텀 노드를 들인 뒤에는 아래 순서대로 점검해 두면 실제 작업 중 예기치 않은 오류를 크게 줄일 수 있습니다.
+            </p>
+            <ul class="task-list">
+              <li><span class="task-box done" aria-hidden="true">✓</span><span>ComfyUI Manager 스냅샷 저장 및 Git 커밋 해시 기록</span></li>
+              <li><span class="task-box done" aria-hidden="true">✓</span><span>ControlNet 전처리기 프리뷰 출력 정상 확인</span></li>
+              <li><span class="task-box" aria-hidden="true"></span><span>SDXL / Flux 기본 워크플로우 1장 생성 테스트 및 VRAM 피크 측정</span></li>
+            </ul>
+
+            <h3 id="sec-closing">마무리하며</h3>
+            <p>
+              커스텀 노드는 많을수록 좋은 것이 아니라, 내 작업 흐름에서 반복되는 병목을 정확히 덜어 줄 때 가치가 생깁니다.
+              다음 기록에서는 직접 파이썬으로 커스텀 노드를 작성하고 레지스트리에 배포하는 과정을 이어서 살펴보겠습니다.
+            </p>
+          </div>
+
+          <div class="colophon-card">
+            <span>서지 기록 · 청구기호 001.9-IMG · 제1서고 (ai/img)</span>
+            <span class="punch-hole" aria-hidden="true"></span>
+          </div>
+        </article>
+
+        <nav class="post-nav-grid" aria-label="이전 및 다음 글">
+          <a href="/post/8" class="nav-card prev" data-route="/ai/img/custom-node-guide">
+            <span class="nav-dir">← 이전 기록</span>
+            <span class="nav-title">ComfyUI 커스텀 노드 만들기: 기초부터 배포까지</span>
+            <span class="nav-call">001.8-IMG · 2025-12-20</span>
+          </a>
+          <a href="/archive/ai/img" class="nav-card next" data-route="/archive/ai/img">
+            <span class="nav-dir">서랍 목록으로 →</span>
+            <span class="nav-title">ai/img 서고 전체 장서 열람 (4권)</span>
+            <span class="nav-call">제1서고 · 000 AI</span>
+          </a>
+        </nav>
+      </div>
+
+      <aside class="reading-rail" aria-label="문서 목차 및 열람 도구">
+        <div class="rail-panel">
+          <h2 class="rail-title">
+            <span>목차 · INDEX</span>
+            <span id="progressPct">0%</span>
+          </h2>
+          <ul class="toc-list" id="tocList">
+            <li><a href="#sec-manager" class="toc-link active">01. ComfyUI Manager</a></li>
+            <li><a href="#sec-controlnet" class="toc-link">02. ControlNet 전처리기</a></li>
+            <li><a href="#sec-compare" class="toc-link sub">↳ 용도별 핵심 노드 비교표</a></li>
+            <li><a href="#sec-ipadapter" class="toc-link">03. IP-Adapter &amp; AnimateDiff</a></li>
+            <li><a href="#sec-checklist" class="toc-link">04. 설치 후 점검 체크리스트</a></li>
+            <li><a href="#sec-closing" class="toc-link sub">↳ 마무리하며</a></li>
+          </ul>
+        </div>
+
+        <div class="rail-panel">
+          <h2 class="rail-title"><span>열람 도구</span></h2>
+          <div class="tool-row" style="margin-bottom: 8px;">
+            <button type="button" class="tool-btn active" id="fontMdBtn">글자 보통</button>
+            <button type="button" class="tool-btn" id="fontLgBtn">글자 크게</button>
+          </div>
+          <div class="tool-row">
+            <button type="button" class="tool-btn" id="copyUrlBtn">링크 복사</button>
+            <button type="button" class="tool-btn" id="topBtn">맨 위로 ↑</button>
+          </div>
+        </div>
+
+        <div class="rail-panel">
+          <h2 class="rail-title"><span>같은 서랍 · ai/img</span></h2>
+          <ul class="shelf-mini-list">
+            <li>
+              <a href="/post/8" data-route="/ai/img/custom-node-guide">
+                <span class="shelf-mini-meta">001.8-IMG · 2025-12-20</span>
+                ComfyUI 커스텀 노드 만들기: 기초부터 배포까지
+              </a>
+            </li>
+            <li>
+              <a href="/post/7" data-route="/ai/img/txt2img-workflow">
+                <span class="shelf-mini-meta">001.7-IMG · 2025-12-19</span>
+                txt2img 기본 워크플로우 최적화하기
+              </a>
+            </li>
+            <li>
+              <a href="/post/6" data-route="/ai/img/sdxl-checkpoints">
+                <span class="shelf-mini-meta">001.6-IMG · 2025-12-18</span>
+                SDXL 체크포인트 추천: 실사 vs 일러스트
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <span>ALICE IN HELLOWORLD · POST PROPOSAL 01 (READING DESK)</span>
+      <span>CALL NO. 001.9-IMG · EX LIBRIS ARCHIVE</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Toast
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    // Reading Progress & Scrollspy TOC (including bottom-of-page last heading)
+    const progressFill = document.getElementById("progressFill");
+    const progressPct = document.getElementById("progressPct");
+    const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+    const headings = tocLinks
+      .map((a) => document.querySelector(a.getAttribute("href")))
+      .filter(Boolean);
+
+    function updateScrollState() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100))) : 0;
+      progressFill.style.width = pct + "%";
+      progressPct.textContent = pct + "%";
+
+      let activeId = headings[0]?.id;
+      if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        activeId = headings[headings.length - 1]?.id;
+      } else {
+        for (const h of headings) {
+          if (h.getBoundingClientRect().top <= 115) activeId = h.id;
+        }
+      }
+      tocLinks.forEach((a) => {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + activeId);
+      });
+    }
+
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    updateScrollState();
+
+    // Font Size Toggle
+    const fontMdBtn = document.getElementById("fontMdBtn");
+    const fontLgBtn = document.getElementById("fontLgBtn");
+    fontMdBtn.addEventListener("click", () => {
+      document.body.classList.remove("font-lg");
+      fontMdBtn.classList.add("active");
+      fontLgBtn.classList.remove("active");
+    });
+    fontLgBtn.addEventListener("click", () => {
+      document.body.classList.add("font-lg");
+      fontLgBtn.classList.add("active");
+      fontMdBtn.classList.remove("active");
+    });
+
+    // Copy URL & Scroll Top
+    document.getElementById("copyUrlBtn").addEventListener("click", () => {
+      if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+      showToast("이 기록의 링크를 복사했습니다.");
+    });
+    document.getElementById("topBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Code Copy Buttons
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.closest(".code-block").querySelector("pre").innerText;
+        if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+        btn.textContent = "복사됨";
+        showToast("코드를 클립보드에 복사했습니다.");
+        setTimeout(() => { btn.textContent = "복사"; }, 1600);
+      });
+    });
+
+    // Term click toggle for touch devices
+    document.querySelectorAll(".term-trigger").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wrap = btn.closest(".term-wrap");
+        const wasOpen = wrap.classList.contains("open");
+        document.querySelectorAll(".term-wrap.open").forEach((w) => w.classList.remove("open"));
+        if (!wasOpen) wrap.classList.add("open");
+      });
+    });
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".term-wrap.open").forEach((w) => w.classList.remove("open"));
+    });
+
+    // Demo Route Feedback
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-route]");
+      if (!link) return;
+      e.preventDefault();
+      showToast(`시안 링크 (${link.dataset.route}) — 실제 블로그에서 이동합니다.`);
+    });
+  </script>
+</body>
+</html>

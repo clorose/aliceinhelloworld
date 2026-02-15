@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComfyUI 커스텀 노드 만들기: 기초부터 배포까지 — Alice in HelloWorld 서고</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f6f1e7;
+      --paper-elevated: #fcf9f2;
+      --paper-inset: #ede5d5;
+      --ink: #1e1a16;
+      --ink-soft: #4e463d;
+      --ink-muted: #7c7163;
+      --rule: #d6cbb8;
+      --rule-strong: #b9aa92;
+      --stamp: #9d3222;
+      --stamp-soft: rgba(157, 50, 34, 0.09);
+
+      --ai: #274c43;
+      --ai-bg: rgba(39, 76, 67, 0.09);
+      --dev: #2c4162;
+      --dev-bg: rgba(44, 65, 98, 0.09);
+      --trpg: #723b4c;
+      --trpg-bg: rgba(114, 59, 76, 0.09);
+
+      /* Active Post Domain Accent (000 AI) */
+      --accent: var(--ai);
+      --accent-bg: var(--ai-bg);
+
+      /* Warm Obsidian Code Surface */
+      --code-bg: #221e1a;
+      --code-header: #1a1613;
+      --code-border: #3a332c;
+      --code-ink: #efe9de;
+      --code-muted: #9b8f80;
+      --syn-kw: #e08e6d;
+      --syn-fn: #d8b878;
+      --syn-str: #9ec09f;
+      --syn-cls: #9cb8d4;
+      --syn-num: #d9a07b;
+      --syn-com: #867b6d;
+
+      --serif: "Noto Serif KR", Georgia, serif;
+      --display: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+      --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --shadow-card: 0 1px 0 rgba(30, 26, 22, 0.06), 0 8px 24px -16px rgba(30, 26, 22, 0.22);
+
+      /* Dynamic Reading Preferences */
+      --prose-font: var(--sans);
+      --prose-size: 16px;
+      --prose-leading: 1.88;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(rgba(30, 26, 22, 0.028) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.55) 0%, rgba(237, 229, 213, 0.35) 100%);
+      background-size: 24px 24px, 100% 100%;
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.68;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Top Archival Ledger Bar */
+    .top-ledger {
+      border-bottom: 1px solid var(--rule);
+      background: rgba(252, 249, 242, 0.86);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .top-ledger-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .ledger-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .seal-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--stamp);
+      box-shadow: 0 0 0 3px var(--stamp-soft);
+      flex-shrink: 0;
+    }
+
+    .ledger-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ledger-nav a {
+      color: var(--ink-soft);
+      transition: color 0.15s ease;
+    }
+
+    .ledger-nav a:hover,
+    .ledger-nav a.active {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .ledger-archive-btn {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper-elevated) !important;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .ledger-archive-btn:hover {
+      background: var(--stamp);
+      border-color: var(--stamp);
+    }
+
+    /* Reading Progress Hairline */
+    .progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--stamp);
+      transition: width 0.08s linear;
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 28px 84px;
+    }
+
+    /* Breadcrumb / Shelf Path Strip */
+    .shelf-crumb {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .crumb-path {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .crumb-path a {
+      color: var(--ink-soft);
+      transition: color 0.15s ease;
+    }
+
+    .crumb-path a:hover {
+      color: var(--stamp);
+    }
+
+    .crumb-sep {
+      color: var(--rule-strong);
+    }
+
+    .crumb-current {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .back-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper-elevated);
+      color: var(--ink-soft);
+      font-size: 11.5px;
+      transition: all 0.15s ease;
+    }
+
+    .back-home-link:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: #fffdf8;
+    }
+
+    /* Two-Column Reading Room Layout */
+    .reading-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 288px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Main Elevated Paper Sheet */
+    .reading-sheet {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule-strong);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      padding: 44px 52px 52px;
+    }
+
+    .reading-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    /* Article Header (Bookplate / Folio Header) */
+    .article-header {
+      padding-bottom: 28px;
+      border-bottom: 2px solid var(--ink);
+      position: relative;
+      margin-bottom: 34px;
+    }
+
+    .article-header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -6px;
+      height: 1px;
+      background: var(--rule-strong);
+    }
+
+    .folio-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px dashed var(--rule);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .folio-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.03em;
+      display: inline-block;
+    }
+
+    .cat-ai { color: var(--ai); background: var(--ai-bg); }
+    .cat-dev { color: var(--dev); background: var(--dev-bg); }
+    .cat-trpg { color: var(--trpg); background: var(--trpg-bg); }
+
+    .call-no-badge {
+      color: var(--stamp);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .folio-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .article-title {
+      margin: 0 0 16px;
+      font-family: var(--serif);
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .article-lead {
+      margin: 0 0 22px;
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink-soft);
+    }
+
+    .article-submeta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      color: var(--ink-soft);
+      padding: 2px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      transition: all 0.15s ease;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+      background: #fffdf8;
+    }
+
+    /* Mobile Collapsible TOC (hidden on desktop) */
+    .mobile-toc {
+      display: none;
+      margin-bottom: 28px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .mobile-toc summary {
+      padding: 12px 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+
+    .mobile-toc summary::-webkit-details-marker { display: none; }
+
+    .mobile-toc-list {
+      border-top: 1px dashed var(--rule);
+      padding: 12px 16px 14px;
+      margin: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .mobile-toc-list a {
+      color: var(--ink-soft);
+      display: flex;
+      gap: 8px;
+    }
+
+    .mobile-toc-list a:hover { color: var(--stamp); }
+
+    /* Prose Typography */
+    .prose {
+      font-family: var(--prose-font);
+      font-size: var(--prose-size);
+      line-height: var(--prose-leading);
+      color: var(--ink-soft);
+    }
+
+    .prose > :first-child { margin-top: 0; }
+
+    .prose p {
+      margin: 0 0 1.45em;
+    }
+
+    .prose strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .prose a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .prose a:hover {
+      color: var(--stamp);
+      text-decoration-color: var(--stamp);
+    }
+
+    /* Section Headings */
+    .prose h2 {
+      margin: 2.5em 0 0.85em;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--rule);
+      font-family: var(--serif);
+      font-size: 1.38em;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .sec-num {
+      font-family: var(--display);
+      font-size: 1.08em;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--stamp);
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .prose h3 {
+      margin: 1.9em 0 0.65em;
+      font-family: var(--serif);
+      font-size: 1.12em;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    /* Inline Code */
+    .prose :not(pre) > code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      color: var(--accent);
+      background: var(--paper-inset);
+      border: 1px solid var(--rule);
+      padding: 1px 6px;
+      border-radius: 2px;
+      word-break: break-word;
+    }
+
+    /* Lists */
+    .prose ul,
+    .prose ol {
+      margin: 0 0 1.5em;
+      padding-left: 1.4em;
+    }
+
+    .prose li {
+      margin-bottom: 0.55em;
+    }
+
+    .prose li::marker {
+      color: var(--stamp);
+      font-family: var(--mono);
+      font-size: 0.9em;
+    }
+
+    /* Footnote Reference Superscript */
+    .fn-ref {
+      font-family: var(--mono);
+      font-size: 0.72em;
+      vertical-align: super;
+      margin-left: 2px;
+      padding: 0 3px;
+      color: var(--stamp) !important;
+      text-decoration: none !important;
+      background: var(--stamp-soft);
+      border-radius: 2px;
+    }
+
+    .fn-ref:hover {
+      background: var(--stamp);
+      color: var(--paper-elevated) !important;
+    }
+
+    /* Archival Callout Slip */
+    .callout {
+      margin: 1.8em 0;
+      padding: 18px 22px;
+      background: var(--paper-inset);
+      border: 1px solid var(--rule);
+      border-left: 3.5px solid var(--accent);
+    }
+
+    .callout-warn {
+      border-left-color: var(--stamp);
+      background: linear-gradient(90deg, rgba(157, 50, 34, 0.045) 0%, var(--paper-inset) 100%);
+    }
+
+    .callout-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .callout-warn .callout-label {
+      color: var(--stamp);
+    }
+
+    .callout p {
+      margin: 0;
+      font-size: 0.94em;
+      line-height: 1.78;
+      color: var(--ink-soft);
+    }
+
+    /* Blockquote */
+    .prose blockquote {
+      margin: 1.9em 0;
+      padding: 14px 22px;
+      border-left: 2px solid var(--ink);
+      background: rgba(237, 229, 213, 0.36);
+      font-family: var(--serif);
+      color: var(--ink);
+    }
+
+    .prose blockquote p {
+      margin: 0;
+      font-size: 0.98em;
+      line-height: 1.82;
+    }
+
+    .prose blockquote footer {
+      margin: 10px 0 0;
+      padding: 0;
+      border: 0;
+      display: block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Code Block (Archival Dark Obsidian Plate) */
+    .code-plate {
+      margin: 1.8em 0;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      color: var(--code-ink);
+      box-shadow: 0 10px 24px -18px rgba(30, 26, 22, 0.55);
+    }
+
+    .code-plate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--code-muted);
+    }
+
+    .code-plate-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .code-lang {
+      color: #d8b878;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border: 1px solid rgba(216, 184, 120, 0.3);
+    }
+
+    .code-copy-btn {
+      border: 1px solid var(--code-border);
+      background: transparent;
+      color: var(--code-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      transition: all 0.15s ease;
+    }
+
+    .code-copy-btn:hover {
+      border-color: var(--code-ink);
+      color: var(--code-ink);
+    }
+
+    .code-copy-btn.copied {
+      border-color: var(--syn-str);
+      color: var(--syn-str);
+    }
+
+    .code-plate pre {
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.68;
+      tab-size: 4;
+    }
+
+    .code-plate code {
+      font-family: inherit;
+    }
+
+    .tok-kw { color: var(--syn-kw); }
+    .tok-fn { color: var(--syn-fn); }
+    .tok-str { color: var(--syn-str); }
+    .tok-cls { color: var(--syn-cls); }
+    .tok-num { color: var(--syn-num); }
+    .tok-com { color: var(--syn-com); font-style: italic; }
+
+    /* Archival Figure / Diagram Plate */
+    .figure-plate {
+      margin: 2em 0;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      padding: 20px 20px 14px;
+    }
+
+    .figure-plate svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .figure-plate figcaption {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rule-strong);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Archival Ledger Table */
+    .table-wrap {
+      margin: 1.8em 0;
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      background: var(--paper-elevated);
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+      text-align: left;
+    }
+
+    .ledger-table thead th {
+      background: var(--paper-inset);
+      border-bottom: 1.5px solid var(--ink);
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .ledger-table tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-soft);
+      vertical-align: top;
+    }
+
+    .ledger-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .ledger-table tbody tr:hover {
+      background: rgba(237, 229, 213, 0.35);
+    }
+
+    /* Footnotes Section */
+    .footnotes {
+      margin-top: 3em;
+      padding-top: 20px;
+      border-top: 1px dashed var(--rule-strong);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footnotes-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+    }
+
+    .footnotes ol {
+      margin: 0;
+      padding-left: 1.3em;
+    }
+
+    .footnotes li {
+      margin-bottom: 8px;
+      padding: 4px 6px;
+      border-radius: 2px;
+      transition: background 0.3s ease;
+    }
+
+    .footnotes li.highlight {
+      background: var(--stamp-soft);
+      color: var(--ink);
+    }
+
+    .fn-back {
+      margin-left: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--stamp);
+      text-decoration: none !important;
+    }
+
+    /* End-of-Article Colophon Seal */
+    .article-colophon {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .colophon-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .finis-stamp {
+      border: 1.5px solid var(--stamp);
+      color: var(--stamp);
+      padding: 6px 11px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.35;
+      text-align: center;
+      letter-spacing: 0.08em;
+      transform: rotate(-2deg);
+      background: rgba(252, 249, 242, 0.85);
+      flex-shrink: 0;
+    }
+
+    .finis-stamp strong {
+      display: block;
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+    }
+
+    .colophon-info {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+    }
+
+    .colophon-info strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .colophon-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-btn {
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 13px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      transition: all 0.15s ease;
+    }
+
+    .sheet-btn:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--paper-elevated);
+    }
+
+    /* Prev / Next Archival Slip Navigation */
+    .post-nav {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .post-nav-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .post-nav-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+
+    .post-nav-card.next {
+      text-align: right;
+    }
+
+    .post-nav-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .post-nav-title {
+      font-family: var(--serif);
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .post-nav-call {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--stamp);
+    }
+
+    /* Related Shelf Cards (Echoes Home Index Cards) */
+    .related-section {
+      margin-top: 34px;
+    }
+
+    .related-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .related-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .related-head a {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .related-head a:hover { color: var(--stamp); }
+
+    .related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .index-card {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 33px,
+        rgba(185, 170, 146, 0.13) 33px,
+        rgba(185, 170, 146, 0.13) 34px
+      );
+    }
+
+    .index-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+    }
+
+    .card-top-rule {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 9px;
+      margin-bottom: 11px;
+      border-bottom: 1.5px solid rgba(157, 50, 34, 0.32);
+    }
+
+    .card-date {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.44;
+      color: var(--ink);
+    }
+
+    .card-desc {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.62;
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 9px;
+      border-top: 1px dashed var(--rule);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .punch-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      box-shadow: inset 0 1px 2px rgba(30, 26, 22, 0.14);
+    }
+
+    /* Right Sticky Reading Rail */
+    .reading-rail {
+      position: sticky;
+      top: 68px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .rail-panel {
+      background: var(--paper-elevated);
+      border: 1px solid var(--rule);
+      padding: 18px;
+    }
+
+    .rail-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rail-progress-pct {
+      color: var(--stamp);
+      font-weight: 500;
+    }
+
+    /* Bibliographic Info Table */
+    .bib-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .bib-table td {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--rule);
+      vertical-align: top;
+    }
+
+    .bib-table tr:last-child td {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .bib-table td:first-child {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      width: 72px;
+    }
+
+    .bib-table td:last-child {
+      color: var(--ink);
+    }
+
+    /* TOC List */
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      border-left: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .toc-link:hover {
+      color: var(--ink);
+      background: var(--paper-inset);
+    }
+
+    .toc-link.active {
+      color: var(--ink);
+      font-weight: 500;
+      border-left-color: var(--stamp);
+      background: var(--paper);
+    }
+
+    .toc-link.sub {
+      padding-left: 22px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .toc-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .toc-link.active .toc-num {
+      color: var(--stamp);
+    }
+
+    /* Reading Controls */
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .control-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+    }
+
+    .seg-group button {
+      border: 0;
+      background: transparent;
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      transition: all 0.14s ease;
+    }
+
+    .seg-group button.active {
+      background: var(--ink);
+      color: var(--paper-elevated);
+    }
+
+    .rail-quick-actions {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--rule);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rail-mini-btn {
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink-soft);
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .rail-mini-btn:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--paper-elevated);
+    }
+
+    /* Same Drawer Mini Shelf */
+    .shelf-mini-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shelf-mini-item a {
+      display: block;
+      padding: 7px 9px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      transition: all 0.14s ease;
+    }
+
+    .shelf-mini-item a:hover {
+      background: var(--paper-inset);
+      color: var(--ink);
+    }
+
+    .shelf-mini-item.current a {
+      background: var(--paper);
+      border-color: var(--rule-strong);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .shelf-mini-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .now-reading-badge {
+      color: var(--stamp);
+      font-weight: 500;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--paper-elevated);
+      padding: 12px 18px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-left: 3px solid var(--stamp);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Footer */
+    footer.site-footer {
+      margin-top: 64px;
+      padding-top: 22px;
+      border-top: 1px solid var(--rule-strong);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .reading-layout {
+        grid-template-columns: 1fr;
+      }
+      .reading-rail {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .rail-toc-panel {
+        display: none;
+      }
+      .mobile-toc {
+        display: block;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .reading-sheet {
+        padding: 28px 22px 34px;
+      }
+      .reading-rail {
+        grid-template-columns: 1fr;
+      }
+      .post-nav,
+      .related-grid {
+        grid-template-columns: 1fr;
+      }
+      .post-nav-card.next {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-ledger-inner {
+        padding: 10px 16px;
+        flex-wrap: wrap;
+      }
+      .shell {
+        padding: 20px 14px 60px;
+      }
+      .article-colophon {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-ledger">
+    <div class="top-ledger-inner">
+      <a href="home-seogo-a-1.html" class="ledger-brand">
+        <span class="seal-dot" aria-hidden="true"></span>
+        <span>EX LIBRIS · ALICE IN HELLOWORLD</span>
+      </a>
+      <nav class="ledger-nav" aria-label="서고 상단 메뉴">
+        <a href="home-seogo-a-1.html">열람실 홈</a>
+        <a href="/archive/ai" class="active" data-route="/archive/ai">AI</a>
+        <a href="/archive/dev" data-route="/archive/dev">DEV</a>
+        <a href="/archive/trpg" data-route="/archive/trpg">TRPG</a>
+        <a href="/archive" class="ledger-archive-btn" data-route="/archive">전체 서고 (09)</a>
+      </nav>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <nav class="shelf-crumb" aria-label="서고 위치 경로">
+      <div class="crumb-path">
+        <a href="home-seogo-a-1.html">열람실 홈</a>
+        <span class="crumb-sep">/</span>
+        <a href="/archive/ai" data-route="/archive/ai">제1서고 · 000 AI</a>
+        <span class="crumb-sep">/</span>
+        <a href="/archive/ai/img" data-route="/archive/ai/img">ai/img</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">001.8-IMG</span>
+      </div>
+      <a href="home-seogo-a-1.html" class="back-home-link">← 열람실 홈으로</a>
+    </nav>
+
+    <div class="reading-layout">
+      <!-- Left/Center: Reading Sheet + Post Navigation + Related Cards -->
+      <div>
+        <article class="reading-sheet" id="articleSheet">
+          <header class="article-header">
+            <div class="folio-meta-row">
+              <div class="folio-meta-left">
+                <span class="cat-pill cat-ai">ai/img</span>
+                <span class="call-no-badge">청구기호 001.8-IMG</span>
+              </div>
+              <div class="folio-meta-right">
+                <span>입수 2025-12-20</span>
+                <span>·</span>
+                <span>열람 약 7분</span>
+              </div>
+            </div>
+
+            <h1 class="article-title">ComfyUI 커스텀 노드 만들기: 기초부터 배포까지</h1>
+            <p class="article-lead">
+              ComfyUI에서 반복되는 그래프 패턴을 하나의 깔끔한 노드로 캡슐화하고, 타입 검증부터 ComfyUI Manager 배포까지 실전 기준으로 정리한 기록입니다.
+            </p>
+
+            <div class="article-submeta">
+              <div class="tag-row" aria-label="태그 목록">
+                <a href="/tags/comfyui" class="tag-chip" data-route="/tags/comfyui">#ComfyUI</a>
+                <a href="/tags/custom-node" class="tag-chip" data-route="/tags/custom-node">#Custom Node</a>
+                <a href="/tags/python" class="tag-chip" data-route="/tags/python">#Python</a>
+                <a href="/tags/ai" class="tag-chip" data-route="/tags/ai">#AI</a>
+              </div>
+              <span>제1서고 · 인공지능과 생성 모델 (000)</span>
+            </div>
+          </header>
+
+          <!-- Mobile / Tablet Collapsible TOC -->
+          <details class="mobile-toc">
+            <summary>
+              <span>목차 열기 · TABLE OF CONTENTS</span>
+              <span>▾</span>
+            </summary>
+            <ul class="mobile-toc-list">
+              <li><a href="#sec-1"><span class="toc-num">01</span><span>커스텀 노드가 필요한 이유</span></a></li>
+              <li><a href="#sec-2"><span class="toc-num">02</span><span>노드 실행 구조와 데이터 흐름</span></a></li>
+              <li><a href="#sec-3"><span class="toc-num">03</span><span>최소 동작 커스텀 노드 구현</span></a></li>
+              <li><a href="#sec-4"><span class="toc-num">04</span><span>주요 타입 시스템과 위젯 매핑</span></a></li>
+              <li><a href="#sec-5"><span class="toc-num">05</span><span>패키징과 ComfyUI Manager 배포 팁</span></a></li>
+            </ul>
+          </details>
+
+          <div class="prose" id="proseBody">
+            <h2 id="sec-1"><span class="sec-num">01</span>커스텀 노드가 필요한 이유</h2>
+            <p>
+              ComfyUI의 기본 노드만으로도 대부분의 생성 파이프라인을 조립할 수 있습니다. 하지만 프로젝트가 커지다 보면
+              <strong>동일한 전처리·후처리 조합을 수십 번씩 복제</strong>하게 되고, 어느 순간 그래프 전체가 거대한 회로도처럼 얽혀 유지보수가 어려워집니다.
+            </p>
+            <p>
+              커스텀 노드는 이 지점에서 가장 깔끔한 추상화 단위가 됩니다. 파이썬 클래스 하나만 정의하면
+              <code>custom_nodes/</code> 디렉터리에 두는 것만으로 UI 위젯과 실행 그래프에 즉시 편입되며<a href="#fn-1" id="fnref-1" class="fn-ref">[1]</a>,
+              팀원이나 다른 환경에서도 동일한 JSON 워크플로우를 재현할 수 있습니다.
+            </p>
+
+            <div class="callout">
+              <div class="callout-label">ARCHIVAL NOTE · 사서의 메모</div>
+              <p>
+                단순히 노드를 묶어 화면만 정리하고 싶다면 먼저 ComfyUI 내장 <strong>Group Node(서브그래프)</strong>로 충분한지 확인하세요.
+                외부 파이썬 라이브러리 호출, 조건부 분기, 텐서 직접 연산이 필요할 때 커스텀 노드로 넘어가는 편이 관리 비용이 적습니다.
+              </p>
+            </div>
+
+            <h2 id="sec-2"><span class="sec-num">02</span>노드 실행 구조와 데이터 흐름</h2>
+            <p>
+              ComfyUI 서버는 부팅 시 모든 커스텀 패키지에서 <code>NODE_CLASS_MAPPINGS</code> 딕셔너리를 수집합니다.
+              실행 시점에는 각 노드의 <code>INPUT_TYPES</code> 선언을 바탕으로 프론트엔드 위젯을 렌더링하고,
+              업스트림 출력이 준비되면 지정된 <code>FUNCTION</code> 메서드를 호출해 튜플 형태의 결과를 다음 노드로 전달합니다.
+            </p>
+
+            <figure class="figure-plate">
+              <svg viewBox="0 0 720 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ComfyUI 커스텀 노드 실행 데이터 흐름도">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c7163" />
+                  </marker>
+                </defs>
+                <!-- Subtle Grid Frame -->
+                <rect x="8" y="8" width="704" height="174" fill="#fcf9f2" stroke="#d6cbb8" stroke-width="1" />
+
+                <!-- Box 1: INPUT_TYPES -->
+                <rect x="28" y="42" width="150" height="106" fill="#f6f1e7" stroke="#274c43" stroke-width="1.5" />
+                <rect x="28" y="42" width="150" height="26" fill="#274c43" />
+                <text x="103" y="59" text-anchor="middle" fill="#fcf9f2" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500">INPUT_TYPES()</text>
+                <text x="42" y="92" fill="#1e1a16" font-family="IBM Plex Mono, monospace" font-size="11">image: IMAGE</text>
+                <text x="42" y="112" fill="#4e463d" font-family="IBM Plex Mono, monospace" font-size="11">strength: FLOAT</text>
+                <text x="42" y="132" fill="#7c7163" font-family="Noto Sans KR, sans-serif" font-size="10.5">슬롯·위젯 스키마 선언</text>
+
+                <!-- Arrow 1 -->
+                <line x1="178" y1="95" x2="220" y2="95" stroke="#7c7163" stroke-width="1.4" marker-end="url(#arrow)" />
+
+                <!-- Box 2: FUNCTION -->
+                <rect x="228" y="34" width="210" height="122" fill="#fcf9f2" stroke="#1e1a16" stroke-width="1.5" />
+                <rect x="228" y="34" width="210" height="28" fill="#1e1a16" />
+                <text x="333" y="52" text-anchor="middle" fill="#fcf9f2" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500">FUNCTION = "process"</text>
+                <text x="244" y="84" fill="#1e1a16" font-family="IBM Plex Mono, monospace" font-size="11">def process(self, ...):</text>
+                <text x="254" y="104" fill="#274c43" font-family="IBM Plex Mono, monospace" font-size="10.5"># Torch Tensor [B,H,W,C]</text>
+                <text x="254" y="122" fill="#4e463d" font-family="IBM Plex Mono, monospace" font-size="10.5">out = torch.clamp(...)</text>
+                <text x="254" y="140" fill="#9d3222" font-family="IBM Plex Mono, monospace" font-size="10.5">return (out,)</text>
+
+                <!-- Arrow 2 -->
+                <line x1="438" y1="95" x2="480" y2="95" stroke="#7c7163" stroke-width="1.4" marker-end="url(#arrow)" />
+
+                <!-- Box 3: RETURN_TYPES -->
+                <rect x="488" y="42" width="204" height="106" fill="#f6f1e7" stroke="#9d3222" stroke-width="1.5" />
+                <rect x="488" y="42" width="204" height="26" fill="#9d3222" />
+                <text x="590" y="59" text-anchor="middle" fill="#fcf9f2" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500">RETURN_TYPES = ("IMAGE",)</text>
+                <text x="504" y="92" fill="#1e1a16" font-family="IBM Plex Mono, monospace" font-size="11">output[0] → IMAGE</text>
+                <text x="504" y="112" fill="#4e463d" font-family="Noto Sans KR, sans-serif" font-size="11">캐시 해시 비교 후</text>
+                <text x="504" y="130" fill="#7c7163" font-family="Noto Sans KR, sans-serif" font-size="11">다운스트림 노드 전달</text>
+              </svg>
+              <figcaption>
+                <span>FIG. 01 — ComfyUI 커스텀 노드 선언과 텐서 전달 파이프라인</span>
+                <span>PLATE · 001.8-IMG</span>
+              </figcaption>
+            </figure>
+
+            <h2 id="sec-3"><span class="sec-num">03</span>최소 동작 커스텀 노드 구현</h2>
+            <p>
+              가장 먼저 <code>ComfyUI/custom_nodes/my-tone-node/</code> 폴더를 만들고, 노드 로직을 담을 <code>nodes.py</code>와
+              엔트리포인트인 <code>__init__.py</code> 두 파일을 작성합니다. 아래는 이미지 텐서의 명도를 부드럽게 보정하는 최소 예제입니다.
+            </p>
+
+            <div class="code-plate">
+              <div class="code-plate-head">
+                <div class="code-plate-title">
+                  <span class="code-lang">PYTHON</span>
+                  <span>my-tone-node/nodes.py</span>
+                </div>
+                <button class="code-copy-btn" type="button" data-copy-target="code-1">복사</button>
+              </div>
+              <pre><code id="code-1"><span class="tok-kw">import</span> torch
+
+
+<span class="tok-kw">class</span> <span class="tok-cls">MyCustomNode</span>:
+    <span class="tok-com"># ComfyUI 이미지 텐서는 [Batch, Height, Width, Channel] (0.0 ~ 1.0) 형태</span>
+    <span class="tok-kw">@classmethod</span>
+    <span class="tok-kw">def</span> <span class="tok-fn">INPUT_TYPES</span>(cls):
+        <span class="tok-kw">return</span> {
+            <span class="tok-str">"required"</span>: {
+                <span class="tok-str">"image"</span>: (<span class="tok-str">"IMAGE"</span>,),
+                <span class="tok-str">"strength"</span>: (<span class="tok-str">"FLOAT"</span>, {
+                    <span class="tok-str">"default"</span>: <span class="tok-num">1.0</span>,
+                    <span class="tok-str">"min"</span>: <span class="tok-num">0.0</span>,
+                    <span class="tok-str">"max"</span>: <span class="tok-num">2.0</span>,
+                    <span class="tok-str">"step"</span>: <span class="tok-num">0.05</span>,
+                }),
+            }
+        }
+
+    RETURN_TYPES = (<span class="tok-str">"IMAGE"</span>,)
+    RETURN_NAMES = (<span class="tok-str">"adjusted_image"</span>,)
+    FUNCTION = <span class="tok-str">"process"</span>
+    CATEGORY = <span class="tok-str">"alice/image"</span>
+
+    <span class="tok-kw">def</span> <span class="tok-fn">process</span>(self, image, strength):
+        adjusted = torch.clamp(image * strength, <span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>)
+        <span class="tok-kw">return</span> (adjusted,)</code></pre>
+            </div>
+
+            <h3 id="sec-3-1">엔트리포인트 등록하기</h3>
+            <p>
+              클래스만 작성했다고 해서 ComfyUI가 자동으로 노드를 인식하지는 않습니다. 같은 디렉터리의 <code>__init__.py</code>에서
+              내부 식별자와 화면에 표시할 이름을 명시적으로 내보내야 합니다.
+            </p>
+
+            <div class="code-plate">
+              <div class="code-plate-head">
+                <div class="code-plate-title">
+                  <span class="code-lang">PYTHON</span>
+                  <span>my-tone-node/__init__.py</span>
+                </div>
+                <button class="code-copy-btn" type="button" data-copy-target="code-2">복사</button>
+              </div>
+              <pre><code id="code-2"><span class="tok-kw">from</span> .nodes <span class="tok-kw">import</span> <span class="tok-cls">MyCustomNode</span>
+
+NODE_CLASS_MAPPINGS = {
+    <span class="tok-str">"AliceMyCustomNode"</span>: <span class="tok-cls">MyCustomNode</span>,
+}
+
+NODE_DISPLAY_NAME_MAPPINGS = {
+    <span class="tok-str">"AliceMyCustomNode"</span>: <span class="tok-str">"My Custom Tone Node"</span>,
+}
+
+__all__ = [<span class="tok-str">"NODE_CLASS_MAPPINGS"</span>, <span class="tok-str">"NODE_DISPLAY_NAME_MAPPINGS"</span>]</code></pre>
+            </div>
+
+            <div class="callout callout-warn">
+              <div class="callout-label">CAUTION · 반환값 튜플 주의</div>
+              <p>
+                출력이 하나뿐이더라도 <code>return (adjusted,)</code>처럼 반드시 <strong>콤마가 포함된 튜플</strong>로 반환해야 합니다.
+                텐서를 그대로 반환하면 ComfyUI가 배치 차원을 언패킹하려다 예기치 않은 런타임 오류를 발생시킵니다.
+              </p>
+            </div>
+
+            <h2 id="sec-4"><span class="sec-num">04</span>주요 타입 시스템과 위젯 매핑</h2>
+            <p>
+              커스텀 노드가 다른 생태계 노드와 자연스럽게 이어지려면 ComfyUI의 표준 타입 규약을 정확히 지키는 것이 중요합니다.
+              실전에서 가장 자주 다루는 입출력 타입과 파이썬 내부 표현은 다음과 같습니다.
+            </p>
+
+            <div class="table-wrap">
+              <table class="ledger-table">
+                <thead>
+                  <tr>
+                    <th>ComfyUI 타입</th>
+                    <th>내부 데이터 형태</th>
+                    <th>UI 표현 방식</th>
+                    <th>주요 사용처</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>IMAGE</code></td>
+                    <td><code>torch.Tensor [B, H, W, 3]</code></td>
+                    <td>연결 슬롯 (입력/출력)</td>
+                    <td>픽셀 공간 보정, 프리뷰, 저장</td>
+                  </tr>
+                  <tr>
+                    <td><code>LATENT</code></td>
+                    <td><code>{"samples": Tensor [B, 4, H/8, W/8]}</code></td>
+                    <td>연결 슬롯 (딕셔너리)</td>
+                    <td>KSampler, 업스케일, 노이즈 주입</td>
+                  </tr>
+                  <tr>
+                    <td><code>MASK</code></td>
+                    <td><code>torch.Tensor [B, H, W]</code></td>
+                    <td>연결 슬롯 (0.0 ~ 1.0)</td>
+                    <td>인페인팅, 영역 합성</td>
+                  </tr>
+                  <tr>
+                    <td><code>FLOAT</code> / <code>INT</code></td>
+                    <td>파이썬 기본 숫자형</td>
+                    <td>슬라이더 또는 숫자 입력</td>
+                    <td>가중치, 시드, 스텝 수 제어</td>
+                  </tr>
+                  <tr>
+                    <td><code>STRING</code></td>
+                    <td>파이썬 문자열</td>
+                    <td>단일/멀티라인 텍스트 박스</td>
+                    <td>프롬프트 조립, 파일명 규칙</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <blockquote>
+              <p>
+                좋은 커스텀 노드는 기능이 많은 노드가 아니라, 입력과 출력의 계약이 분명해서 다른 사람의 워크플로우에 끼워 넣어도 놀라움이 없는 노드입니다.
+              </p>
+              <footer>— 서고 노트 · 워크플로우 설계 원칙 중에서</footer>
+            </blockquote>
+
+            <h2 id="sec-5"><span class="sec-num">05</span>패키징과 ComfyUI Manager 배포 팁</h2>
+            <p>
+              로컬에서 동작을 확인했다면 이제 다른 사용자도 원클릭으로 설치할 수 있도록 저장소를 정리할 차례입니다.
+              <strong>ComfyUI Manager</strong><a href="#fn-2" id="fnref-2" class="fn-ref">[2]</a>에 등록하기 전 아래 체크리스트를 점검하면
+              이슈 리포트의 절반 이상을 미리 줄일 수 있습니다.
+            </p>
+
+            <ol>
+              <li>
+                <strong>고유한 노드 키 네임스페이스 사용:</strong> <code>NODE_CLASS_MAPPINGS</code>의 키에 작성자 접두사(예: <code>Alice_</code>)를 붙여 다른 커스텀 노드와의 이름 충돌을 방지합니다.
+              </li>
+              <li>
+                <strong><code>requirements.txt</code> 최소화:</strong> PyTorch나 Pillow처럼 ComfyUI 기본 환경에 이미 포함된 패키지는 버전을 강제 고정하지 않습니다.
+              </li>
+              <li>
+                <strong>예제 워크플로우 JSON 동봉:</strong> <code>examples/</code> 폴더에 바로 드래그 앤 드롭해 실행해 볼 수 있는 워크플로우 JSON과 결과 스크린샷을 함께 올려둡니다.
+              </li>
+              <li>
+                <strong>명확한 README 작성:</strong> 지원 ComfyUI 버전, 입출력 슬롯 설명, 그리고 실패 시 확인해야 할 로그 위치를 간단히 적어 둡니다.
+              </li>
+            </ol>
+
+            <p>
+              여기까지 준비했다면 GitHub 공개 저장소에 푸시한 뒤, ComfyUI Manager의 <code>custom-node-list.json</code>에 Pull Request를 제출해 등록을 마칠 수 있습니다.
+              다음 기록에서는 이미 검증된 커뮤니티 인기 커스텀 노드 TOP 10을 골라 실제 프로덕션 워크플로우에 조합하는 법을 살펴봅니다.
+            </p>
+
+            <!-- Footnotes -->
+            <section class="footnotes" aria-label="각주">
+              <h3 class="footnotes-title">FOOTNOTES · 각주 및 참고</h3>
+              <ol>
+                <li id="fn-1">
+                  ComfyUI는 시작 시 <code>custom_nodes/</code> 하위 디렉터리를 스캔해 <code>__init__.py</code>를 동적으로 임포트합니다.
+                  <a href="#fnref-1" class="fn-back" aria-label="본문으로 돌아가기">↩</a>
+                </li>
+                <li id="fn-2">
+                  ComfyUI Manager는 Git 저장소 기반 커스텀 노드 설치·업데이트·의존성 관리를 자동화해 주는 사실상의 표준 확장입니다.
+                  <a href="#fnref-2" class="fn-back" aria-label="본문으로 돌아가기">↩</a>
+                </li>
+              </ol>
+            </section>
+          </div>
+
+          <!-- End of Article Colophon -->
+          <div class="article-colophon">
+            <div class="colophon-left">
+              <div class="finis-stamp" aria-label="열람 완료 인장">
+                <strong>열람 필</strong>
+                FINIS · 001.8
+              </div>
+              <div class="colophon-info">
+                <strong>청구기호 001.8-IMG</strong> · 제1서고 (ai/img)<br />
+                최초 입수 2025-12-20 · 기록자 Alice
+              </div>
+            </div>
+            <div class="colophon-actions">
+              <button class="sheet-btn" type="button" id="copyLinkBottom">링크 복사</button>
+              <a href="home-seogo-a-1.html" class="sheet-btn">열람실 홈</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prev / Next Navigation -->
+        <nav class="post-nav" aria-label="이전 및 다음 기록">
+          <a href="/post/001.7-IMG" class="post-nav-card prev" data-route="/post/001.7-IMG">
+            <span class="post-nav-kicker">← 이전 기록</span>
+            <span class="post-nav-title">txt2img 기본 워크플로우 최적화하기</span>
+            <span class="post-nav-call">청구기호 001.7-IMG · 2025-12-19</span>
+          </a>
+          <a href="/post/001.9-IMG" class="post-nav-card next" data-route="/post/001.9-IMG">
+            <span class="post-nav-kicker">다음 기록 →</span>
+            <span class="post-nav-title">인기 ComfyUI 커스텀 노드 TOP 10</span>
+            <span class="post-nav-call">청구기호 001.9-IMG · 2025-12-21</span>
+          </a>
+        </nav>
+
+        <!-- Same Shelf Related Index Cards -->
+        <section class="related-section" aria-label="같은 서랍의 다른 기록">
+          <div class="related-head">
+            <h2>같은 서랍의 기록 · ai/img</h2>
+            <a href="/archive/ai/img" data-route="/archive/ai/img">서랍 전체 보기 (04) →</a>
+          </div>
+          <div class="related-grid">
+            <a href="/post/001.9-IMG" class="index-card" data-route="/post/001.9-IMG">
+              <div>
+                <div class="card-top-rule">
+                  <span class="cat-pill cat-ai">ai/img</span>
+                  <span class="card-date">2025-12-21</span>
+                </div>
+                <h3 class="card-title">인기 ComfyUI 커스텀 노드 TOP 10</h3>
+                <p class="card-desc">2025년 꼭 설치해야 할 ComfyUI 커스텀 노드 모음. ControlNet부터 AnimateDiff까지.</p>
+              </div>
+              <div class="card-foot">
+                <span>청구기호 001.9-IMG</span>
+                <span class="punch-hole" aria-hidden="true"></span>
+              </div>
+            </a>
+
+            <a href="/post/001.6-IMG" class="index-card" data-route="/post/001.6-IMG">
+              <div>
+                <div class="card-top-rule">
+                  <span class="cat-pill cat-ai">ai/img</span>
+                  <span class="card-date">2025-12-18</span>
+                </div>
+                <h3 class="card-title">SDXL 체크포인트 추천: 실사 vs 일러스트</h3>
+                <p class="card-desc">용도별 최적의 SDXL 체크포인트 모델을 비교하고 추천합니다.</p>
+              </div>
+              <div class="card-foot">
+                <span>청구기호 001.6-IMG</span>
+                <span class="punch-hole" aria-hidden="true"></span>
+              </div>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sticky Reading Rail -->
+      <aside class="reading-rail" aria-label="서지 정보 및 목차">
+        <!-- TOC Panel -->
+        <div class="rail-panel rail-toc-panel">
+          <h2 class="rail-title">
+            <span>목차 · INDEX</span>
+            <span class="rail-progress-pct" id="progressPct">0%</span>
+          </h2>
+          <ul class="toc-list" id="tocList">
+            <li><a href="#sec-1" class="toc-link active" data-sec="sec-1"><span class="toc-num">01</span><span>커스텀 노드가 필요한 이유</span></a></li>
+            <li><a href="#sec-2" class="toc-link" data-sec="sec-2"><span class="toc-num">02</span><span>노드 실행 구조와 데이터 흐름</span></a></li>
+            <li><a href="#sec-3" class="toc-link" data-sec="sec-3"><span class="toc-num">03</span><span>최소 동작 커스텀 노드 구현</span></a></li>
+            <li><a href="#sec-3-1" class="toc-link sub" data-sec="sec-3-1"><span>↳ 엔트리포인트 등록하기</span></a></li>
+            <li><a href="#sec-4" class="toc-link" data-sec="sec-4"><span class="toc-num">04</span><span>주요 타입 시스템과 위젯 매핑</span></a></li>
+            <li><a href="#sec-5" class="toc-link" data-sec="sec-5"><span class="toc-num">05</span><span>패키징과 Manager 배포 팁</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Bibliographic Slip -->
+        <div class="rail-panel">
+          <h2 class="rail-title"><span>서지 카드 · CATALOG</span></h2>
+          <table class="bib-table">
+            <tr><td>청구기호</td><td style="font-family: var(--mono); color: var(--stamp);">001.8-IMG</td></tr>
+            <tr><td>서고 구역</td><td>제1서고 · 000 AI</td></tr>
+            <tr><td>서랍 위치</td><td style="font-family: var(--mono);">ai/img</td></tr>
+            <tr><td>입수일</td><td style="font-family: var(--mono);">2025-12-20</td></tr>
+            <tr><td>열람 시간</td><td>약 7분 (5개 절)</td></tr>
+          </table>
+        </div>
+
+        <!-- Reading Preferences -->
+        <div class="rail-panel">
+          <h2 class="rail-title"><span>열람 설정 · VIEW</span></h2>
+          <div class="control-row">
+            <span>본문 서체</span>
+            <div class="seg-group" role="group" aria-label="본문 서체 선택">
+              <button type="button" class="active" data-font="sans">고딕</button>
+              <button type="button" data-font="serif">명조</button>
+            </div>
+          </div>
+          <div class="control-row">
+            <span>글자 크기</span>
+            <div class="seg-group" role="group" aria-label="글자 크기 선택">
+              <button type="button" data-size="sm">작게</button>
+              <button type="button" class="active" data-size="md">보통</button>
+              <button type="button" data-size="lg">크게</button>
+            </div>
+          </div>
+          <div class="rail-quick-actions">
+            <button type="button" class="rail-mini-btn" id="copyLinkRail">링크 복사</button>
+            <a href="#top" class="rail-mini-btn">맨 위로 ↑</a>
+          </div>
+        </div>
+
+        <!-- Same Drawer List -->
+        <div class="rail-panel">
+          <h2 class="rail-title"><span>ai/img 서랍 (04)</span></h2>
+          <ul class="shelf-mini-list">
+            <li class="shelf-mini-item">
+              <a href="/post/001.9-IMG" data-route="/post/001.9-IMG">
+                <div class="shelf-mini-meta"><span>001.9-IMG</span><span>2025-12-21</span></div>
+                <span>인기 ComfyUI 커스텀 노드 TOP 10</span>
+              </a>
+            </li>
+            <li class="shelf-mini-item current">
+              <a href="#top">
+                <div class="shelf-mini-meta"><span>001.8-IMG</span><span class="now-reading-badge">열람 중</span></div>
+                <span>ComfyUI 커스텀 노드 만들기: 기초부터 배포까지</span>
+              </a>
+            </li>
+            <li class="shelf-mini-item">
+              <a href="/post/001.7-IMG" data-route="/post/001.7-IMG">
+                <div class="shelf-mini-meta"><span>001.7-IMG</span><span>2025-12-19</span></div>
+                <span>txt2img 기본 워크플로우 최적화하기</span>
+              </a>
+            </li>
+            <li class="shelf-mini-item">
+              <a href="/post/001.6-IMG" data-route="/post/001.6-IMG">
+                <div class="shelf-mini-meta"><span>001.6-IMG</span><span>2025-12-18</span></div>
+                <span>SDXL 체크포인트 추천: 실사 vs 일러스트</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>ALICE IN HELLOWORLD · READING SHEET (SEOGO POST PROPOSAL)</span>
+      <span>CALL NO. 001.8-IMG · PERSONAL ARCHIVE</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // 1. Reading Progress Bar & Percentage
+    const progressFill = document.getElementById("progressFill");
+    const progressPct = document.getElementById("progressPct");
+    const articleSheet = document.getElementById("articleSheet");
+
+    function updateProgress() {
+      const rect = articleSheet.getBoundingClientRect();
+      const total = Math.max(1, articleSheet.offsetHeight - window.innerHeight * 0.65);
+      const passed = Math.min(total, Math.max(0, -rect.top + 80));
+      const pct = Math.round((passed / total) * 100);
+      progressFill.style.width = `${pct}%`;
+      if (progressPct) progressPct.textContent = `${pct}%`;
+    }
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    updateProgress();
+
+    // 2. Active TOC Tracking
+    const tocLinks = Array.from(document.querySelectorAll(".toc-link"));
+    const headingEls = tocLinks
+      .map((link) => document.getElementById(link.dataset.sec))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            tocLinks.forEach((link) => {
+              link.classList.toggle("active", link.dataset.sec === id);
+            });
+          }
+        });
+      },
+      { rootMargin: "-90px 0px -65% 0px", threshold: 0 }
+    );
+
+    headingEls.forEach((el) => observer.observe(el));
+
+    // 3. Reading Controls (Font Family & Size)
+    const rootStyle = document.documentElement.style;
+
+    document.querySelectorAll("[data-font]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-font]").forEach((b) => b.classList.toggle("active", b === btn));
+        if (btn.dataset.font === "serif") {
+          rootStyle.setProperty("--prose-font", "var(--serif)");
+          showToast("본문 서체를 명조(Noto Serif KR)로 전환했습니다.");
+        } else {
+          rootStyle.setProperty("--prose-font", "var(--sans)");
+          showToast("본문 서체를 고딕(Noto Sans KR)으로 전환했습니다.");
+        }
+      });
+    });
+
+    const SIZE_MAP = {
+      sm: { size: "15px", leading: "1.82" },
+      md: { size: "16px", leading: "1.88" },
+      lg: { size: "17.5px", leading: "1.94" }
+    };
+
+    document.querySelectorAll("[data-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-size]").forEach((b) => b.classList.toggle("active", b === btn));
+        const cfg = SIZE_MAP[btn.dataset.size];
+        rootStyle.setProperty("--prose-size", cfg.size);
+        rootStyle.setProperty("--prose-leading", cfg.leading);
+      });
+    });
+
+    // 4. Code Copy Buttons
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.dataset.copyTarget);
+        if (!target) return;
+        const text = target.innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        btn.textContent = "복사됨 ✓";
+        btn.classList.add("copied");
+        showToast("코드 블록을 클립보드에 복사했습니다.");
+        setTimeout(() => {
+          btn.textContent = "복사";
+          btn.classList.remove("copied");
+        }, 1800);
+      });
+    });
+
+    // 5. Copy Article Link
+    function copyPageLink() {
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      showToast("이 기록의 서지 링크를 복사했습니다.");
+    }
+
+    document.getElementById("copyLinkRail").addEventListener("click", copyPageLink);
+    document.getElementById("copyLinkBottom").addEventListener("click", copyPageLink);
+
+    // 6. Footnote Highlight Pulse
+    document.querySelectorAll(".fn-ref").forEach((ref) => {
+      ref.addEventListener("click", () => {
+        const targetId = ref.getAttribute("href").slice(1);
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        targetEl.classList.remove("highlight");
+        void targetEl.offsetWidth;
+        targetEl.classList.add("highlight");
+        setTimeout(() => targetEl.classList.remove("highlight"), 2200);
+      });
+    });
+
+    // 7. Toast & Simulated Routes
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("[data-route]");
+      if (!link) return;
+      e.preventDefault();
+      showToast(`시안 링크 (${link.dataset.route}) 페이지로 이동합니다.`);
+    });
+  </script>
+</body>
+</html>
