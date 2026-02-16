@@ -593,6 +593,7 @@
     .prose code {
       font-family: var(--code-font);
       font-size: max(12px, 0.85em);
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
       background: var(--paper-inset);
       border: 1px solid var(--rule);
       padding: 1px 6px;
@@ -720,42 +721,45 @@
 
     /* Code Block */
     /* Code block — readability first. Same parts as the blog (header with title or language, copy,
-       line numbers, highlighted line); colours from catppuccin-mocha, every token >= 4.5:1 on #1e1e2e */
+       line numbers, highlighted line) as a library catalog card: white card, red top rule, ruled lines; every token >= 4.5:1 */
     @font-face { font-family: "Hack"; src: url("../public/fonts/hack-regular.woff2") format("woff2"); font-weight: 400; font-style: normal; }
     @font-face { font-family: "Hack"; src: url("../public/fonts/hack-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
     @font-face { font-family: "Hack"; src: url("../public/fonts/hack-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; }
     .code-block, .prose code { --code-font: "Hack", ui-monospace, SFMono-Regular, monospace; }
-    .code-block { margin: 1.8em 0; background: #1e1e2e; color: #cdd6f4; border-radius: 6px; overflow: hidden; }
+    .code-block {
+      margin: 1.9em 0 2.6em; background: #fffdf8; color: #241f1a;
+      border: 1px solid var(--rule-strong); border-radius: 2px; overflow: hidden;
+      box-shadow: 0 1px 0 #d6cbb8, 0 4px 0 -1px #f6f1e7, 0 5px 0 -1px #c8bba4, 0 12px 22px -16px rgba(30, 26, 22, 0.28);
+    }
     .code-head {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 8px 10px 8px 78px; color: #bac2de; font-family: var(--code-font); font-size: 12.5px;
-      background:
-        radial-gradient(circle at 22px 50%, #ff5f57 5px, transparent 5.5px),
-        radial-gradient(circle at 40px 50%, #febc2e 5px, transparent 5.5px),
-        radial-gradient(circle at 58px 50%, #28c840 5px, transparent 5.5px),
-        #313244;
-      border-bottom: 1px solid #45475a;
+      padding: 9px 14px 8px 16px; background: #fffdf8; border-bottom: 3px double rgba(157, 50, 34, 0.52);
+      font-family: var(--code-font); font-size: 12.5px; color: var(--ink);
     }
+    .code-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
     .copy-btn {
-      border: 1px solid #585b70; background: transparent; color: #cdd6f4;
-      padding: 3px 10px; font-family: var(--mono); font-size: 12px; border-radius: 4px;
+      flex: 0 0 auto; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink-soft);
+      padding: 2px 10px; font-family: var(--mono); font-size: 12px; border-radius: 2px;
     }
-    .copy-btn:hover { background: #45475a; }
+    .copy-btn:hover { border-color: var(--stamp); color: var(--stamp); background: #fffdf8; }
     .code-block pre {
-      margin: 0; padding: 16px 0; overflow-x: auto;
-      font-family: var(--code-font); font-size: 14px; line-height: 1.75;
+      margin: 0; padding: 4px 0 6px; overflow-x: auto;
+      font-family: var(--code-font); font-size: 14px; line-height: 1.92;
     }
-    .prose .code-block pre code { all: unset; display: grid; counter-reset: line; }
-    .code-line { display: block; padding: 0 20px 0 0; white-space: pre; }
+    .prose .code-block pre code { all: unset; display: grid; min-width: 100%; width: max-content; counter-reset: line; }
+    .code-line { display: block; padding: 0 22px 0 0; white-space: pre; border-bottom: 1px solid rgba(44, 65, 98, 0.15); }
+    .code-line:last-child { border-bottom: 0; }
     .code-line::before {
       counter-increment: line; content: counter(line);
-      display: inline-block; width: 40px; padding-right: 16px; text-align: right; color: #7f849c; user-select: none;
+      display: inline-block; min-width: 46px; padding: 0 13px 0 10px; margin-right: 16px;
+      text-align: right; color: #695f53; border-right: 1px solid rgba(44, 65, 98, 0.28);
+      font-variant-numeric: tabular-nums; user-select: none;
     }
-    .code-line.hl { background: rgba(137, 180, 250, 0.14); box-shadow: inset 3px 0 0 #89b4fa; }
-    .code-line.hl::before { color: #bac2de; }
-    .tok-k { color: #cba6f7; }
-    .tok-s { color: #a6e3a1; }
-    .tok-c { color: #9399b2; font-style: italic; }
+    .code-line.hl { background: rgba(157, 50, 34, 0.085); box-shadow: inset 3px 0 0 var(--stamp); }
+    .code-line.hl::before { color: var(--stamp); font-weight: 700; }
+    .tok-k { color: #24548a; font-weight: 500; }
+    .tok-s { color: #274c43; }
+    .tok-c { color: #695f53; font-style: italic; }
 
     /* Alerts (info / warning / error) */
     .alert {
@@ -1022,12 +1026,69 @@
       .ledger-row { grid-template-columns: 1fr; gap: 4px; }
       .strip-row { grid-template-columns: minmax(0, 1fr) 44px; }
       .strip-row .call { display: none; }
+      .code-line::before { min-width: 30px; padding: 0 8px 0 4px; margin-right: 10px; }
       .ribbon-bar > span { display: none; }
       .crumbs { min-width: 0; }
       .dossier { padding: 22px 18px 28px; }
       .top-ledger-inner { padding: 10px 16px; flex-wrap: wrap; }
       .shell { padding: 20px 16px 60px; }
     }
+
+    /* ===== Body as a book page =====
+       Only two objects sit on the page: the code card (white catalog card) and the fold (a tucked-in sheet).
+       Everything else is typeset with rules and type, so no two kinds of element share the same form.
+       Red is kept for the stamp: section numbers, the highlighted code line, the error note. */
+
+    .dossier-toolbar { background: none; border: 0; padding: 0; margin-bottom: 24px; }
+    .toolbar-tags a { background: none; }
+
+    .series-drawer { background: none; border: 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule); }
+    .series-drawer summary { padding: 11px 0; }
+    .series-items { background: none; border-top: 1px dashed var(--rule); padding: 6px 0 12px; font-size: 14px; }
+    .series-items a { padding: 6px 4px; }
+
+    /* Quote: an epigraph — indented serif with a hanging quote mark, no box */
+    .prose blockquote {
+      position: relative; margin: 2em 0; padding: 2px 8px 2px 44px; background: none; border: 0;
+      font-family: var(--serif); font-size: 1.08em; line-height: 1.85; color: var(--ink-soft);
+    }
+    .prose blockquote::before {
+      content: "\201C"; position: absolute; left: 4px; top: -14px;
+      font-family: var(--display); font-size: 3.4em; line-height: 1; color: var(--rule-strong);
+    }
+
+    /* Figures: numbers set across the measure between two rules, no boxes */
+    .stat-row { gap: 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--rule); margin: 2em 0; }
+    .stat-box { background: none; border: 0; padding: 14px 18px 12px; }
+    .stat-box + .stat-box { border-left: 1px solid var(--rule); }
+    .stat-box .cap { font-family: var(--sans); font-size: 13px; }
+    .stat-box .num { font-variant-numeric: lining-nums; }
+
+    /* Table: book table — heavy top and bottom rules, light row rules, no outer box, no header fill */
+    .table-wrap { border: 0; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); margin: 2em 0; }
+    .prose table { font-size: 14.5px; }
+    .prose thead th { background: none; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink); padding: 10px 12px; border-bottom: 1px solid var(--ink); }
+    .prose tbody td { padding: 10px 12px; color: var(--ink); }
+
+    /* Notes: a coloured top rule and a faint wash, label in its colour — no side bar, so they don't echo the quote */
+    .alert { border: 0; border-top: 2px solid; padding: 12px 16px 14px; font-size: 15px; line-height: 1.75; }
+    .alert-info { background: rgba(39, 76, 67, 0.06); border-top-color: var(--ai); }
+    .alert-warning { background: rgba(217, 162, 27, 0.14); border-top-color: var(--warn); }
+    .alert-error { background: rgba(157, 50, 34, 0.07); border-top-color: var(--err); }
+    .alert-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }
+
+    /* Fold: a tucked-in sheet — outline only, a turning arrow, body on the same paper */
+    .fold-box { background: none; border: 1px solid var(--rule-strong); }
+    .fold-box summary { justify-content: flex-start; gap: 10px; font-size: 15px; padding: 11px 14px; }
+    .fold-box summary::before { content: "\25B8"; color: var(--ink-muted); transition: transform 0.15s ease; }
+    .fold-box[open] summary::before { transform: rotate(90deg); }
+    .fold-box summary::after { content: ""; }
+    .fold-box[open] summary::after { content: ""; }
+    .fold-body { border-top: 1px solid var(--rule); font-size: 15px; color: var(--ink); padding: 10px 14px 14px; }
+
+    /* Checklist: a plain list on the page */
+    .task-list { background: none; border: 0; padding: 0; margin: 0 0 1.5em; }
+    .task-list li { font-size: var(--body-size); margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -1347,6 +1408,8 @@
         <li>글이 많을 때: 위쪽 카테고리 글 목록은 5개씩, 페이지 번호로 넘긴다(?list=N). 페이지가 많으면 1 … 4 5 6 … 2000처럼 줄인다. 이 시안의 img는 4개라 페이지 번호가 없다.</li>
         <li>처음과 끝: 이 글은 img의 가장 최근 글이라 다음 글이 없다. 아래에는 이전 글만 나온다. 가장 오래된 글이면 다음 글만 나온다. 빈자리는 다른 링크로 채우지 않는다.</li>
         <li>긴 제목: 위쪽 목록과 트리는 한 줄로 자르고(…), 목차와 서지 카드는 줄을 바꾼다. 왼쪽 트리와 오른쪽 칸은 화면보다 길면 칸 안에서 스크롤된다.</li>
+        <li>본문 요소: 책 지면처럼 짠다. 상자는 코드 카드와 접기 둘뿐이고, 인용은 들여 쓴 명조와 큰 따옴표, 수치와 표는 위아래 괘선, 알림은 위쪽 색 선과 옅은 바탕으로 모양을 서로 다르게 한다.</li>
+        <li>코드 블록: 도서관 목록 카드. 흰 카드, 위쪽 붉은 이중선, 줄마다 청회색 괘선. 빨강은 위쪽 선과 강조한 줄에만 쓰고, 키워드는 블루블랙. 긴 파일명은 …으로 자르고, 긴 줄은 블록 안에서 가로로 밀며 괘선과 강조 배경이 끝까지 이어진다.</li>
         <li>좁은 화면: 1180px 이하에서는 오른쪽 칸(서지 카드·목차)을 숨기고, 960px 이하에서는 카테고리 트리를 본문 아래로 내린다.</li>
       </ul>
     </section>
