@@ -1,5 +1,5 @@
 import { getAllPosts, type BlogPost } from "@/lib/posts";
-import { buildNav, categoryHref, postHref, sortByDate, tagHref } from "@/lib/blog-nav";
+import { buildNav, categoryHref, postHref, sortByDate, tagHref, callNumbers, shelfCode } from "@/lib/blog-nav";
 import { domainLabel } from "@/components/blog/CategoryMark";
 import { HomeShelf, type Drawer, type Meter, type ShelfPost } from "@/components/blog/HomeShelf";
 
@@ -18,16 +18,7 @@ export default async function Home() {
     return <main className="blog-shelf"><p className="text-ink-muted">아직 글이 없어요.</p></main>;
   }
 
-  // Call number: domain hundreds + category number, the post's place in its category (oldest = 1),
-  // and the category's first three letters — "001.9-IMG"
-  const callNo = new Map<string, string>();
-  nav.forEach((d, di) =>
-    d.categories.forEach((c, ci) => {
-      const code = String(di * 100 + ci + 1).padStart(3, "0");
-      const tag = c.key.split("/").at(-1)!.slice(0, 3).toUpperCase();
-      c.posts.forEach((p, pi) => callNo.set(p.id, `${code}.${c.posts.length - pi}-${tag}`));
-    }),
-  );
+  const callNo = callNumbers(nav);
 
   const shelf = (p: BlogPost): ShelfPost => ({
     id: p.id,
@@ -40,8 +31,7 @@ export default async function Home() {
     callNo: callNo.get(p.id) ?? "",
   });
 
-  const code = (i: number) => String(i * 100).padStart(3, "0");
-  const meters: Meter[] = nav.map((d, i) => ({ key: d.key, code: `${code(i)} ${domainLabel(d.key).toUpperCase()}`, count: d.count }));
+  const meters: Meter[] = nav.map((d, i) => ({ key: d.key, code: `${shelfCode(i)} ${domainLabel(d.key).toUpperCase()}`, count: d.count }));
 
   const drawers: Drawer[] = [
     { key: "recent", label: "최근 입수", sub: false, count: posts.length, title: "최근 입수 목록", href: categoryHref(), linkLabel: "전체 서고 목록", posts: posts.slice(1, 1 + PREVIEW).map(shelf) },
@@ -49,7 +39,7 @@ export default async function Home() {
       const name = domainLabel(d.key).toUpperCase();
       const inDomain = posts.filter((p) => domainOf(p) === d.key);
       return [
-        { key: d.key, label: `${code(i)} · ${name}`, sub: false, count: d.count, title: `${code(i)} · ${name} 서고 미리보기`, href: categoryHref(d.key), linkLabel: `${name} 서고 전체`, posts: inDomain.slice(0, PREVIEW).map(shelf) },
+        { key: d.key, label: `${shelfCode(i)} · ${name}`, sub: false, count: d.count, title: `${shelfCode(i)} · ${name} 서고 미리보기`, href: categoryHref(d.key), linkLabel: `${name} 서고 전체`, posts: inDomain.slice(0, PREVIEW).map(shelf) },
         ...d.categories.map((c) => ({
           key: c.key, label: `↳ ${c.key}`, sub: true, count: c.posts.length, title: `${c.key} 서랍 미리보기`, href: categoryHref(c.key), linkLabel: `${c.key} 전체`,
           posts: inDomain.filter((p) => p.path.join("/") === c.key).slice(0, PREVIEW).map(shelf),

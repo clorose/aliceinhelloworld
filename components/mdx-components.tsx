@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, Copy } from "lucide-react";
 
 // Code block with copy button
 export function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
@@ -47,11 +46,7 @@ export function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
         className="absolute top-2 right-2 rounded-md bg-white/10 p-2 text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-white/20 focus-visible:opacity-100"
         aria-label={copied ? "복사됨" : "코드 복사"}
       >
-        {copied ? (
-          <Check className="w-4 h-4 text-green-400" />
-        ) : (
-          <Copy className="w-4 h-4" />
-        )}
+        {copied ? "복사됨" : "복사"}
       </button>
     </div>
   );
@@ -85,7 +80,7 @@ export function Alert({
 
 export function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="mr-3 inline-flex min-w-[120px] flex-col rounded-md border border-line bg-paper-raised px-4 py-3">
+    <div className="stat mr-3 inline-flex min-w-[120px] flex-col rounded-md border border-line bg-paper-raised px-4 py-3">
       <span className="text-2xl font-bold text-ink tabular-nums">{value}</span>
       <span className="text-[13px] text-ink-muted">{label}</span>
     </div>

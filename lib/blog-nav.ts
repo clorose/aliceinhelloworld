@@ -56,6 +56,23 @@ export function buildNav(posts: BlogPost[]): NavDomain[] {
   });
 }
 
+/** Shelf number of the i-th domain in the nav: 000, 100, 200 */
+export const shelfCode = (i: number) => String(i * 100).padStart(3, "0");
+
+/** Call number of every post: domain hundreds + category number, the post's place in its category
+ *  (oldest = 1) and the category's first three letters — "001.9-IMG" */
+export function callNumbers(nav: NavDomain[]) {
+  const callNo = new Map<string, string>();
+  nav.forEach((d, di) =>
+    d.categories.forEach((c, ci) => {
+      const code = String(di * 100 + ci + 1).padStart(3, "0");
+      const tag = c.key.split("/").at(-1)!.slice(0, 3).toUpperCase();
+      c.posts.forEach((p, pi) => callNo.set(p.id, `${code}.${c.posts.length - pi}-${tag}`));
+    }),
+  );
+  return callNo;
+}
+
 /** Older / newer neighbours within the same category */
 export function neighbours(nav: NavDomain[], postId: string) {
   for (const d of nav) {

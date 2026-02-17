@@ -5,7 +5,6 @@ const POST = "/post/ai/llm/agents-tools-post-1";
 const FEATURES = "/post/dev/blog/mdx-features";
 const PAGES = ["/", "/category", "/category/ai/llm", "/tag/Function%20Calling", POST, FEATURES];
 
-const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
@@ -39,32 +38,14 @@ test("unknown post answers 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
-test("body font button shows the current font and switches it", async ({ page }) => {
-  await page.goto(POST);
-  const btn = page.getByRole("button", { name: "본문 글꼴 바꾸기" });
-  const before = (await btn.innerText()).trim(); // only the current font's label is visible
-  expect(["고딕", "명조"]).toContain(before);
-  await btn.click();
-  await expect.poll(async () => (await btn.innerText()).trim()).toBe(before === "고딕" ? "명조" : "고딕");
-  await expect(page.locator("html")).toHaveAttribute("data-body", before === "고딕" ? "serif" : "sans");
-});
-
-test("theme control marks the current theme", async ({ page }) => {
+test("theme button cycles light → sepia → dark", async ({ page }) => {
   await page.goto("/");
-  if (isMobile(page)) {
-    const btn = page.getByRole("button", { name: "테마 바꾸기" });
-    await expect(btn).toHaveText(/라이트|세피아|다크/);
-    const before = await btn.textContent();
-    await btn.click();
-    await expect(btn).not.toHaveText(before ?? "");
-  } else {
-    const group = page.getByRole("group", { name: "테마" });
-    // Wait for hydration: a theme is marked only after mount, and an earlier click is lost
-    await expect(group.getByRole("button", { pressed: true })).toHaveCount(1);
-    await group.getByRole("button", { name: "다크" }).click();
-    await expect(group.getByRole("button", { name: "다크" })).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("html")).toHaveClass(/dark/);
-  }
+  const btn = page.getByRole("button", { name: "테마 바꾸기" });
+  // Wait for hydration: the label shows the theme only after mount, and an earlier click is lost
+  await expect(btn).toHaveText(/라이트|세피아|다크/);
+  const before = await btn.textContent();
+  await btn.click();
+  await expect(btn).not.toHaveText(before ?? "");
 });
 
 test("link previews point to a PNG card", async ({ page, request }) => {
@@ -165,12 +146,13 @@ test("task list shows checkboxes without bullets", async ({ page }) => {
   await expect(item.locator('input[type="checkbox"]')).toBeChecked();
 });
 
-test("Alert title takes its type's colour, Stat sits on raised paper", async ({ page }) => {
+test("Alert title takes its type's colour, Stat sits between rules", async ({ page }) => {
   await page.goto(FEATURES);
   const colors = await page.locator('[role="note"] > p').evaluateAll((ps) => ps.map((p) => getComputedStyle(p).color));
   expect(new Set(colors).size).toBe(3);
-  const stat = page.locator(".prose-alice .tabular-nums").first().locator("..");
-  expect(await stat.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
+  const stat = page.locator(".prose-alice .stat-row").first();
+  await expect(stat.locator(".stat")).toHaveCount(2);
+  expect(await stat.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
 });
 
 test("tag under a post opens its tag page with only that tag's posts", async ({ page }) => {

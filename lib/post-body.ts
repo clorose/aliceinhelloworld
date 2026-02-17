@@ -22,5 +22,9 @@ export async function loadPostBody(id: string) {
     return { depth: m[1].length as 2 | 3, text, id: slugger.slug(text) };
   });
 
-  return { Body, headings };
+  // Reading time: Korean prose reads at about 500 characters a minute; code and markup are left out
+  const prose = src.replace(/^---[\s\S]*?---/, "").replace(/```[\s\S]*?```/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, "");
+  const minutes = Math.max(1, Math.round(prose.length / 500));
+
+  return { Body, headings, minutes };
 }
