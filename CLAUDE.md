@@ -25,7 +25,7 @@ Stack:
 - **Theme:** next-themes
 - **Content:** MDX (dual-pipeline architecture — see below)
 - **UI:** Framer Motion, Radix UI Popover, sonner (toasts), Fuse.js (search), lucide-react
-- **Fonts:** Pretendard Regular subset (local, Desktop UI), Hack (local, `--font-mono`). The Blog UI adds Pretendard Variable (jsdelivr CDN) and Noto Serif KR / Gowun Batang (`next/font/google`) in `app/(blog)/layout.tsx`
+- **Fonts:** Pretendard Regular subset (local, Desktop UI), Hack (local, `--font-mono`). The Blog UI adds Noto Sans KR (text), Noto Serif KR (headings), IBM Plex Mono (call numbers, labels) and Cormorant Garamond (`next/font/google`) in `components/blog/BlogShell.tsx`
 
 ## Development Commands
 
@@ -49,6 +49,7 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | `/` | `app/(blog)/page.tsx` | Server Component. Reading-room home: newest post, call-number meters, drawer preview (max 6 posts per drawer, client part in `components/blog/HomeShelf.tsx`) |
 | `/category/[[...key]]` | `app/(blog)/category/[[...key]]/page.tsx` | Server Component. Category list, `?page=N` (10 per page) |
 | `/tag/[tag]` | `app/(blog)/tag/[tag]/page.tsx` | Server Component. Posts with that tag (whole tag, case ignored), `?page=N` (10 per page). Tags under a post link here |
+| `/search` | `app/(blog)/search/page.tsx` | Server Component. GET form `?q=` (every word must match title, description, tags or category; `#tag` matches a tag), `?page=N` (10 per page), noindex. Header "검색" and ⌘K go here |
 | `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Server Component. MDX rendered on the server via `lib/post-body.ts`; category strip (`?list=N`), TOC, ←/→ prev/next |
 | `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
@@ -145,12 +146,11 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 - Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`, `bg-cat-ai|dev|trpg`) defined as CSS variables in `:root` (light), `.theme-sepia` and `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
 - MDX body typography is `.prose-alice` in `globals.css` (no typography plugin); the Blog UI overrides it as `.blog .prose-alice` in `app/(blog)/blog.css`.
 - Blog UI layout styles are plain CSS classes (`.blog-*`) in `app/(blog)/blog.css`, not Tailwind utilities.
-- Body font toggle (serif/sans): `lib/body-font.ts`, localStorage `alice-body-font` → `html[data-body]`, applied before paint by a `beforeInteractive` script in `app/layout.tsx`. The header button shows the current font (고딕/명조) by reading `html[data-body]` in CSS.
 - Hydration-safe client values (mounted, clock, isMac): `hooks/useClientValue.ts`.
 
 ## Component Architecture
 
-- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (search ⌘K, body-font button, theme), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: shelf links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
 - `lib/views.ts` — view counts for the post meta. **Mock** numbers from the post id until a store is connected — replace `getViews` before deploying
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
@@ -166,7 +166,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 Commands split by area in `lib/terminal/commands/{basic,blog,system}.ts`.
 
 ### Hooks (`hooks/`)
-- `useGlobalShortcuts` — `⌘/Ctrl+K` Quick Search; ``Ctrl+` `` toggles Mission Control on `/desktop` and the Terminal modal on Blog UI pages; `Esc` closes the terminal
+- `useGlobalShortcuts` — `⌘/Ctrl+K` Quick Search on `/desktop`, the search page on Blog UI pages; ``Ctrl+` `` toggles Mission Control on `/desktop` and the Terminal modal on Blog UI pages; `Esc` closes the terminal
 - `usePostSearch` — `#tag` parsing and post matching
 - `useTreeNavigation` — Finder keyboard navigation (↑↓ move, → expand, ← collapse, Enter open)
 - `useHashNavigation` — open a post from the URL hash on `/desktop`
