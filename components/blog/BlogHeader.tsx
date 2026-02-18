@@ -5,8 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import type { BlogPost } from "@/lib/posts";
-import { categoryHref, postHref } from "@/lib/blog-nav";
-import { QuickSearch } from "@/components/quick-search/QuickSearch";
+import { categoryHref } from "@/lib/blog-nav";
 import { TerminalModal } from "@/components/modals";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useIsMac, useMounted } from "@/hooks/useClientValue";
@@ -17,7 +16,7 @@ const THEMES = [
   { id: "dark", label: "다크" },
 ] as const;
 
-/** Sticky ledger header: brand, shelf links, search (⌘K), theme (one button cycling light → sepia → dark). Posts load on first search. */
+/** Sticky ledger header: brand, shelf links, search page link (⌘K), theme (one button cycling light → sepia → dark). Posts load when the terminal first opens. */
 export function BlogHeader({ total }: { total: number }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -27,7 +26,6 @@ export function BlogHeader({ total }: { total: number }) {
   const mounted = useMounted();
   const isMac = useIsMac();
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
 
   const loading = useRef(false);
@@ -48,10 +46,12 @@ export function BlogHeader({ total }: { total: number }) {
       });
   }, [posts]);
 
+  // ⌘K: to the search page; on it, back to its box
   const openSearch = useCallback(() => {
-    ensurePosts();
-    setSearchOpen((v) => !v);
-  }, [ensurePosts]);
+    const box = document.getElementById("search-q");
+    if (box) box.focus();
+    else router.push("/search");
+  }, [router]);
 
   useGlobalShortcuts({
     onQuickSearch: openSearch,
@@ -82,9 +82,9 @@ export function BlogHeader({ total }: { total: number }) {
             <Link href={categoryHref()} className="blog-archive-btn">전체 서고 ({String(total).padStart(2, "0")})</Link>
           </nav>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={openSearch} className="blog-pill" aria-label="글 검색">
+            <Link href="/search" className="blog-pill" aria-label="글 검색">
               검색 <kbd className="hidden font-mono text-[12px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
-            </button>
+            </Link>
             <button type="button" onClick={cycleTheme} className="blog-pill" aria-label="테마 바꾸기">
               {currentTheme.label}
             </button>
@@ -92,15 +92,6 @@ export function BlogHeader({ total }: { total: number }) {
         </div>
       </header>
 
-      <QuickSearch
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        posts={posts ?? []}
-        onOpenPost={(p) => {
-          setSearchOpen(false);
-          router.push(postHref(p.id));
-        }}
-      />
       <TerminalModal isOpen={terminalOpen} onClose={() => setTerminalOpen(false)} posts={posts ?? []} />
     </>
   );

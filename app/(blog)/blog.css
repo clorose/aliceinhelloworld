@@ -231,6 +231,17 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-tags-label { margin-right: 4px; font-size: 12px; color: var(--ink-muted); }
 .blog-tags a { padding: 3px 9px; border: 1px solid var(--rule-strong); background: var(--paper); }
 .blog-tags a:hover { border-color: var(--stamp); color: var(--stamp); }
+
+/* Search page: a GET form over a tag-page style list */
+.blog-search { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1.5px solid var(--ink); }
+.blog-search-label { display: block; margin-bottom: 8px; font-family: var(--blog-mono); font-size: 12px; letter-spacing: 0.14em; color: var(--ink-muted); }
+.blog-search-row { display: flex; gap: 8px; }
+.blog-search-input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--rule-strong); background: var(--paper-raised); font-size: 16px; color: var(--ink); }
+.blog-search-input::-webkit-search-cancel-button { appearance: none; }
+.blog-search-input:focus { outline: 2px solid var(--stamp); outline-offset: -1px; }
+.blog-search-btn { padding: 0 20px; background: var(--ink); color: var(--paper-raised); font-family: var(--blog-mono); font-size: 13px; transition: background 0.15s ease; }
+.blog-search-btn:hover { background: var(--stamp); }
+.blog-search-empty { padding: 20px 0; font-size: 15px; color: var(--ink-muted); }
 .blog-tools { display: flex; gap: 6px; }
 .blog-tool { padding: 4px 10px; border: 1px solid var(--rule-strong); background: var(--paper-raised); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-body); transition: background 0.14s ease, color 0.14s ease; }
 .blog-tool:hover, .blog-tool[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper-raised); }

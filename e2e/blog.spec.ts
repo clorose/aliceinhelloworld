@@ -155,6 +155,20 @@ test("Alert title takes its type's colour, Stat sits between rules", async ({ pa
   expect(await stat.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe("solid");
 });
 
+test("search page lists matching posts and keeps the query in the URL", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "글 검색" }).click();
+  await expect(page).toHaveURL(/\/search$/);
+  const box = page.getByRole("searchbox");
+  await box.fill("MDX 기능");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=MDX/);
+  await expect(page.locator(".blog-row").first()).toContainText("MDX 기능 모음");
+  await box.fill("#Agent");
+  await box.press("Enter");
+  await expect(page.locator(".blog-row")).toHaveCount(1);
+});
+
 test("tag under a post opens its tag page with only that tag's posts", async ({ page }) => {
   await page.goto(POST);
   await page.getByRole("link", { name: "#Agent", exact: true }).click();

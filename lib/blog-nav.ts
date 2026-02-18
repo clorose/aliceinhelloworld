@@ -114,6 +114,20 @@ export function seriesLabel(posts: BlogPost[], post: BlogPost): string | null {
   return s && `📚 ${s.name} · ${s.index + 1}화`;
 }
 
+/** Search: every word must match the title, description, tags or category path (case ignored);
+ *  a word starting with # must be one of the post's tags. */
+export function searchPosts(posts: BlogPost[], query: string) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  return posts.filter((p) => {
+    const tags = (p.frontmatter.tags ?? []).map((t) => t.toLowerCase());
+    const text = [p.frontmatter.title, p.frontmatter.description, ...tags, p.path.join("/")].join(" ").toLowerCase();
+    return words.every((w) => (w.startsWith("#") && w.length > 1 ? tags.includes(w.slice(1)) : text.includes(w)));
+  });
+}
+
+export const searchHref = (q: string, page = 1) => `/search?q=${encodeURIComponent(q)}${page > 1 ? `&page=${page}` : ""}`;
+
 /** Posts carrying this tag (whole tag, case ignored) */
 export function postsTagged(posts: BlogPost[], tag: string) {
   const t = tag.toLowerCase();
