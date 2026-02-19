@@ -115,7 +115,6 @@ export default async function PostPage({ params, searchParams }: Props) {
             {series && <SeriesFoot series={series} />}
             <p className="blog-stamp-foot">
               <span>기록 종료 · 청구기호 {callNo.get(id)} · {shelfName}</span>
-              <span className="blog-seal">앨리스 서고 · 열람 확인</span>
             </p>
           </article>
 
