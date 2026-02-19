@@ -13,7 +13,8 @@ import { PostToc, ReadPercent } from "@/components/blog/PostToc";
 import { PostTools } from "@/components/blog/PostTools";
 import { PostKeys } from "@/components/blog/PostKeys";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
-import { getViews, viewsLabel } from "@/lib/views";
+import { getViews } from "@/lib/views";
+import { ViewCount } from "@/components/blog/ViewCount";
 
 const STRIP = 5; // rows in the top "posts in this category" strip
 
@@ -137,7 +138,7 @@ export default async function PostPage({ params, searchParams }: Props) {
               <dt>서고</dt><dd>{shelfName} ({shelfCode(shelf)} {domainLabel(domain).toUpperCase()})</dd>
               {series && <><dt>시리즈</dt><dd>{series.name} {series.index + 1}/{series.episodes.length}</dd></>}
               <dt>열람</dt><dd>약 {minutes}분 · <ReadPercent /></dd>
-              <dt>조회</dt><dd className="blog-meta">{viewsLabel(views)}</dd>
+              {views !== null && <><dt>조회</dt><dd className="blog-meta"><ViewCount id={id} initial={views} /></dd></>}
             </dl>
           </div>
         </aside>

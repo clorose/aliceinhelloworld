@@ -53,6 +53,7 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Server Component. MDX rendered on the server via `lib/post-body.ts`; category strip (`?list=N`), TOC, ←/→ prev/next |
 | `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
+| `/api/views/[...id]` | `app/api/views/[...id]/route.ts` | POST: count one view of a post (production only, no crawlers), returns `{ views }` |
 | 404 | `app/not-found.tsx` | Wrapped in `BlogShell`. Don't add a root `app/loading.tsx` — it makes `notFound()` answer 200 |
 | `/rss.xml` | `app/rss.xml/route.ts` | RSS 2.0, latest 20 posts |
 | `/sitemap.xml`, `/robots.txt` | `app/sitemap.ts`, `app/robots.ts` | Home, categories, posts |
@@ -151,7 +152,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 ## Component Architecture
 
 - `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: shelf links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostKeys` (←/→), `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
-- `lib/views.ts` — view counts for the post meta. **Mock** numbers from the post id until a store is connected — replace `getViews` before deploying
+- `lib/views.ts` — post view counts in Upstash Redis (Vercel Storage, `KV_REST_API_URL`/`KV_REST_API_TOKEN`, key `views:<id>`). `components/blog/ViewCount.tsx` posts to `/api/views/[...id]` once per browser session; only `VERCEL_ENV=production` counts, crawlers and unknown ids are skipped. No variables (local dev) → the 조회 row is hidden
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
 - `components/finder/` — `FinderApp`, `PostList`, `PostReader`, `Sidebar`

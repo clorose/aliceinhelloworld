@@ -1,20 +1,28 @@
-// Post view counts.
-// MOCK: numbers are derived from the post id until a store (e.g. Upstash Redis) is connected —
-// replace getViews with a real read then, nothing else changes. Replace before deploying.
+// Post view counts in Upstash Redis (Vercel Storage), one key per post: views:<post id>.
+// Without the KV_* variables (e.g. local dev) or when Redis fails, counts are null and the page hides them.
+import { Redis } from "@upstash/redis";
 
-// FNV-1a + a final mix, so ids that differ only in the last letter still land far apart;
-// squaring the 0–1 value makes most posts modest and a few popular, like real counts.
-function mock(id: string) {
-  let h = 0x811c9dc5;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193);
-  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12;
-  const r = (h >>> 0) / 0xffffffff;
-  return Math.round(30 + r * r * 4000);
+const url = process.env.KV_REST_API_URL;
+const token = process.env.KV_REST_API_TOKEN;
+const redis = url && token ? new Redis({ url, token }) : null;
+const key = (id: string) => `views:${id}`;
+
+/** All-time views of one post, or null when there is no store to ask */
+export async function getViews(id: string): Promise<number | null> {
+  if (!redis) return null;
+  try {
+    return (await redis.get<number>(key(id))) ?? 0;
+  } catch {
+    return null;
+  }
 }
 
-/** All-time views of one post */
-export async function getViews(id: string): Promise<number> {
-  return mock(id);
+/** Count one view; returns the new total, or null when there is no store */
+export async function addView(id: string): Promise<number | null> {
+  if (!redis) return null;
+  try {
+    return await redis.incr(key(id));
+  } catch {
+    return null;
+  }
 }
-
-export const viewsLabel = (n: number) => `조회 ${n.toLocaleString("ko-KR")}`;

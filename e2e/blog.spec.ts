@@ -209,7 +209,17 @@ test("home desk: the newest post opens from the featured card", async ({ page })
   expect(href).toMatch(/^\/post\//);
   await featured.click();
   await expect(page).toHaveURL(href!);
-  await expect(page.locator(".blog-meta")).toContainText(/조회 [\d,]+/);
+  await expect(page.locator(".blog-title")).toBeVisible();
+});
+
+test("view counts: only real posts are counted, and no number shows without a store", async ({ page, request }) => {
+  // Local dev has no KV_* variables, so the API answers null and the card leaves the row out
+  expect((await request.post("/api/views/no/such-post")).status()).toBe(404);
+  const ok = await request.post("/api/views/ai/img/comfyui-nodes-post-2");
+  expect(ok.status()).toBe(200);
+  expect((await ok.json()).views).toBeNull();
+  await page.goto("/post/ai/img/comfyui-nodes-post-2");
+  await expect(page.locator(".blog-card")).not.toContainText("조회");
 });
 
 test("home drawer previews at most 6 posts and hands off to the full list", async ({ page }) => {
