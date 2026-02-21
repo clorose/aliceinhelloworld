@@ -27,9 +27,11 @@ for (const path of PAGES) {
   });
 }
 
-test("post page scrolls", async ({ page }) => {
+test("post page scrolls", async ({ page, browserName, isMobile }) => {
   await page.goto(POST);
-  await page.mouse.wheel(0, 800);
+  // Mobile WebKit has no mouse wheel in Playwright; scroll the window instead
+  if (browserName === "webkit" && isMobile) await page.evaluate(() => scrollBy(0, 800));
+  else await page.mouse.wheel(0, 800);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 });
 

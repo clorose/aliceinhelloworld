@@ -35,7 +35,7 @@ pnpm build               # Production build (includes post map generation)
 pnpm build:analyze       # Build with bundle analyzer
 pnpm start               # Start production server
 pnpm lint                # ESLint
-pnpm test:e2e            # Playwright smoke tests (e2e/, desktop + Pixel 7; reuses the dev server)
+pnpm test:e2e            # Playwright smoke tests (e2e/, desktop + Pixel 7 + iPhone 15 WebKit; reuses the dev server)
 pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX)
 ```
 
