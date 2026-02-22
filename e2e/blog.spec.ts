@@ -9,7 +9,12 @@ const PAGES = ["/", "/category", "/category/ai/llm", "/tag/Function%20Calling", 
 function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  // Not our page's errors: giscus logs a 404 inside its iframe until a post has its first comment, and on
+  // localhost the browser blocks giscus.app from reading our theme file (/giscus/*.css), which works once deployed
+  page.on("console", (m) => {
+    const url = m.location().url;
+    if (m.type() === "error" && !url.startsWith("https://giscus.app") && !url.includes("/giscus/")) errors.push(m.text());
+  });
   return errors;
 }
 
@@ -212,6 +217,13 @@ test("home desk: the newest post opens from the featured card", async ({ page })
   await featured.click();
   await expect(page).toHaveURL(href!);
   await expect(page.locator(".blog-title")).toBeVisible();
+});
+
+test("post page has the giscus comment box under the prev/next ledger", async ({ page }) => {
+  await page.goto(POST);
+  const box = page.locator(".blog-comments");
+  await box.scrollIntoViewIfNeeded();
+  await expect(box.locator("giscus-widget")).toBeAttached();
 });
 
 test("view counts: only real posts are counted, and no number shows without a store", async ({ page, request }) => {

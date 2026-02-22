@@ -1,0 +1,18 @@
+/* giscus theme for the blog's dark mode: giscus dark with the blog's warm black instead of GitHub blue-black */
+@import url("https://giscus.app/themes/dark.css");
+
+main {
+  --color-canvas-default: #141311;
+  --color-canvas-overlay: #1b1916;
+  --color-canvas-inset: #0f0e0c;
+  --color-canvas-subtle: #25221e;
+  --color-fg-default: #efece4;
+  --color-fg-muted: #9a9286;
+  --color-border-default: #2e2a24;
+  --color-border-muted: #2e2a24;
+  --color-accent-fg: #4fd1c5;
+  --color-accent-emphasis: #4fd1c5;
+  --color-btn-primary-bg: #2c8f86;
+  --color-btn-primary-hover-bg: #34a69b;
+  --color-btn-primary-text: #ffffff;
+}

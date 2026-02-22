@@ -1,0 +1,17 @@
+/* giscus theme for the blog's sepia mode: giscus light with the blog's paper and ink */
+@import url("https://giscus.app/themes/light.css");
+
+main {
+  --color-canvas-default: #f6f1e7;
+  --color-canvas-overlay: #fcf9f2;
+  --color-canvas-inset: #efe8da;
+  --color-canvas-subtle: #efe8da;
+  --color-fg-default: #1e1a16;
+  --color-fg-muted: #695f53;
+  --color-border-default: #d6cbb8;
+  --color-border-muted: #e0d6c6;
+  --color-accent-fg: #115e59;
+  --color-accent-emphasis: #115e59;
+  --color-btn-primary-bg: #115e59;
+  --color-btn-primary-hover-bg: #0d4a46;
+}

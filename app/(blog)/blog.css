@@ -271,6 +271,9 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 
 .blog-stamp-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 38px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
 
+/* giscus comments under the prev/next ledger */
+.blog-comments { margin-top: 36px; }
+
 .blog-ledger { margin-top: 22px; border: 1px solid var(--line); background: var(--paper-raised); }
 .blog-ledger-row { display: grid; grid-template-columns: 90px 102px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 15px 18px; border-bottom: 1px solid var(--line); transition: background 0.14s ease; }
 .blog-ledger-row:last-child { border-bottom: 0; }

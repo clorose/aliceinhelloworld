@@ -15,6 +15,10 @@ const withBundleAnalyzer = bundleAnalyzer({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
+  // giscus loads our sepia theme from its own origin, so the file needs a CORS header
+  async headers() {
+    return [{ source: '/giscus/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: 'https://giscus.app' }] }];
+  },
 };
 
 const withMDX = createMDX({

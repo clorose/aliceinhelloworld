@@ -15,6 +15,7 @@ import { PostKeys } from "@/components/blog/PostKeys";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
 import { getViews } from "@/lib/views";
 import { ViewCount } from "@/components/blog/ViewCount";
+import { PostComments } from "@/components/blog/PostComments";
 
 const STRIP = 5; // rows in the top "posts in this category" strip
 
@@ -125,6 +126,7 @@ export default async function PostPage({ params, searchParams }: Props) {
               <LedgerRow post={near.newer} dir="다음 글 →" callNo={callNo} />
             </nav>
           )}
+          <PostComments />
         </main>
         <aside className="blog-rail" aria-label="문서 목차와 서지 카드">
           <PostToc headings={headings} />
