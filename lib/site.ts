@@ -7,6 +7,10 @@ export const SITE_URL = (
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
 ).replace(/\/$/, "");
 
+/** Deployed site. giscus (giscus.app) loads its theme files from here: browsers block it from reading localhost,
+ *  so local dev uses the deployed copies of public/giscus/*.css (edits there show after the next deploy). */
+export const GISCUS_THEME_BASE = `${SITE_URL.startsWith("http://localhost") ? "https://aliceinhelloworld.vercel.app" : SITE_URL}/giscus`;
+
 export const SITE_NAME = "Alice in HelloWorld";
 export const SITE_DESCRIPTION = "AI·개발·TRPG 글을 모아 두는 개인 블로그";
 

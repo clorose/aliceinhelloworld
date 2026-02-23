@@ -7,12 +7,12 @@ import { useMounted } from "@/hooks/useClientValue";
 // giscus: comments live in this repo's GitHub Discussions (Announcements, so only giscus opens threads).
 // One thread per post, matched by the page path. Each blog theme has its own giscus theme file in public/giscus.
 
-export function PostComments() {
+export function PostComments({ themeBase }: { themeBase: string }) {
   const { resolvedTheme } = useTheme();
   const mounted = useMounted();
   if (!mounted) return null;
   const name = resolvedTheme === "light" || resolvedTheme === "dark" ? resolvedTheme : "sepia";
-  const theme = `${window.location.origin}/giscus/${name}.css`;
+  const theme = `${themeBase}/${name}.css`;
 
   return (
     <section aria-label="댓글" className="blog-comments">

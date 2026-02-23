@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { format } from "date-fns";
 import { getAllPosts } from "@/lib/posts";
-import { OG_BASE, SITE_NAME } from "@/lib/site";
+import { GISCUS_THEME_BASE, OG_BASE, SITE_NAME } from "@/lib/site";
 import { buildNav, callNumbers, categoryHref, neighbours, postHref, seriesOf, shelfCode, sortByDate, tagHref, type NavPost, type Series } from "@/lib/blog-nav";
 import { loadPostBody } from "@/lib/post-body";
 import { domainLabel } from "@/components/blog/CategoryMark";
@@ -126,7 +126,7 @@ export default async function PostPage({ params, searchParams }: Props) {
               <LedgerRow post={near.newer} dir="다음 글 →" callNo={callNo} />
             </nav>
           )}
-          <PostComments />
+          <PostComments themeBase={GISCUS_THEME_BASE} />
         </main>
         <aside className="blog-rail" aria-label="문서 목차와 서지 카드">
           <PostToc headings={headings} />
