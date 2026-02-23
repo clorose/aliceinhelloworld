@@ -4,15 +4,15 @@
 main {
   --color-canvas-default: #141311;
   --color-canvas-overlay: #1b1916;
-  --color-canvas-inset: #0f0e0c;
+  --color-canvas-inset: #2a2622;
   --color-canvas-subtle: #25221e;
   --color-fg-default: #efece4;
   --color-fg-muted: #9a9286;
-  --color-border-default: #2e2a24;
+  --color-border-default: #3d3830;
   --color-border-muted: #2e2a24;
   --color-accent-fg: #4fd1c5;
   --color-accent-emphasis: #4fd1c5;
-  --color-btn-primary-bg: #2c8f86;
-  --color-btn-primary-hover-bg: #34a69b;
+  --color-btn-primary-bg: #1f6f68;
+  --color-btn-primary-hover-bg: #1a5f59;
   --color-btn-primary-text: #ffffff;
 }
