@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-/** Toolbar buttons beside the tags: larger body text for this page, copy the post's link */
+/** Toolbar above the post body: larger body text for this page, copy the post's link */
 export function PostTools() {
   const [large, setLarge] = useState(false);
 

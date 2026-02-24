@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Alice in HelloWorld** is a personal blog (AI, dev, TRPG posts). It ships two UIs over the same MDX content:
 
-- **Blog UI** (`/`, `/category`, `/tag/[tag]`, `/post/[...id]`) — library "reading room" home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/final-c-magazine.html` (home: `design-proposals/home-seogo-a-1.html`); styles in `app/(blog)/blog.css`
+- **Blog UI** (`/`, `/category`, `/tag/[tag]`, `/post/[...id]`) — library "reading room" home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/home-seogo-a-1.html` (home), `design-proposals/post-seogo-gemini-3-1.html` (post); styles in `app/(blog)/blog.css`
 - **Desktop UI** (`/desktop`) — simulated macOS desktop where apps (Finder/Blogs, Terminal, Settings, …) run as draggable, resizable windows
 
 Stack:
@@ -153,7 +153,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 
 ## Component Architecture
 
-- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: shelf links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostKeys` (←/→), `PostComments` (giscus: GitHub Discussions of this repo, category Announcements, one thread per post path; theme files in `public/giscus/{light,sepia,dark}.css`, served with a CORS header from `next.config.mjs`), `ViewCount`, `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: shelf links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostTools` (larger text, copy link), `PostKeys` (←/→), `PostComments` (giscus: GitHub Discussions of this repo, category Announcements, one thread per post path; theme files in `public/giscus/{light,sepia,dark}.css`, served with a CORS header from `next.config.mjs`), `ViewCount`, `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
 - `lib/views.ts` — post view counts in Upstash Redis (Vercel Storage, `KV_REST_API_URL`/`KV_REST_API_TOKEN`, key `views:<id>`). `components/blog/ViewCount.tsx` posts to `/api/views/[...id]` once per browser session; only `VERCEL_ENV=production` counts, crawlers and unknown ids are skipped. No variables (local dev) → the 조회 row is hidden
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
@@ -241,6 +241,8 @@ useEffect(() => {
 **Solution:** Render MDX in Client Components only through `POST_MAP`; defer client-only values (clock, persisted state) until after mount.
 
 ## Additional Documentation
+
+`docs/` is local only (gitignored), not in the public repo.
 
 - **[glossary.md](docs/glossary.md)** — Project terminology (Finder vs Folder, Window vs Dialog)
 - **[architecture.md](docs/architecture.md)** — Detailed architecture deep dive
