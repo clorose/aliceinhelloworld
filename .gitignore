@@ -299,3 +299,6 @@ lib/post-map.ts
 
 # shared AI instructions (local only)
 shared/
+
+# Local-only docs (commit guide, plans)
+docs/
