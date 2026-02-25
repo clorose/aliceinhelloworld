@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { catStyle } from "@/lib/domains";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/design-tokens";
 
@@ -48,7 +49,7 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
   return (
     <>
       <section className="shelf-desk" aria-label="오늘의 열람대와 청구기호 분류표">
-        <Link href={featured.href} className={`shelf-featured is-${featured.domain}`}>
+        <Link href={featured.href} className="shelf-featured" style={catStyle(featured.domain)}>
           <div>
             <div className="shelf-featured-head">
               <span><span className="shelf-badge">신규 입수</span> 청구기호 {featured.callNo}</span>
@@ -78,8 +79,8 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
                     workspace.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
                 >
-                  <span className={`shelf-code is-${m.key}`}>{m.code}</span>
-                  <span className="shelf-bar"><span className={`is-${m.key}`} style={{ width: `${(m.count / total) * 100}%` }} /></span>
+                  <span className="shelf-code" style={catStyle(m.key)}>{m.code}</span>
+                  <span className="shelf-bar"><span style={{ ...catStyle(m.key), width: `${(m.count / total) * 100}%` }} /></span>
                   <span className="shelf-mono">{m.count}권</span>
                 </button>
               ))}
@@ -136,7 +137,7 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
                 <Link key={p.id} href={p.href} className="shelf-card">
                   <div>
                     <div className="shelf-card-top">
-                      <span className={`shelf-pill is-${p.domain}`}>{p.category}</span>
+                      <span className="shelf-pill" style={catStyle(p.domain)}>{p.category}</span>
                       <span className="shelf-mono">{p.date}</span>
                     </div>
                     <h3>{p.title}</h3>
@@ -156,7 +157,7 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
                   <span className="shelf-mono">{p.callNo}</span>
                   <span className="shelf-mono">{p.date}</span>
                   <div className="min-w-0">
-                    <strong><span className={`shelf-pill is-${p.domain}`}>{p.category}</span>{p.title}</strong>
+                    <strong><span className="shelf-pill" style={catStyle(p.domain)}>{p.category}</span>{p.title}</strong>
                     <p>{p.desc}</p>
                   </div>
                   <span className="shelf-read" aria-hidden>→</span>

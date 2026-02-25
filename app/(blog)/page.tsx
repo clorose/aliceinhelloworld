@@ -1,6 +1,6 @@
 import { getAllPosts, type BlogPost } from "@/lib/posts";
 import { buildNav, categoryHref, postHref, sortByDate, tagHref, callNumbers, shelfCode } from "@/lib/blog-nav";
-import { domainLabel } from "@/components/blog/CategoryMark";
+import { domainLabel } from "@/lib/domains";
 import { HomeShelf, type Drawer, type Meter, type ShelfPost } from "@/components/blog/HomeShelf";
 
 // Home: a library reading room — design-proposals/home-seogo-a-1.html
@@ -70,11 +70,6 @@ export default async function Home() {
           <p className="shelf-kicker">Personal Archive · Reading Room</p>
           <h1>Alice in HelloWorld</h1>
           <p className="shelf-sub">AI 워크플로우, 프론트엔드 개발, 그리고 TRPG 테이블 위의 기록을 청구기호별로 정리해 두는 개인 서고입니다.</p>
-        </div>
-        <div className="shelf-stamp" aria-label="서고 인장">
-          <strong>앨리스 서고</strong>
-          소장 장서 {String(posts.length).padStart(2, "0")}권<br />
-          {nav.map((d) => domainLabel(d.key).toUpperCase()).join(" · ")}
         </div>
       </section>
 

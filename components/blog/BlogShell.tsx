@@ -4,7 +4,6 @@ import { getAllPosts } from "@/lib/posts";
 import "@/app/(blog)/blog.css";
 
 // Shared by app/(blog)/layout.tsx and app/not-found.tsx, so both get the same fonts and header.
-// Design: design-proposals/final-c-magazine.html
 const serif = Noto_Serif_KR({ weight: ["500", "600", "700"], preload: false, variable: "--font-serif", display: "swap" });
 // Latin display face for the home masthead
 const display = Cormorant_Garamond({ weight: ["600"], subsets: ["latin"], variable: "--font-display", display: "swap" });

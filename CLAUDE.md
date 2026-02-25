@@ -84,7 +84,7 @@ This is the most important architectural constraint in the codebase. There are T
 1. **NEVER manually edit `lib/post-map.ts`** — it's auto-generated
 2. After adding/moving/renaming MDX files, run `pnpm run generate:posts`
 3. Client Components must render MDX through `POST_MAP`, never by importing `.mdx` directly
-4. MDX files live in `content/blog/<domain>/<category>/<slug>.mdx` (domains: `ai`, `dev`, `trpg`)
+4. MDX files live in `content/blog/<domain>/<category>/<slug>.mdx`. A domain is any top-level folder (now `ai`, `dev`, `trpg`, `log`) and shows up by itself; `lib/domains.ts` sets order and display names, colour is `--cat-<key>` (see that file)
 5. Root `mdx-components.tsx` is required by `@next/mdx`; actual components are in `components/mdx-components.tsx`
 
 ## Data Types (`lib/posts.ts`)
@@ -146,14 +146,15 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 ### Styling tokens (`app/globals.css`)
 - No `tailwind.config.ts` — Tailwind 4 tokens live in `@theme` in `globals.css`.
 - `@custom-variant dark` makes `dark:` follow the `.dark` class (not the OS setting). Don't remove it.
-- Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`, `bg-cat-ai|dev|trpg`) defined as CSS variables in `:root` (light), `.theme-sepia` and `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
+- Blog UI uses semantic colors (`bg-paper`, `text-ink`, `text-ink-muted`, `border-line`, `bg-wash`, `text-link`) defined as CSS variables in `:root` (light), `.theme-sepia` and `.dark` — prefer these over raw `zinc-*`/`dark:` pairs.
 - MDX body typography is `.prose-alice` in `globals.css` (no typography plugin); the Blog UI overrides it as `.blog .prose-alice` in `app/(blog)/blog.css`.
+- Domain accents in the Blog UI use one variable, `--cat`, set per element with `catStyle(domain)` from `lib/domains.ts` (no per-domain CSS rules).
 - Blog UI layout styles are plain CSS classes (`.blog-*`) in `app/(blog)/blog.css`, not Tailwind utilities.
 - Hydration-safe client values (mounted, clock, isMac): `hooks/useClientValue.ts`.
 
 ## Component Architecture
 
-- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: shelf links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostTools` (larger text, copy link), `PostKeys` (←/→), `PostComments` (giscus: GitHub Discussions of this repo, category Announcements, one thread per post path; theme files in `public/giscus/{light,sepia,dark}.css`, served with a CORS header from `next.config.mjs`), `ViewCount`, `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
+- `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: home and whole-archive links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostTools` (larger text, copy link), `PostKeys` (←/→), `PostComments` (giscus: GitHub Discussions of this repo, category Announcements, one thread per post path; theme files in `public/giscus/{light,sepia,dark}.css`, served with a CORS header from `next.config.mjs`), `ViewCount`, `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
 - `lib/views.ts` — post view counts in Upstash Redis (Vercel Storage, `KV_REST_API_URL`/`KV_REST_API_TOKEN`, key `views:<id>`). `components/blog/ViewCount.tsx` posts to `/api/views/[...id]` once per browser session; only `VERCEL_ENV=production` counts, crawlers and unknown ids are skipped. No variables (local dev) → the 조회 row is hidden
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`

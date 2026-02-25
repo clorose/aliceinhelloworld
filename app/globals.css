@@ -20,6 +20,7 @@
   --cat-ai: #0f7a6c;
   --cat-dev: #2f55c9;
   --cat-trpg: #b0283a;
+  --cat-log: #8a5a12;
   --code-bg: #f2f0eb;
   --shadow-pop: 0 12px 30px rgba(34, 28, 22, 0.14);
 }
@@ -50,6 +51,7 @@
   --cat-ai: #4fc7b5;
   --cat-dev: #8ea6ff;
   --cat-trpg: #ff8a97;
+  --cat-log: #e3b261;
   --code-bg: #25221e;
   --shadow-pop: 0 14px 36px rgba(0, 0, 0, 0.55);
 }

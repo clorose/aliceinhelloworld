@@ -1,5 +1,5 @@
 import { getAllPosts } from "@/lib/posts";
-import { domainLabel } from "@/components/blog/CategoryMark";
+import { domainLabel } from "@/lib/domains";
 import { ogCard } from "@/lib/og";
 
 // Post link-preview card. Not an opengraph-image file: the post route's [...id] catch-all would swallow its URL.

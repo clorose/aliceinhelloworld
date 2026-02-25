@@ -6,7 +6,7 @@ import { getAllPosts } from "@/lib/posts";
 import { GISCUS_THEME_BASE, OG_BASE, SITE_NAME } from "@/lib/site";
 import { buildNav, callNumbers, categoryHref, neighbours, postHref, seriesOf, shelfCode, sortByDate, tagHref, type NavPost, type Series } from "@/lib/blog-nav";
 import { loadPostBody } from "@/lib/post-body";
-import { domainLabel } from "@/components/blog/CategoryMark";
+import { catStyle, domainLabel } from "@/lib/domains";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { PageNav } from "@/components/blog/PageNav";
 import { PostToc, ReadPercent } from "@/components/blog/PostToc";
@@ -96,7 +96,7 @@ export default async function PostPage({ params, searchParams }: Props) {
             <PageNav page={page} pages={pages} label={`${cat.name} 글 목록 페이지`} href={(n) => `${postHref(id)}?list=${n}`} />
           </details>
 
-          <article className={`blog-dossier is-${domain}`}>
+          <article className="blog-dossier" style={catStyle(domain)}>
             <p className="blog-dossier-meta">
               <span><span className="blog-badge">열람 중</span> {shelfName} · {cat.key} · 청구기호 {callNo.get(id)}</span>
               <span>{format(new Date(date), "yyyy-MM-dd")}</span>
@@ -132,7 +132,7 @@ export default async function PostPage({ params, searchParams }: Props) {
           <PostToc headings={headings} />
           <div className="blog-card">
             <p className="blog-card-top">
-              <span className={`blog-card-pill is-${domain}`}>{cat.key}</span>
+              <span className="blog-card-pill" style={catStyle(domain)}>{cat.key}</span>
               <span>{callNo.get(id)}</span>
             </p>
             <dl>

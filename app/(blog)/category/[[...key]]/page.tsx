@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { getAllPosts } from "@/lib/posts";
 import { OG_BASE, SITE_NAME } from "@/lib/site";
 import { buildNav, categoryHref, postHref, postsUnder, seriesLabel, sortByDate } from "@/lib/blog-nav";
-import { domainLabel } from "@/components/blog/CategoryMark";
+import { domainLabel } from "@/lib/domains";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { PageNav } from "@/components/blog/PageNav";
 

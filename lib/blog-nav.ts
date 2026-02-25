@@ -1,4 +1,5 @@
 import type { BlogPost } from "@/lib/posts";
+import { compareDomains } from "@/lib/domains";
 
 // Blog navigation model: domain → category (full folder path) → posts (newest first).
 
@@ -19,8 +20,6 @@ export interface NavDomain {
   count: number;
   categories: NavCategory[];
 }
-
-export const DOMAINS = ["ai", "dev", "trpg"] as const;
 
 export const postHref = (id: string) => `/post/${id}`;
 export const categoryHref = (key?: string, page = 1) =>
@@ -48,7 +47,7 @@ export function buildNav(posts: BlogPost[]): NavDomain[] {
     cat.posts.push({ id: p.id, title: p.frontmatter.title, date: p.frontmatter.date });
   }
 
-  return DOMAINS.filter((d) => domains.has(d)).map((d) => {
+  return [...domains.keys()].sort(compareDomains).map((d) => {
     const categories = [...domains.get(d)!.values()]
       .map((c) => ({ ...c, posts: [...c.posts].sort(byDateDesc) }))
       .sort((a, b) => a.name.localeCompare(b.name));

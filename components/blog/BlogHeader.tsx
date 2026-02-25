@@ -16,12 +16,11 @@ const THEMES = [
   { id: "dark", label: "다크" },
 ] as const;
 
-/** Sticky ledger header: brand, shelf links, search page link (⌘K), theme (one button cycling light → sepia → dark). Posts load when the terminal first opens. */
+/** Sticky ledger header: brand, home and whole-archive links, search page link (⌘K), theme (one button cycling light → sepia → dark). Posts load when the terminal first opens. */
 export function BlogHeader({ total }: { total: number }) {
   const router = useRouter();
   const pathname = usePathname();
   // Shelf links: the one holding the current page is marked
-  const shelf = pathname.split("/")[pathname.startsWith("/post/") || pathname.startsWith("/category/") ? 2 : 99];
   const { theme, setTheme } = useTheme();
   const mounted = useMounted();
   const isMac = useIsMac();
@@ -76,9 +75,6 @@ export function BlogHeader({ total }: { total: number }) {
           </Link>
           <nav className="blog-ledger-nav" aria-label="서고 상단 메뉴">
             <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>열람실 홈</Link>
-            {(["ai", "dev", "trpg"] as const).map((d) => (
-              <Link key={d} href={categoryHref(d)} aria-current={shelf === d ? "true" : undefined}>{d.toUpperCase()}</Link>
-            ))}
             <Link href={categoryHref()} className="blog-archive-btn">전체 서고 ({String(total).padStart(2, "0")})</Link>
           </nav>
           <div className="flex items-center gap-2">

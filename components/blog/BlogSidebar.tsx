@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/design-tokens";
 import { categoryHref, shelfCode, type NavDomain } from "@/lib/blog-nav";
-import { domainLabel } from "@/components/blog/CategoryMark";
+import { catStyle, domainLabel } from "@/lib/domains";
 
 /** Category tree (design-proposals/post-seogo-gemini-3-1.html): shelf heads "000 · AI", categories under them.
  *  activeKey: "all" | domain | category key */
@@ -13,7 +13,7 @@ function Tree({ nav, activeKey }: { nav: NavDomain[]; activeKey: string }) {
   return (
     <>
       {nav.map((d, i) => (
-        <div key={d.key} className={`blog-tree-dom is-${d.key}`}>
+        <div key={d.key} className="blog-tree-dom" style={catStyle(d.key)}>
           <Link href={categoryHref(d.key)} aria-current={current(activeKey === d.key)} className="blog-tree-head">
             <span>{shelfCode(i)} · {domainLabel(d.key).toUpperCase()}</span>
             <span className="blog-count">{two(d.count)}</span>

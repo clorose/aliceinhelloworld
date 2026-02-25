@@ -53,7 +53,7 @@ html:has(.blog), html:has(.blog) body { height: auto; overflow: visible; }
 .blog-pill.is-active { border-color: var(--link); color: var(--link); background: var(--link-soft); }
 
 /* Reading-room palette (both seogo mockups): muted domain colours; sepia takes the mockups' ink and rules */
-html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b4c; }
+html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b4c; --cat-log: #6a4b1f; }
 .theme-sepia .blog { --ink: #1e1a16; --ink-body: #4e463d; --ink-muted: #695f53; --line: #d6cbb8; --rule-strong: #b9aa92; }
 
 /* Home — library reading room (design-proposals/home-seogo-a-1.html) */
@@ -63,15 +63,10 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-shelf { max-width: 1200px; margin: 0 auto; padding: 36px 28px 96px; }
 .shelf-mono { font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
 .shelf-kicker { font-family: var(--blog-mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stamp); margin-bottom: 8px; }
-.shelf-masthead { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
+.shelf-masthead { position: relative; padding-bottom: 28px; border-bottom: 2px solid var(--ink); }
 .shelf-masthead::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--rule-strong); }
 .shelf-masthead h1 { font-family: var(--font-display), var(--blog-serif); font-size: clamp(2.4rem, 4.4vw, 3.6rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.01em; }
 .shelf-sub { margin-top: 10px; max-width: 60ch; font-family: var(--blog-serif); font-size: 15px; line-height: 1.68; color: var(--ink-body); }
-.shelf-stamp {
-  min-width: 138px; padding: 10px 14px; border: 1.5px solid var(--stamp); background: color-mix(in srgb, var(--paper-raised) 72%, transparent);
-  font-family: var(--blog-mono); font-size: 11px; line-height: 1.45; letter-spacing: 0.08em; text-align: center; color: var(--stamp); transform: rotate(-1.5deg);
-}
-.shelf-stamp strong { display: block; margin-bottom: 2px; font-family: var(--blog-serif); font-size: 15px; letter-spacing: 0.14em; }
 
 .shelf-desk { margin-top: 34px; display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; }
 .shelf-featured {
@@ -79,8 +74,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
   background: var(--paper-raised); border: 1px solid var(--rule-strong); box-shadow: 0 8px 24px -16px rgba(30, 26, 22, 0.22);
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
-.shelf-featured::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--cat-ai); }
-.shelf-featured.is-dev::before { background: var(--cat-dev); } .shelf-featured.is-trpg::before { background: var(--cat-trpg); }
+.shelf-featured::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--cat); }
 .shelf-featured:hover { transform: translateY(-2px); border-color: var(--ink); }
 .shelf-featured-head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
 .shelf-badge { margin-right: 6px; padding: 2px 8px; border-radius: 2px; background: var(--stamp-soft); color: var(--stamp); font-weight: 500; }
@@ -101,9 +95,8 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .shelf-meter .shelf-mono { text-align: right; }
 .shelf-code { font-family: var(--blog-mono); font-size: 12px; font-weight: 500; }
 .shelf-bar { height: 6px; overflow: hidden; background: var(--wash); }
-.shelf-bar > span { display: block; height: 100%; }
-.shelf-code.is-ai { color: var(--cat-ai); } .shelf-code.is-dev { color: var(--cat-dev); } .shelf-code.is-trpg { color: var(--cat-trpg); }
-.shelf-bar > .is-ai { background: var(--cat-ai); } .shelf-bar > .is-dev { background: var(--cat-dev); } .shelf-bar > .is-trpg { background: var(--cat-trpg); }
+.shelf-bar > span { display: block; height: 100%; background: var(--cat); }
+.shelf-code { color: var(--cat); }
 .shelf-index-link { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px dashed var(--rule-strong); font-family: var(--blog-mono); font-size: 12px; color: var(--ink); }
 .shelf-index-link:hover { color: var(--stamp); }
 
@@ -152,9 +145,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .shelf-card-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px dashed var(--line); font-family: var(--blog-mono); font-size: 11px; color: var(--ink-muted); }
 .shelf-punch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--rule-strong); background: var(--paper); box-shadow: inset 0 1px 2px rgba(30, 26, 22, 0.14); }
 .shelf-pill { margin-right: 8px; padding: 2px 7px; border-radius: 2px; font-family: var(--blog-mono); font-size: 11px; font-weight: 500; letter-spacing: 0.03em; }
-.shelf-pill.is-ai { color: var(--cat-ai); background: color-mix(in srgb, var(--cat-ai) 10%, transparent); }
-.shelf-pill.is-dev { color: var(--cat-dev); background: color-mix(in srgb, var(--cat-dev) 10%, transparent); }
-.shelf-pill.is-trpg { color: var(--cat-trpg); background: color-mix(in srgb, var(--cat-trpg) 10%, transparent); }
+.shelf-pill { color: var(--cat); background: color-mix(in srgb, var(--cat) 10%, transparent); }
 
 .shelf-ledger { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--paper-raised); }
 .shelf-ledger-row { display: grid; grid-template-columns: 104px 98px minmax(0, 1fr) 22px; gap: 14px; align-items: baseline; padding: 16px 18px; border-bottom: 1px solid var(--line); transition: background 0.14s ease; }
@@ -182,9 +173,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
   font-family: var(--blog-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
 }
 .blog-tree-head .blog-count { color: var(--ink-muted); }
-.is-ai > .blog-tree-head span:first-child { color: var(--cat-ai); }
-.is-dev > .blog-tree-head span:first-child { color: var(--cat-dev); }
-.is-trpg > .blog-tree-head span:first-child { color: var(--cat-trpg); }
+.blog-tree-dom > .blog-tree-head span:first-child { color: var(--cat); }
 .blog-tree-head[aria-current] { background: var(--paper-raised); }
 .blog-tree-cat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 8px 6px 12px; border-left: 2px solid transparent; font-size: 13.5px; color: var(--ink-body); }
 .blog-tree-cat:hover { color: var(--stamp); }
@@ -218,9 +207,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-strip .blog-pager { justify-content: center; gap: 12px; padding: 10px 16px 12px; font-family: var(--blog-mono); font-size: 12px; }
 
 .blog-dossier { position: relative; padding: 34px 44px 42px; background: var(--paper-raised); border: 1px solid var(--rule-strong); box-shadow: 0 1px 0 rgba(30, 26, 22, 0.06), 0 8px 24px -16px rgba(30, 26, 22, 0.22); }
-.blog-dossier::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--cat-ai); }
-.blog-dossier.is-dev::before { background: var(--cat-dev); }
-.blog-dossier.is-trpg::before { background: var(--cat-trpg); }
+.blog-dossier::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--cat); }
 .blog-dossier-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule-strong); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
 .blog-badge { margin-right: 4px; padding: 2px 8px; border-radius: 2px; background: var(--stamp-soft); color: var(--stamp); font-weight: 500; }
 .blog-title { margin: 22px 0 12px; font-family: var(--blog-serif); font-size: clamp(28px, 3vw, 39px); font-weight: 700; line-height: 1.32; letter-spacing: -0.015em; }
@@ -292,9 +279,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-toc a[aria-current] { background: var(--ink); color: var(--paper-raised); font-weight: 500; }
 .blog-toc-num { flex: 0 0 auto; font-family: var(--blog-mono); font-size: 12px; opacity: 0.72; }
 .blog-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1.5px solid color-mix(in srgb, var(--stamp) 35%, transparent); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
-.blog-card-pill { padding: 2px 7px; border-radius: 2px; font-weight: 500; letter-spacing: 0.03em; color: var(--cat-ai); background: color-mix(in srgb, var(--cat-ai) 10%, transparent); }
-.blog-card-pill.is-dev { color: var(--cat-dev); background: color-mix(in srgb, var(--cat-dev) 10%, transparent); }
-.blog-card-pill.is-trpg { color: var(--cat-trpg); background: color-mix(in srgb, var(--cat-trpg) 10%, transparent); }
+.blog-card-pill { padding: 2px 7px; border-radius: 2px; font-weight: 500; letter-spacing: 0.03em; color: var(--cat); background: color-mix(in srgb, var(--cat) 10%, transparent); }
 .blog-card dl { display: grid; grid-template-columns: 62px 1fr; gap: 6px 8px; font-size: 12.5px; }
 .blog-card dt { font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
 .blog-card dd { font-weight: 500; color: var(--ink); }
@@ -452,14 +437,13 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
   .blog-crumbs { gap: 6px; }
 }
 @media (max-width: 640px) {
-  .shelf-masthead, .shelf-cards, .shelf-ledger-row { grid-template-columns: 1fr; }
-  .shelf-stamp { justify-self: start; }
+  .shelf-cards, .shelf-ledger-row { grid-template-columns: 1fr; }
   .shelf-ledger-row { gap: 6px; }
 }
 @media (max-width: 1080px) { .blog-brand-long { display: none; } }
 @media (max-width: 760px) {
   .blog-header-inner { flex-wrap: wrap; padding: 10px 16px; row-gap: 8px; }
-  .blog-ledger-nav { order: 3; width: 100%; margin-left: 0; gap: 14px; }
+  .blog-ledger-nav { order: 3; width: 100%; margin-left: 0; flex-wrap: wrap; gap: 6px 14px; }
 }
 /* 404 Not Found — "DRINK ME" bottle */
 .blog-404 {
