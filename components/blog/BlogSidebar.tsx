@@ -19,9 +19,9 @@ function Tree({ nav, activeKey }: { nav: NavDomain[]; activeKey: string }) {
             <span className="blog-count">{two(d.count)}</span>
           </Link>
           {d.categories.map((c) => (
-            <Link key={c.key} href={categoryHref(c.key)} aria-current={current(activeKey === c.key)} className={cn("blog-tree-cat", activeKey === c.key && "is-active")}>
-              <span className="truncate">{c.name}</span>
-              <span className="blog-count">{c.posts.length}</span>
+            <Link key={c.key} href={categoryHref(c.key)} aria-current={current(activeKey === c.key)} className={cn("blog-tree-cat", activeKey === c.key && "is-active")} style={{ paddingLeft: 12 + c.depth * 14 }}>
+              <span className="truncate">{c.depth > 0 && "↳ "}{c.leaf}</span>
+              <span className="blog-count">{c.total}</span>
             </Link>
           ))}
         </div>

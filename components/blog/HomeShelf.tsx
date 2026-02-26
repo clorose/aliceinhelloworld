@@ -23,6 +23,7 @@ export interface Drawer {
   key: string; // 'recent' | 'ai' | 'ai/img'
   label: string;
   sub: boolean;
+  depth: number;
   count: number;
   title: string;
   href: string;
@@ -100,8 +101,8 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
             <ul>
               {drawers.map((d) => (
                 <li key={d.key}>
-                  <button type="button" aria-pressed={d.key === active} onClick={() => setActive(d.key)} className={cn("shelf-drawer-btn", d.sub && "is-sub")}>
-                    <span>{d.label}</span>
+                  <button type="button" aria-pressed={d.key === active} onClick={() => setActive(d.key)} className={cn("shelf-drawer-btn", d.sub && "is-sub")} style={d.sub ? { paddingLeft: 22 + d.depth * 14 } : undefined}>
+                    <span className="shelf-drawer-name">{d.label}</span>
                     <span className="shelf-mono">{pad(d.count)}</span>
                   </button>
                 </li>

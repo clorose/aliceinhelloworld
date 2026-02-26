@@ -34,15 +34,15 @@ export default async function Home() {
   const meters: Meter[] = nav.map((d, i) => ({ key: d.key, code: `${shelfCode(i)} ${domainLabel(d.key).toUpperCase()}`, count: d.count }));
 
   const drawers: Drawer[] = [
-    { key: "recent", label: "최근 입수", sub: false, count: posts.length, title: "최근 입수 목록", href: categoryHref(), linkLabel: "전체 서고 목록", posts: posts.slice(1, 1 + PREVIEW).map(shelf) },
+    { key: "recent", label: "최근 입수", sub: false, depth: 0, count: posts.length, title: "최근 입수 목록", href: categoryHref(), linkLabel: "전체 서고 목록", posts: posts.slice(1, 1 + PREVIEW).map(shelf) },
     ...nav.flatMap((d, i) => {
       const name = domainLabel(d.key).toUpperCase();
       const inDomain = posts.filter((p) => domainOf(p) === d.key);
       return [
-        { key: d.key, label: `${shelfCode(i)} · ${name}`, sub: false, count: d.count, title: `${shelfCode(i)} · ${name} 서고 미리보기`, href: categoryHref(d.key), linkLabel: `${name} 서고 전체`, posts: inDomain.slice(0, PREVIEW).map(shelf) },
+        { key: d.key, label: `${shelfCode(i)} · ${name}`, sub: false, depth: 0, count: d.count, title: `${shelfCode(i)} · ${name} 서고 미리보기`, href: categoryHref(d.key), linkLabel: `${name} 서고 전체`, posts: inDomain.slice(0, PREVIEW).map(shelf) },
         ...d.categories.map((c) => ({
-          key: c.key, label: `↳ ${c.key}`, sub: true, count: c.posts.length, title: `${c.key} 서랍 미리보기`, href: categoryHref(c.key), linkLabel: `${c.key} 전체`,
-          posts: inDomain.filter((p) => p.path.join("/") === c.key).slice(0, PREVIEW).map(shelf),
+          key: c.key, label: `↳ ${c.leaf}`, sub: true, depth: c.depth, count: c.total, title: `${c.key} 서랍 미리보기`, href: categoryHref(c.key), linkLabel: `${c.key} 전체`,
+          posts: inDomain.filter((p) => `${p.path.join("/")}/`.startsWith(`${c.key}/`)).slice(0, PREVIEW).map(shelf),
         })),
       ];
     }),

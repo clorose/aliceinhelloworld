@@ -10,9 +10,12 @@ export interface NavPost {
 }
 
 export interface NavCategory {
-  key: string; // 'ai/llm'
-  name: string; // 'llm'
-  posts: NavPost[];
+  key: string; // 'trpg/scenarios/component'
+  name: string; // 'scenarios/component'
+  leaf: string; // 'component' — last folder, shown indented under its parent
+  depth: number; // 0 = directly under the domain
+  total: number; // posts in this folder and its subfolders
+  posts: NavPost[]; // posts directly in this folder
 }
 
 export interface NavDomain {
@@ -41,18 +44,29 @@ export function buildNav(posts: BlogPost[]): NavDomain[] {
     if (!domain) continue;
     const cats = domains.get(domain) ?? new Map<string, NavCategory>();
     domains.set(domain, cats);
-    const key = p.path.join("/");
-    const cat = cats.get(key) ?? { key, name: p.path.slice(1).join("/") || p.path[0], posts: [] };
-    cats.set(key, cat);
-    cat.posts.push({ id: p.id, title: p.frontmatter.title, date: p.frontmatter.date });
+    // every folder on the way down is a category, so a subfolder always sits under its parent
+    for (let n = 2; n <= p.path.length; n++) {
+      const key = p.path.slice(0, n).join("/");
+      if (!cats.has(key)) cats.set(key, { key, name: p.path.slice(1, n).join("/"), leaf: p.path[n - 1], depth: n - 2, total: 0, posts: [] });
+      cats.get(key)!.total++;
+    }
+    if (p.path.length < 2) continue;
+    cats.get(p.path.join("/"))!.posts.push({ id: p.id, title: p.frontmatter.title, date: p.frontmatter.date });
   }
 
   return [...domains.keys()].sort(compareDomains).map((d) => {
     const categories = [...domains.get(d)!.values()]
       .map((c) => ({ ...c, posts: [...c.posts].sort(byDateDesc) }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => comparePaths(a.name, b.name));
     return { key: d, count: categories.reduce((n, c) => n + c.posts.length, 0), categories };
   });
+}
+
+/** Folder order: segment by segment, so a parent comes right before its subfolders */
+function comparePaths(a: string, b: string) {
+  const x = a.split("/"), y = b.split("/");
+  for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i].localeCompare(y[i]);
+  return x.length - y.length;
 }
 
 /** Shelf number of the i-th domain in the nav: 000, 100, 200 */

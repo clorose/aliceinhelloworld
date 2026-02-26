@@ -118,6 +118,8 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .shelf-panel ul { display: flex; flex-direction: column; gap: 4px; }
 .shelf-drawer-btn { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 8px 10px; border-radius: 2px; text-align: left; font-size: 13.5px; color: var(--ink-body); transition: background 0.15s ease, color 0.15s ease; }
 .shelf-drawer-btn.is-sub { padding-left: 22px; font-size: 12.5px; }
+.shelf-drawer-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelf-drawer-btn { gap: 8px; }
 .shelf-drawer-btn:hover { background: var(--wash); color: var(--ink); }
 .shelf-drawer-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper-raised); font-weight: 500; }
 .shelf-drawer-btn[aria-pressed="true"] .shelf-mono { color: inherit; }
