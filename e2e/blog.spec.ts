@@ -285,3 +285,25 @@ test("home call-number meter opens that domain's drawer", async ({ page }) => {
   await page.goto("/");
   await clickUntil(page.locator(".shelf-meter").filter({ hasText: "TRPG" }), page.locator(".shelf-controls h2"), "TRPG 서고 미리보기");
 });
+
+test("a top-level content folder shows up as a domain by itself", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".shelf-meter").filter({ hasText: "LOG" })).toBeVisible();
+});
+
+test("a subfolder sits under its parent, named by its own folder and indented", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the sidebar tree is a disclosure on phones");
+  await page.goto("/category/trpg");
+  const tree = page.locator(".blog-sidebar");
+  const parent = tree.locator(".blog-tree-cat").filter({ hasText: /^scenarios/ });
+  const child = tree.locator(".blog-tree-cat").filter({ hasText: "component" });
+  await expect(child).toContainText("↳ component");
+  await expect(child).not.toContainText("scenarios/");
+  const left = (l: Locator) => l.evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft));
+  expect(await left(child)).toBeGreaterThan(await left(parent));
+
+  await page.goto("/");
+  const drawer = page.locator(".shelf-drawer-btn").filter({ hasText: "↳ component" });
+  await expect(drawer).toBeVisible();
+  expect(await left(drawer)).toBeGreaterThan(await left(page.locator(".shelf-drawer-btn").filter({ hasText: "↳ scenarios" })));
+});
