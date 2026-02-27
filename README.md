@@ -1,6 +1,6 @@
 # Alice in HelloWorld
 
-AI·개발·TRPG 글을 모아 두는 개인 블로그.
+AI 워크플로우부터 TRPG까지, 그때그때 남긴 기록을 모아 둔 개인 블로그.
 
 ## 개요
 

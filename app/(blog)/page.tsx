@@ -69,7 +69,7 @@ export default async function Home() {
         <div>
           <p className="shelf-kicker">Personal Archive · Reading Room</p>
           <h1>Alice in HelloWorld</h1>
-          <p className="shelf-sub">AI 워크플로우, 프론트엔드 개발, 그리고 TRPG 테이블 위의 기록을 청구기호별로 정리해 두는 개인 서고입니다.</p>
+          <p className="shelf-sub">AI 워크플로우부터 TRPG 테이블 위의 일까지, 그때그때 남긴 기록을 모아 둔 개인 블로그입니다.</p>
         </div>
       </section>
 
