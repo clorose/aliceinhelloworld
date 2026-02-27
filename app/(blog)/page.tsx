@@ -69,7 +69,7 @@ export default async function Home() {
         <div>
           <p className="shelf-kicker">Personal Archive · Reading Room</p>
           <h1>Alice in HelloWorld</h1>
-          <p className="shelf-sub">책상 위에서 남긴 자취를 기록하는 개인 블로그입니다.</p>
+          <p className="shelf-sub">책상 위의 발자취가 남는 블로그입니다.</p>
         </div>
       </section>
 
