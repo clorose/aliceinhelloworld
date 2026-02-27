@@ -12,7 +12,7 @@ export const SITE_URL = (
 export const GISCUS_THEME_BASE = `${SITE_URL.startsWith("http://localhost") ? "https://aliceinhelloworld.vercel.app" : SITE_URL}/giscus`;
 
 export const SITE_NAME = "Alice in HelloWorld";
-export const SITE_DESCRIPTION = "AI 워크플로우부터 TRPG까지, 그때그때 남긴 기록을 모아 둔 개인 블로그";
+export const SITE_DESCRIPTION = "책상 위에서 남긴 자취를 기록하는 개인 블로그";
 
 /** Shared Open Graph fields. A page-level `openGraph` replaces the root one entirely, so spread this in. */
 export const OG_BASE = { siteName: SITE_NAME, locale: "ko_KR" } as const;
