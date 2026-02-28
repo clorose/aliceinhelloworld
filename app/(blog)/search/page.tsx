@@ -31,7 +31,7 @@ export default async function SearchPage({ searchParams }: Props) {
       <BlogSidebar nav={buildNav(posts)} activeKey="" />
       <main className="min-w-0">
         <form action="/search" role="search" className="blog-search">
-          <label htmlFor="search-q" className="blog-search-label">장서 검색</label>
+          <label htmlFor="search-q" className="blog-search-label">서고 검색</label>
           <div className="blog-search-row">
             <input id="search-q" name="q" type="search" defaultValue={q} autoFocus placeholder="제목, 설명, 태그 (#태그로 태그만)" className="blog-search-input" />
             <button type="submit" className="blog-search-btn">찾기</button>

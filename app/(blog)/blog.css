@@ -211,7 +211,6 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-dossier { position: relative; padding: 34px 44px 42px; background: var(--paper-raised); border: 1px solid var(--rule-strong); box-shadow: 0 1px 0 rgba(30, 26, 22, 0.06), 0 8px 24px -16px rgba(30, 26, 22, 0.22); }
 .blog-dossier::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--cat); }
 .blog-dossier-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px dashed var(--rule-strong); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
-.blog-badge { margin-right: 4px; padding: 2px 8px; border-radius: 2px; background: var(--stamp-soft); color: var(--stamp); font-weight: 500; }
 .blog-title { margin: 22px 0 12px; font-family: var(--blog-serif); font-size: clamp(28px, 3vw, 39px); font-weight: 700; line-height: 1.32; letter-spacing: -0.015em; }
 .blog-desc { margin-bottom: 22px; font-family: var(--blog-serif); font-size: 16px; line-height: 1.72; color: var(--ink-body); }
 .blog-dossier-tools { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
@@ -258,7 +257,6 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-dossier .prose-alice h2 { display: flex; align-items: baseline; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
 .blog-dossier .prose-alice h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); font-family: var(--blog-mono); font-size: 13px; font-weight: 500; color: var(--stamp); }
 
-.blog-stamp-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 38px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted); }
 
 /* giscus comments under the prev/next ledger */
 .blog-comments { margin-top: 36px; }

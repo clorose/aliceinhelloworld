@@ -56,7 +56,6 @@ export default async function PostPage({ params, searchParams }: Props) {
   const views = await getViews(id);
   const callNo = callNumbers(nav);
   const shelf = nav.findIndex((d) => d.key === post.path[0]);
-  const shelfName = `제${shelf + 1}서고`;
   const domain = post.path[0];
 
   // Strip shows the page holding this post unless ?list=N picks another page
@@ -70,14 +69,14 @@ export default async function PostPage({ params, searchParams }: Props) {
       <ReadingProgress />
       <PostKeys prev={near.older && postHref(near.older.id)} next={near.newer && postHref(near.newer.id)} />
       <div className="blog-interior is-post">
-        <nav aria-label="서고 경로" className="blog-crumbs">
-          <Link href="/">열람실 홈</Link>
+        <nav aria-label="현재 위치" className="blog-crumbs">
+          <Link href="/">홈</Link>
           <span aria-hidden>/</span>
           <Link href={categoryHref(domain)}>{shelfCode(shelf)} · {domainLabel(domain).toUpperCase()}</Link>
           <span aria-hidden>/</span>
           <Link href={categoryHref(cat.key)}>{cat.key}</Link>
           <span aria-hidden>/</span>
-          <span className="text-ink">청구기호 {callNo.get(id)}</span>
+          <span className="text-ink">{callNo.get(id)}</span>
         </nav>
         <BlogSidebar nav={nav} activeKey={cat.key} />
         <main className="min-w-0">
@@ -98,7 +97,7 @@ export default async function PostPage({ params, searchParams }: Props) {
 
           <article className="blog-dossier" style={catStyle(domain)}>
             <p className="blog-dossier-meta">
-              <span><span className="blog-badge">열람 중</span> {shelfName} · {cat.key} · 청구기호 {callNo.get(id)}</span>
+              <span>{cat.key} · {callNo.get(id)}</span>
               <span>{format(new Date(date), "yyyy-MM-dd")}</span>
             </p>
             <h1 className="blog-title">{title}</h1>
@@ -115,9 +114,6 @@ export default async function PostPage({ params, searchParams }: Props) {
               </nav>
             )}
             {series && <SeriesFoot series={series} />}
-            <p className="blog-stamp-foot">
-              <span>기록 종료 · 청구기호 {callNo.get(id)} · {shelfName}</span>
-            </p>
           </article>
 
           {(near.older || near.newer) && (
@@ -136,8 +132,8 @@ export default async function PostPage({ params, searchParams }: Props) {
               <span>{callNo.get(id)}</span>
             </p>
             <dl>
-              <dt>입수일</dt><dd>{format(new Date(date), "yyyy-MM-dd")}</dd>
-              <dt>서고</dt><dd>{shelfName} ({shelfCode(shelf)} {domainLabel(domain).toUpperCase()})</dd>
+              <dt>날짜</dt><dd>{format(new Date(date), "yyyy-MM-dd")}</dd>
+              <dt>서고</dt><dd>{shelfCode(shelf)} · {domainLabel(domain).toUpperCase()}</dd>
               {series && <><dt>시리즈</dt><dd>{series.name} {series.index + 1}/{series.episodes.length}</dd></>}
               <dt>열람</dt><dd>약 {minutes}분 · <ReadPercent /></dd>
               {views !== null && <><dt>조회</dt><dd className="blog-meta"><ViewCount id={id} initial={views} /></dd></>}

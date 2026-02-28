@@ -264,7 +264,7 @@ test("home tag list opens the tag page", async ({ page }) => {
 test("home drawer column and post column end on the same line", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "one column on phones");
   await page.goto("/");
-  for (const view of ["카드", "대장"]) {
+  for (const view of ["카드", "목록"]) {
     await clickUntil(page.getByRole("button", { name: view }), page.getByRole("button", { name: view, pressed: true }));
     const left = await page.locator(".shelf-drawer").boundingBox();
     const right = await page.locator(".shelf-workspace > div").boundingBox();
@@ -275,7 +275,7 @@ test("home drawer column and post column end on the same line", async ({ page },
 
 test("home view toggle switches cards to a ledger and back", async ({ page }) => {
   await page.goto("/");
-  await clickUntil(page.getByRole("button", { name: "대장" }), page.locator(".shelf-ledger-row").first());
+  await clickUntil(page.getByRole("button", { name: "목록" }), page.locator(".shelf-ledger-row").first());
   await expect(page.locator(".shelf-ledger-row")).toHaveCount(6);
   await clickUntil(page.getByRole("button", { name: "카드" }), page.locator(".shelf-card").first());
   await expect(page.locator(".shelf-card")).toHaveCount(6);

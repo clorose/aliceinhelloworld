@@ -27,7 +27,7 @@ function Tree({ nav, activeKey }: { nav: NavDomain[]; activeKey: string }) {
         </div>
       ))}
       <Link href={categoryHref()} aria-current={current(activeKey === "all")} className="blog-tree-all">
-        전체 장서 목록 ({two(total)}) →
+        전체 서고 목록 ({two(total)}) →
       </Link>
     </>
   );

@@ -73,8 +73,8 @@ export function BlogHeader({ total }: { total: number }) {
             <span className="blog-seal-dot" aria-hidden />
             <span>EX LIBRIS<span className="blog-brand-long"> · ALICE IN HELLOWORLD</span></span>
           </Link>
-          <nav className="blog-ledger-nav" aria-label="서고 상단 메뉴">
-            <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>열람실 홈</Link>
+          <nav className="blog-ledger-nav" aria-label="상단 메뉴">
+            <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>홈</Link>
             <Link href={categoryHref()} className="blog-archive-btn">전체 서고 ({String(total).padStart(2, "0")})</Link>
           </nav>
           <div className="flex items-center gap-2">

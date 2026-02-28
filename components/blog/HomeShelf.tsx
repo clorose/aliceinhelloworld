@@ -39,7 +39,7 @@ export interface Meter {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { featured: ShelfPost; wing: string; meters: Meter[]; drawers: Drawer[]; total: number; tags: { name: string; count: number; href: string }[] }) {
+export function HomeShelf({ featured, meters, drawers, total, tags }: { featured: ShelfPost; meters: Meter[]; drawers: Drawer[]; total: number; tags: { name: string; count: number; href: string }[] }) {
   const [active, setActive] = useState("recent");
   const [view, setView] = useState<"cards" | "ledger">("cards");
   const workspace = useRef<HTMLElement>(null);
@@ -49,26 +49,26 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
 
   return (
     <>
-      <section className="shelf-desk" aria-label="오늘의 열람대와 청구기호 분류표">
+      <section className="shelf-desk" aria-label="새 글과 분야">
         <Link href={featured.href} className="shelf-featured" style={catStyle(featured.domain)}>
           <div>
             <div className="shelf-featured-head">
-              <span><span className="shelf-badge">신규 입수</span> 청구기호 {featured.callNo}</span>
+              <span><span className="shelf-badge">새 글</span> {featured.callNo}</span>
               <span>{featured.date}</span>
             </div>
             <h2>{featured.title}</h2>
             <p>{featured.desc}</p>
           </div>
           <div className="shelf-featured-foot">
-            <span className="shelf-mono">서고 위치: {wing} · {featured.category}</span>
+            <span className="shelf-mono">{featured.category}</span>
             <span className="shelf-read">본문 열람 →</span>
           </div>
         </Link>
 
         <aside className="shelf-index">
           <div>
-            <h2>청구기호 분류표</h2>
-            <p>분야를 누르면 아래 서랍에서 최신 기록을 미리 봅니다.</p>
+            <h2>분야</h2>
+            <p>분야를 누르면 아래에서 최근 글을 미리 봅니다.</p>
             <div className="shelf-meters">
               {meters.map((m) => (
                 <button
@@ -88,16 +88,16 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
             </div>
           </div>
           <Link href="/category" className="shelf-index-link">
-            <span>전체 장서 목록</span>
+            <span>전체 서고 목록</span>
             <span>/category →</span>
           </Link>
         </aside>
       </section>
 
-      <section ref={workspace} className="shelf-workspace" aria-label="목록 서랍 미리보기">
+      <section ref={workspace} className="shelf-workspace" aria-label="분야별 미리보기">
         <aside className="shelf-drawer">
           <div className="shelf-panel">
-            <h3 className="shelf-panel-title">목록 서랍 (미리보기)</h3>
+            <h3 className="shelf-panel-title">카테고리</h3>
             <ul>
               {drawers.map((d) => (
                 <li key={d.key}>
@@ -128,7 +128,7 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
             <h2>{drawer.title}</h2>
             <div className="shelf-toggle" role="group" aria-label="보기 방식">
               <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>카드</button>
-              <button type="button" aria-pressed={view === "ledger"} onClick={() => setView("ledger")}>대장</button>
+              <button type="button" aria-pressed={view === "ledger"} onClick={() => setView("ledger")}>목록</button>
             </div>
           </div>
 
@@ -145,7 +145,7 @@ export function HomeShelf({ featured, wing, meters, drawers, total, tags }: { fe
                     <p>{p.desc}</p>
                   </div>
                   <div className="shelf-card-foot">
-                    <span>청구기호 {p.callNo}</span>
+                    <span>{p.callNo}</span>
                     <span className="shelf-punch" aria-hidden />
                   </div>
                 </Link>

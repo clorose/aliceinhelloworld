@@ -34,14 +34,14 @@ export default async function Home() {
   const meters: Meter[] = nav.map((d, i) => ({ key: d.key, code: `${shelfCode(i)} ${domainLabel(d.key).toUpperCase()}`, count: d.count }));
 
   const drawers: Drawer[] = [
-    { key: "recent", label: "최근 입수", sub: false, depth: 0, count: posts.length, title: "최근 입수 목록", href: categoryHref(), linkLabel: "전체 서고 목록", posts: posts.slice(1, 1 + PREVIEW).map(shelf) },
+    { key: "recent", label: "최근 글", sub: false, depth: 0, count: posts.length, title: "최근 글", href: categoryHref(), linkLabel: "전체 서고 목록", posts: posts.slice(1, 1 + PREVIEW).map(shelf) },
     ...nav.flatMap((d, i) => {
       const name = domainLabel(d.key).toUpperCase();
       const inDomain = posts.filter((p) => domainOf(p) === d.key);
       return [
         { key: d.key, label: `${shelfCode(i)} · ${name}`, sub: false, depth: 0, count: d.count, title: `${shelfCode(i)} · ${name} 서고 미리보기`, href: categoryHref(d.key), linkLabel: `${name} 서고 전체`, posts: inDomain.slice(0, PREVIEW).map(shelf) },
         ...d.categories.map((c) => ({
-          key: c.key, label: `↳ ${c.leaf}`, sub: true, depth: c.depth, count: c.total, title: `${c.key} 서랍 미리보기`, href: categoryHref(c.key), linkLabel: `${c.key} 전체`,
+          key: c.key, label: `↳ ${c.leaf}`, sub: true, depth: c.depth, count: c.total, title: `${c.key} 미리보기`, href: categoryHref(c.key), linkLabel: `${c.key} 전체`,
           posts: inDomain.filter((p) => `${p.path.join("/")}/`.startsWith(`${c.key}/`)).slice(0, PREVIEW).map(shelf),
         })),
       ];
@@ -61,19 +61,18 @@ export default async function Home() {
     .slice(0, TOP_TAGS)
     .map((t) => ({ ...t, href: tagHref(t.name) }));
 
-  const wing = `제${nav.findIndex((d) => d.key === domainOf(featured)) + 1}서고`;
 
   return (
     <main className="blog-shelf">
       <section className="shelf-masthead">
         <div>
-          <p className="shelf-kicker">Personal Archive · Reading Room</p>
+          <p className="shelf-kicker">Personal Archive</p>
           <h1>Alice in HelloWorld</h1>
           <p className="shelf-sub">책상 위의 발자취가 남는 블로그입니다.</p>
         </div>
       </section>
 
-      <HomeShelf featured={shelf(featured)} wing={wing} meters={meters} drawers={drawers} total={posts.length} tags={tags} />
+      <HomeShelf featured={shelf(featured)} meters={meters} drawers={drawers} total={posts.length} tags={tags} />
     </main>
   );
 }
