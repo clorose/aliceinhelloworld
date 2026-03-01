@@ -48,11 +48,13 @@ test("unknown post answers 404", async ({ page }) => {
 test("theme button cycles light → sepia → dark", async ({ page }) => {
   await page.goto("/");
   const btn = page.getByRole("button", { name: "테마 바꾸기" });
-  // Wait for hydration: the label shows the theme only after mount, and an earlier click is lost
-  await expect(btn).toHaveText(/라이트|세피아|다크/);
-  const before = await btn.textContent();
+  // Wait for hydration: the icon shows the theme only after mount, and an earlier click is lost
+  await expect(btn).toHaveAttribute("data-theme", /light|sepia|dark/);
+  const order = ["light", "sepia", "dark"];
+  const before = (await btn.getAttribute("data-theme"))!;
   await btn.click();
-  await expect(btn).not.toHaveText(before ?? "");
+  await expect(btn).toHaveAttribute("data-theme", order[(order.indexOf(before) + 1) % 3]);
+  await expect(page.locator("html")).toHaveClass(before === "light" ? /theme-sepia/ : before === "sepia" ? /dark/ : /light/);
 });
 
 test("link previews point to a PNG card", async ({ page, request }) => {

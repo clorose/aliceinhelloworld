@@ -489,5 +489,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 }
 /* header tools (search, theme) in the ledger's square form */
 .blog-header .blog-pill { border-radius: 2px; padding: 4px 9px; font-family: var(--blog-mono); }
+.blog-theme-btn { display: inline-flex; align-items: center; justify-content: center; align-self: stretch; }
+.blog-theme-blank { display: block; width: 14px; height: 14px; }
 /* home sheet is 1200 wide: header lines up with it there */
 .blog:has(.blog-shelf) .blog-header-inner { max-width: 1200px; }

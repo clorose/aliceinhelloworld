@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { BookOpen, Moon, Sun } from "lucide-react";
 import type { BlogPost } from "@/lib/posts";
 import { categoryHref } from "@/lib/blog-nav";
 import { TerminalModal } from "@/components/modals";
@@ -11,12 +12,12 @@ import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useIsMac, useMounted } from "@/hooks/useClientValue";
 
 const THEMES = [
-  { id: "light", label: "라이트" },
-  { id: "sepia", label: "세피아" },
-  { id: "dark", label: "다크" },
+  { id: "light", label: "라이트", Icon: Sun },
+  { id: "sepia", label: "세피아", Icon: BookOpen },
+  { id: "dark", label: "다크", Icon: Moon },
 ] as const;
 
-/** Sticky ledger header: brand, home and whole-archive links, search page link (⌘K), theme (one button cycling light → sepia → dark). Posts load when the terminal first opens. */
+/** Sticky ledger header: brand, home and whole-archive links, search page link (⌘K), theme (one icon button cycling light → sepia → dark; icon only, so its name stays "테마 바꾸기"). Posts load when the terminal first opens. */
 export function BlogHeader({ total }: { total: number }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -62,7 +63,7 @@ export function BlogHeader({ total }: { total: number }) {
   });
 
   const themeIndex = Math.max(0, THEMES.findIndex((t) => mounted && t.id === theme));
-  const currentTheme = mounted ? THEMES[themeIndex] : { id: "", label: "테마" };
+  const currentTheme = mounted ? THEMES[themeIndex] : null;
   const cycleTheme = () => setTheme(THEMES[(themeIndex + 1) % THEMES.length].id);
 
   return (
@@ -81,8 +82,15 @@ export function BlogHeader({ total }: { total: number }) {
             <Link href="/search" className="blog-pill" aria-label="글 검색">
               검색 <kbd className="hidden font-mono text-[12px] sm:inline">{isMac ? "⌘K" : "Ctrl K"}</kbd>
             </Link>
-            <button type="button" onClick={cycleTheme} className="blog-pill" aria-label="테마 바꾸기">
-              {currentTheme.label}
+            <button
+              type="button"
+              onClick={cycleTheme}
+              className="blog-pill blog-theme-btn"
+              aria-label="테마 바꾸기"
+              title={currentTheme ? `테마: ${currentTheme.label}` : "테마 바꾸기"}
+              data-theme={currentTheme?.id}
+            >
+              {currentTheme ? <currentTheme.Icon size={14} aria-hidden /> : <span className="blog-theme-blank" aria-hidden />}
             </button>
           </div>
         </div>
