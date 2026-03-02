@@ -7,6 +7,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
 import bundleAnalyzer from '@next/bundle-analyzer';
 import remarkStatRow from './lib/remark-stat-row.mjs';
+import remarkFigure from './lib/remark-figure.mjs';
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
@@ -28,6 +29,7 @@ const withMDX = createMDX({
       remarkMdxFrontmatter,
       remarkGfm,
       remarkStatRow,
+      remarkFigure,
     ],
     rehypePlugins: [
       rehypeSlug,

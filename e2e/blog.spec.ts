@@ -102,6 +102,27 @@ test("Fold opens and closes", async ({ page }) => {
   await expect(fold.locator(".fold-content")).toBeVisible();
 });
 
+test("post image is sized, lazy, captioned and opens full size", async ({ page }) => {
+  await page.goto(FEATURES);
+  const fig = page.locator("figure.post-figure");
+  const img = fig.locator("button img");
+  await expect(img).toHaveAttribute("src", "/posts/dev/blog/mdx-features/sample.png");
+  await expect(img).toHaveAttribute("width", "1600");
+  await expect(img).toHaveAttribute("height", "900");
+  await expect(img).toHaveAttribute("loading", "lazy");
+  await expect(fig.locator("figcaption")).toHaveText("샘플 이미지 (누르면 크게)");
+  // Not inside a <p> (a figure there is invalid HTML)
+  await expect(page.locator("p figure")).toHaveCount(0);
+  await fig.getByRole("button", { name: /크게 보기/ }).click();
+  const zoom = fig.locator("dialog.post-figure-zoom");
+  await expect(zoom).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(zoom).toBeHidden();
+  await fig.getByRole("button", { name: /크게 보기/ }).click();
+  await zoom.getByRole("button", { name: "닫기" }).click();
+  await expect(zoom).toBeHidden();
+});
+
 test("table of contents marks the last heading at the end of the post", async ({ page }) => {
   await page.goto(FEATURES);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

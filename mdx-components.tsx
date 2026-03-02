@@ -1,5 +1,5 @@
 import type { MDXComponents } from 'mdx/types';
-import { Alert, Fold, Pre, Stat, Term } from '@/components/mdx-components';
+import { Alert, Figure, Fold, Pre, Stat, Term } from '@/components/mdx-components';
 
 // Map built here (server file) from individually exported client components
 export function useMDXComponents(components: MDXComponents): MDXComponents {
@@ -9,6 +9,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     Stat,
     Term,
     Fold,
+    Figure,
     ...components,
   };
 }

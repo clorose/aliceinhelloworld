@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 // Code block with copy button
 export function Pre({ children, ...props }: React.HTMLProps<HTMLPreElement>) {
@@ -110,5 +110,24 @@ export function Fold({ title, open, children }: { title: string; open?: boolean;
       </summary>
       <div className="fold-content">{children}</div>
     </details>
+  );
+}
+
+/** Post image (made by lib/remark-figure.mjs from ![alt](./a.png "caption")): lazy, sized, opens full size on click */
+export function Figure({ src, alt, width, height, caption }: { src: string; alt: string; width?: number; height?: number; caption?: string }) {
+  const zoom = useRef<HTMLDialogElement>(null);
+  return (
+    <figure className="post-figure">
+      <button type="button" className="post-figure-open" onClick={() => zoom.current?.showModal()} aria-label={`${alt} (크게 보기)`}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- plain img: next/image would use Vercel's paid image optimisation */}
+        <img src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+      </button>
+      {caption && <figcaption>{caption}</figcaption>}
+      <dialog ref={zoom} className="post-figure-zoom" aria-label={alt} onClick={() => zoom.current?.close()}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={alt} loading="lazy" />
+        <button type="button" className="post-figure-close" aria-label="닫기">✕</button>
+      </dialog>
+    </figure>
   );
 }

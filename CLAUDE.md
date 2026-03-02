@@ -123,7 +123,9 @@ series: "경성 크툴루"     # Optional — same name = one series, episodes o
 
 Validated by Zod in `lib/posts.ts` (extra fields allowed). Invalid frontmatter falls back to defaults.
 
-Every MDX feature (Term, Fold, Alert, Stat, code blocks, tables, series) is used in the draft `content/blog/dev/blog/mdx-features.mdx` (+ `mdx-features-2.mdx` for the series). Add new features there; `e2e/blog.spec.ts` tests them.
+Images: put them in `public/posts/<post id>/` and write `![alt](./file.png "caption")` on a line of its own. `lib/remark-figure.mjs` turns that into `<Figure>` (lazy `<img>` with width/height read from the file, caption, click to view full size). A missing file or empty alt fails the page/build. Plain `<img>`, not `next/image`: Vercel image optimisation is metered.
+
+Every MDX feature (Term, Fold, Alert, Stat, images, code blocks, tables, series) is used in the draft `content/blog/dev/blog/mdx-features.mdx` (+ `mdx-features-2.mdx` for the series). Add new features there; `e2e/blog.spec.ts` tests them.
 
 ## State Management
 
