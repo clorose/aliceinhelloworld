@@ -45,6 +45,15 @@ test("unknown post answers 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
+test("footer links to the RSS feed", async ({ page, request }) => {
+  await page.goto("/");
+  const rss = page.locator("footer").getByRole("link", { name: "RSS 구독" });
+  await expect(rss).toHaveAttribute("href", "/rss.xml");
+  const res = await request.get("/rss.xml");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toContain("xml");
+});
+
 test("pages send the security headers", async ({ request }) => {
   const res = await request.get("/");
   const h = res.headers();

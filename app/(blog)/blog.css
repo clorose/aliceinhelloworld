@@ -25,6 +25,16 @@ html:has(.blog), html:has(.blog) body { height: auto; overflow: visible; }
   background: var(--stamp); transform-origin: left; pointer-events: none;
 }
 
+/* Footer */
+.blog-footer { margin-top: 64px; border-top: 1px solid var(--line); }
+.blog-footer-inner {
+  max-width: 1320px; margin: 0 auto; padding: 18px 28px 28px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  font-family: var(--blog-mono); font-size: 12px; color: var(--ink-muted);
+}
+.blog-footer a { color: var(--ink-body); text-decoration: underline; text-underline-offset: 4px; }
+.blog-footer a:hover { color: var(--link); }
+
 /* Header */
 .blog-header {
   position: sticky; top: 0; z-index: 50;

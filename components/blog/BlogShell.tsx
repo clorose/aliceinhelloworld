@@ -1,9 +1,10 @@
 import { Cormorant_Garamond, IBM_Plex_Mono, Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
 import { BlogHeader } from "@/components/blog/BlogHeader";
 import { getAllPosts } from "@/lib/posts";
+import { SITE_NAME } from "@/lib/site";
 import "@/app/(blog)/blog.css";
 
-// Shared by app/(blog)/layout.tsx and app/not-found.tsx, so both get the same fonts and header.
+// Shared by app/(blog)/layout.tsx and app/not-found.tsx, so both get the same fonts, header and footer (RSS link).
 const serif = Noto_Serif_KR({ weight: ["500", "600", "700"], preload: false, variable: "--font-serif", display: "swap" });
 // Latin display face for the home masthead
 const display = Cormorant_Garamond({ weight: ["600"], subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -19,6 +20,12 @@ export async function BlogShell({ children }: { children: React.ReactNode }) {
     <div className={`blog ${serif.variable} ${display.variable} ${sans.variable} ${label.variable}`}>
       <BlogHeader total={total} />
       {children}
+      <footer className="blog-footer">
+        <div className="blog-footer-inner">
+          <span>{SITE_NAME}</span>
+          <a href="/rss.xml">RSS 구독</a>
+        </div>
+      </footer>
     </div>
   );
 }
