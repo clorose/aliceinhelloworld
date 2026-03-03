@@ -13,12 +13,41 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 
+const dev = process.env.NODE_ENV !== 'production';
+
+// Only our own scripts, styles, fonts and requests; comments are the giscus iframe. 'unsafe-inline' scripts: Next.js
+// and next-themes write inline scripts, and nonces would make every page dynamic. Dev adds eval and the HMR socket.
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "font-src 'self'",
+  `connect-src 'self'${dev ? ' ws:' : ''}`,
+  'frame-src https://giscus.app',
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const SECURITY_HEADERS = [
+  { key: 'Content-Security-Policy', value: CSP },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
-  // giscus loads our sepia theme from its own origin, so the file needs a CORS header
   async headers() {
-    return [{ source: '/giscus/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: 'https://giscus.app' }] }];
+    return [
+      { source: '/:path*', headers: SECURITY_HEADERS },
+      // giscus loads our sepia theme from its own origin, so the file needs a CORS header
+      { source: '/giscus/:path*', headers: [{ key: 'Access-Control-Allow-Origin', value: 'https://giscus.app' }] },
+    ];
   },
 };
 

@@ -45,6 +45,15 @@ test("unknown post answers 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
 });
 
+test("pages send the security headers", async ({ request }) => {
+  const res = await request.get("/");
+  const h = res.headers();
+  expect(h["content-security-policy"]).toContain("frame-src https://giscus.app");
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["x-frame-options"]).toBe("DENY");
+});
+
 test("theme button cycles light → sepia → dark", async ({ page }) => {
   await page.goto("/");
   const btn = page.getByRole("button", { name: "테마 바꾸기" });
