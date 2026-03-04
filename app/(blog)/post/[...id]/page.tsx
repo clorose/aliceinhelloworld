@@ -8,18 +8,22 @@ import { buildNav, callNumbers, categoryHref, neighbours, postHref, seriesOf, sh
 import { loadPostBody } from "@/lib/post-body";
 import { catStyle, domainLabel } from "@/lib/domains";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
-import { PageNav } from "@/components/blog/PageNav";
+import { CategoryStrip } from "@/components/blog/CategoryStrip";
 import { PostToc, ReadPercent } from "@/components/blog/PostToc";
 import { PostTools } from "@/components/blog/PostTools";
 import { PostKeys } from "@/components/blog/PostKeys";
 import { ReadingProgress } from "@/components/blog/ReadingProgress";
-import { getViews } from "@/lib/views";
+import { hasViews } from "@/lib/views";
 import { ViewCount } from "@/components/blog/ViewCount";
 import { PostComments } from "@/components/blog/PostComments";
 
-const STRIP = 5; // rows in the top "posts in this category" strip
+type Props = { params: Promise<{ id: string[] }> };
 
-type Props = { params: Promise<{ id: string[] }>; searchParams: Promise<{ list?: string }> };
+// Every post is built at deploy time and served from the CDN; reading searchParams here would make it dynamic again
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ id: p.id.split("/") }));
+}
 
 async function find(params: Props["params"]) {
   const id = (await params).id.map(decodeURIComponent).join("/");
@@ -41,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function PostPage({ params, searchParams }: Props) {
+export default async function PostPage({ params }: Props) {
   const { id, posts, post } = await find(params);
   if (!post) notFound();
 
@@ -53,16 +57,9 @@ export default async function PostPage({ params, searchParams }: Props) {
   const { Body, headings, minutes } = await loadPostBody(id);
   const { title, date, tags, description } = post.frontmatter;
   const series = seriesOf(posts, post);
-  const views = await getViews(id);
   const callNo = callNumbers(nav);
   const shelf = nav.findIndex((d) => d.key === post.path[0]);
   const domain = post.path[0];
-
-  // Strip shows the page holding this post unless ?list=N picks another page
-  const pages = Math.max(1, Math.ceil(cat.posts.length / STRIP));
-  const own = Math.floor(near.index / STRIP) + 1;
-  const page = Math.min(pages, Math.max(1, Number((await searchParams).list) || own));
-  const rows = cat.posts.slice((page - 1) * STRIP, page * STRIP);
 
   return (
     <>
@@ -80,20 +77,12 @@ export default async function PostPage({ params, searchParams }: Props) {
         </nav>
         <BlogSidebar nav={nav} activeKey={cat.key} />
         <main className="min-w-0">
-          <details className="blog-strip" open>
-            <summary className="blog-strip-head">
-              <span><strong>{cat.name}</strong> 카테고리의 글 ({cat.posts.length})</span>
-              <span className="blog-strip-toggle" aria-hidden />
-            </summary>
-            {rows.map((p) => (
-              <Link key={p.id} href={postHref(p.id)} aria-current={p.id === id ? "page" : undefined} className="blog-srow">
-                <span className="blog-srow-call">{callNo.get(p.id)}</span>
-                <span className="truncate">{p.title}</span>
-                <span className="blog-srow-date">{format(new Date(p.date), "MM.dd")}</span>
-              </Link>
-            ))}
-            <PageNav page={page} pages={pages} label={`${cat.name} 글 목록 페이지`} href={(n) => `${postHref(id)}?list=${n}`} />
-          </details>
+          <CategoryStrip
+            key={id}
+            id={id}
+            name={cat.name}
+            rows={cat.posts.map((p) => ({ id: p.id, title: p.title, date: format(new Date(p.date), "MM.dd"), callNo: callNo.get(p.id) }))}
+          />
 
           <article className="blog-dossier" style={catStyle(domain)}>
             <p className="blog-dossier-meta">
@@ -136,7 +125,7 @@ export default async function PostPage({ params, searchParams }: Props) {
               <dt>서고</dt><dd>{shelfCode(shelf)} · {domainLabel(domain).toUpperCase()}</dd>
               {series && <><dt>시리즈</dt><dd>{series.name} {series.index + 1}/{series.episodes.length}</dd></>}
               <dt>열람</dt><dd>약 {minutes}분 · <ReadPercent /></dd>
-              {views !== null && <><dt>조회</dt><dd className="blog-meta"><ViewCount id={id} initial={views} /></dd></>}
+              {hasViews && <><dt>조회</dt><dd className="blog-meta"><ViewCount id={id} /></dd></>}
             </dl>
           </div>
         </aside>

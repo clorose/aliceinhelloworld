@@ -415,7 +415,8 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 .blog-row:hover h2 { color: var(--link); }
 .blog-row p { font-size: 14.5px; line-height: 1.68; color: var(--ink-muted); }
 .blog-pager { display: flex; justify-content: center; align-items: center; gap: 14px; padding-top: 28px; font-size: 13px; color: var(--ink-muted); }
-.blog-pager a:hover { color: var(--link); }
+.blog-pager button { cursor: pointer; }
+.blog-pager a:hover, .blog-pager button:hover { color: var(--link); }
 .blog-pager span[aria-hidden] { opacity: 0.45; }
 .blog-pager .is-current { color: var(--link); font-weight: 700; }
 

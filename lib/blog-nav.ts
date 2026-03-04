@@ -25,10 +25,25 @@ export interface NavDomain {
 }
 
 export const postHref = (id: string) => `/post/${id}`;
-export const categoryHref = (key?: string, page = 1) =>
-  `/category${key ? `/${key}` : ""}${page > 1 ? `?page=${page}` : ""}`;
 
-export const tagHref = (tag: string, page = 1) => `/tag/${encodeURIComponent(tag)}${page > 1 ? `?page=${page}` : ""}`;
+// Lists are paged in the path (/category/ai/page/2), not in ?page=N, so every page can be static
+export const PER_PAGE = 10;
+const pagePath = (page: number) => (page > 1 ? `/page/${page}` : "");
+export const categoryHref = (key?: string, page = 1) => `/category${key ? `/${key}` : ""}${pagePath(page)}`;
+export const tagHref = (tag: string, page = 1) => `/tag/${encodeURIComponent(tag)}${pagePath(page)}`;
+
+export const pageCount = (total: number) => Math.max(1, Math.ceil(total / PER_PAGE));
+
+/** Route segments of every page of a list: [...base], [...base, "page", "2"], … */
+export const pageSegments = (base: string[], total: number) =>
+  Array.from({ length: pageCount(total) }, (_, i) => (i === 0 ? base : [...base, "page", String(i + 1)]));
+
+/** Split route segments back into the list's own path and its page (page 1 has no suffix) */
+export function splitPage(segments: string[] = []) {
+  const path = segments.map(decodeURIComponent);
+  const n = path.at(-2) === "page" && /^([2-9]|[1-9]\d+)$/.test(path.at(-1)!) ? Number(path.at(-1)) : 1;
+  return { path: n > 1 ? path.slice(0, -2) : path, page: n };
+}
 
 const byDateDesc = (a: { date: string }, b: { date: string }) => new Date(b.date).getTime() - new Date(a.date).getTime();
 

@@ -232,8 +232,28 @@ test("tag page is paged, 10 posts per page", async ({ page }) => {
   await page.goto("/tag/stub");
   await expect(page.locator(".blog-row")).toHaveCount(10);
   await page.getByRole("navigation", { name: "페이지" }).getByRole("link", { name: "2", exact: true }).click();
-  await expect(page).toHaveURL(/\/tag\/stub\?page=2$/);
+  await expect(page).toHaveURL(/\/tag\/stub\/page\/2$/);
   await expect(page.locator(".blog-row")).toHaveCount(10);
+});
+
+test("category pages have their own address and pages past the end are 404", async ({ page, request }) => {
+  await page.goto("/category/page/2");
+  await expect(page.locator(".blog-pager .is-current")).toHaveText("2");
+  await expect(page.locator(".blog-row").first()).toBeVisible();
+  for (const path of ["/category/page/999", "/category/page/1", "/category/ai/nope", "/tag/stub/page/999"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test("category strip above a post turns pages in place", async ({ page }) => {
+  await page.goto("/post/ai/img/comfyui-nodes-post-1");
+  const strip = page.locator(".blog-strip");
+  await expect(strip.locator('.blog-srow[aria-current="page"]')).toHaveCount(1);
+  const other = strip.locator(".blog-pager button").filter({ hasText: /^\d+$/ }).first();
+  const n = await other.innerText();
+  await clickUntil(other, strip.locator(".is-current", { hasText: new RegExp(`^${n}$`) }));
+  await expect(strip.locator('.blog-srow[aria-current="page"]')).toHaveCount(0);
+  await expect(page).toHaveURL(/comfyui-nodes-post-1$/);
 });
 
 test("unknown tag answers 404", async ({ page }) => {

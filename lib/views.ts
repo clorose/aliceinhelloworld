@@ -5,6 +5,10 @@ import { Redis } from "@upstash/redis";
 const url = process.env.KV_REST_API_URL;
 const token = process.env.KV_REST_API_TOKEN;
 const redis = url && token ? new Redis({ url, token }) : null;
+
+/** Whether there is a store; the post page leaves the 조회 row out without one */
+export const hasViews = redis !== null;
+
 const key = (id: string) => `views:${id}`;
 
 /** All-time views of one post, or null when there is no store to ask */

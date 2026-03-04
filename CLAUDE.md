@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Alice in HelloWorld** is a personal blog (AI, dev, TRPG posts). It ships two UIs over the same MDX content:
 
-- **Blog UI** (`/`, `/category`, `/tag/[tag]`, `/post/[...id]`) — library "reading room" home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/home-seogo-a-1.html` (home), `design-proposals/post-seogo-gemini-3-1.html` (post); styles in `app/(blog)/blog.css`
+- **Blog UI** (`/`, `/category`, `/tag/[...tag]`, `/post/[...id]`) — library "reading room" home, then a 3-column reader (category tree · paper body · table of contents). Design source: `design-proposals/home-seogo-a-1.html` (home), `design-proposals/post-seogo-gemini-3-1.html` (post); styles in `app/(blog)/blog.css`
 - **Desktop UI** (`/desktop`) — simulated macOS desktop where apps (Finder/Blogs, Terminal, Settings, …) run as draggable, resizable windows
 
 Stack:
@@ -47,10 +47,10 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | Route | File | Notes |
 |---|---|---|
 | `/` | `app/(blog)/page.tsx` | Server Component. Reading-room home: newest post, call-number meters, drawer preview (max 6 posts per drawer, client part in `components/blog/HomeShelf.tsx`) |
-| `/category/[[...key]]` | `app/(blog)/category/[[...key]]/page.tsx` | Server Component. Category list, `?page=N` (10 per page) |
-| `/tag/[tag]` | `app/(blog)/tag/[tag]/page.tsx` | Server Component. Posts with that tag (whole tag, case ignored), `?page=N` (10 per page). Tags under a post link here |
+| `/category/[[...key]]` | `app/(blog)/category/[[...key]]/page.tsx` | Static (built at deploy). Category list, `/page/N` at the end (10 per page) |
+| `/tag/[...tag]` | `app/(blog)/tag/[...tag]/page.tsx` | Static (built at deploy). Posts with that tag (whole tag, case ignored), `/page/N` at the end (10 per page). Tags under a post link here |
 | `/search` | `app/(blog)/search/page.tsx` | Server Component. GET form `?q=` (every word must match title, description, tags or category; `#tag` matches a tag), `?page=N` (10 per page), noindex. Header "검색" and ⌘K go here |
-| `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Server Component. MDX rendered on the server via `lib/post-body.ts`; category strip (`?list=N`), TOC, ←/→ prev/next |
+| `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Static (built at deploy): don't read `searchParams`, cookies or Redis here, it makes every visit run the server. MDX rendered via `lib/post-body.ts`; category strip (`CategoryStrip`, paged in the browser), TOC, ←/→ prev/next |
 | `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
 | `/api/views/[...id]` | `app/api/views/[...id]/route.ts` | POST: count one view of a post (production only, no crawlers), returns `{ views }` |
@@ -159,7 +159,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 ## Component Architecture
 
 - `components/blog/` — Blog UI: `BlogShell` (fonts, `blog.css`, header, footer with the RSS link; used by `(blog)/layout` and `not-found`), `BlogHeader` (ledger header: home and whole-archive links, search ⌘K, one theme button cycling light → sepia → dark), `BlogSidebar` (category tree), `PageNav`, `PostTags` (tag links), `HomeShelf` (home drawer, card/ledger toggle, most used tags), `PostToc`, `PostTools` (larger text, copy link), `PostKeys` (←/→), `PostComments` (giscus: GitHub Discussions of this repo, category Announcements, one thread per post path; theme files in `public/giscus/{light,sepia,dark}.css`, served with a CORS header from `next.config.mjs`), `ViewCount`, `ReadingProgress`, `CategoryMark` / `PostListItem` (shared with Finder)
-- `lib/views.ts` — post view counts in Upstash Redis (Vercel Storage, `KV_REST_API_URL`/`KV_REST_API_TOKEN`, key `views:<id>`). `components/blog/ViewCount.tsx` posts to `/api/views/[...id]` once per browser session; only `VERCEL_ENV=production` counts, crawlers and unknown ids are skipped. No variables (local dev) → the 조회 row is hidden
+- `lib/views.ts` — post view counts in Upstash Redis (Vercel Storage, `KV_REST_API_URL`/`KV_REST_API_TOKEN`, key `views:<id>`). `components/blog/ViewCount.tsx` posts to `/api/views/[...id]` once per browser session and keeps the total in sessionStorage; only `VERCEL_ENV=production` counts, crawlers and unknown ids are skipped. No variables (local dev) → the 조회 row is hidden
 - `lib/blog-nav.ts` — domain → category → post model, `neighbours`, `postHref`, `categoryHref`, `tagHref`, `postsTagged`
 - `components/desktop/` — `Desktop`, `Window`, `MenuBar`, `Dock`, `DockIcon`, `MissionControl`, `AppIcon`
 - `components/finder/` — `FinderApp`, `PostList`, `PostReader`, `Sidebar`

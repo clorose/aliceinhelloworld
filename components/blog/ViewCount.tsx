@@ -2,21 +2,31 @@
 
 import { useEffect, useState } from "react";
 
-/** Post views: the server's count, then counts this visit once per browser session and shows the new total */
-export function ViewCount({ id, initial }: { id: string; initial: number }) {
-  const [views, setViews] = useState(initial);
+/** Post views: counts this visit once per browser session and shows the total; later visits in the session reuse that number */
+export function ViewCount({ id }: { id: string }) {
+  const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
-    const seen = `viewed:${id}`;
-    try {
-      if (sessionStorage.getItem(seen)) return;
-      sessionStorage.setItem(seen, "1");
-    } catch {}
-    fetch(`/api/views/${id}`, { method: "POST" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => typeof d?.views === "number" && setViews(d.views))
-      .catch(() => {});
+    const key = `views:${id}`;
+    let live = true;
+    const load = async () => {
+      try {
+        const saved = sessionStorage.getItem(key);
+        if (saved) return Number(saved);
+      } catch {}
+      const res = await fetch(`/api/views/${id}`, { method: "POST" });
+      const total = res.ok ? (await res.json()).views : null;
+      if (typeof total !== "number") return null;
+      try {
+        sessionStorage.setItem(key, String(total));
+      } catch {}
+      return total;
+    };
+    load().then((n) => live && setViews(n)).catch(() => {});
+    return () => {
+      live = false;
+    };
   }, [id]);
 
-  return <>조회 {views.toLocaleString("ko-KR")}</>;
+  return <>조회 {views === null ? "–" : views.toLocaleString("ko-KR")}</>;
 }

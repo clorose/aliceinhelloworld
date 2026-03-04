@@ -4,31 +4,39 @@ import type { Metadata } from "next";
 import { format } from "date-fns";
 import { getAllPosts } from "@/lib/posts";
 import { OG_BASE, SITE_NAME } from "@/lib/site";
-import { buildNav, postHref, postsTagged, seriesLabel, sortByDate, tagHref } from "@/lib/blog-nav";
+import { PER_PAGE, buildNav, pageCount, pageSegments, postHref, postsTagged, seriesLabel, sortByDate, splitPage, tagHref } from "@/lib/blog-nav";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { PageNav } from "@/components/blog/PageNav";
 
-const PER_PAGE = 10;
+type Props = { params: Promise<{ tag: string[] }> };
 
-type Props = { params: Promise<{ tag: string }>; searchParams: Promise<{ page?: string }> };
+// Built at deploy time. Other spellings (/tag/react for React) are built on the first visit, then kept
+export async function generateStaticParams() {
+  const posts = await getAllPosts();
+  const tags = new Set(posts.flatMap((p) => p.frontmatter.tags ?? []));
+  return [...tags].flatMap((t) => pageSegments([t], postsTagged(posts, t).length)).map((tag) => ({ tag }));
+}
+
+async function read(params: Props["params"]) {
+  const { path, page } = splitPage((await params).tag);
+  return { tag: path.join("/"), page };
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const tag = decodeURIComponent((await params).tag);
+  const { tag, page } = await read(params);
   if (postsTagged(await getAllPosts(), tag).length === 0) return {};
   const title = `#${tag} · ${SITE_NAME}`;
-  const url = tagHref(tag);
+  const url = tagHref(tag, page);
   return { title, alternates: { canonical: url }, openGraph: { ...OG_BASE, type: "website", url, title, images: "/opengraph-image" }, twitter: { card: "summary_large_image", title } };
 }
 
-// Tag list: /tag/React — posts with that tag, ?page=N
-export default async function TagPage({ params, searchParams }: Props) {
-  const tag = decodeURIComponent((await params).tag);
+// Tag list: /tag/React — posts with that tag, /page/N at the end
+export default async function TagPage({ params }: Props) {
+  const { tag, page } = await read(params);
   const posts = sortByDate(await getAllPosts());
   const list = postsTagged(posts, tag);
-  if (list.length === 0) notFound();
-
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, Number((await searchParams).page) || 1));
+  const pages = pageCount(list.length);
+  if (list.length === 0 || page > pages) notFound();
 
   return (
     <div className="blog-interior">
