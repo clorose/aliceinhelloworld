@@ -142,16 +142,22 @@ export function seriesLabel(posts: BlogPost[], post: BlogPost): string | null {
   return s && `📚 ${s.name} · ${s.index + 1}화`;
 }
 
-/** Search: every word must match the title, description, tags or category path (case ignored);
- *  a word starting with # must be one of the post's tags. */
-export function searchPosts(posts: BlogPost[], query: string) {
+/** Search: every word must match the title, description, tags, category path or body (case ignored);
+ *  a word starting with # must be one of the post's tags. Posts that need their body to match come last.
+ *  `bodies`: post id → lowercase body text (lib/post-text.ts). */
+export function searchPosts(posts: BlogPost[], query: string, bodies: Map<string, string>) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
-  return posts.filter((p) => {
+  const top: BlogPost[] = [], rest: BlogPost[] = [];
+  for (const p of posts) {
     const tags = (p.frontmatter.tags ?? []).map((t) => t.toLowerCase());
-    const text = [p.frontmatter.title, p.frontmatter.description, ...tags, p.path.join("/")].join(" ").toLowerCase();
-    return words.every((w) => (w.startsWith("#") && w.length > 1 ? tags.includes(w.slice(1)) : text.includes(w)));
-  });
+    const head = [p.frontmatter.title, p.frontmatter.description, ...tags, p.path.join("/")].join(" ").toLowerCase();
+    const inHead = (w: string) => (w.startsWith("#") && w.length > 1 ? tags.includes(w.slice(1)) : head.includes(w));
+    const inBody = (w: string) => !(w.startsWith("#") && w.length > 1) && !!bodies.get(p.id)?.includes(w);
+    if (words.every(inHead)) top.push(p);
+    else if (words.every((w) => inHead(w) || inBody(w))) rest.push(p);
+  }
+  return [...top, ...rest];
 }
 
 export const searchHref = (q: string, page = 1) => `/search?q=${encodeURIComponent(q)}${page > 1 ? `&page=${page}` : ""}`;

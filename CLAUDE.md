@@ -49,7 +49,7 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | `/` | `app/(blog)/page.tsx` | Server Component. Reading-room home: newest post, call-number meters, drawer preview (max 6 posts per drawer, client part in `components/blog/HomeShelf.tsx`) |
 | `/category/[[...key]]` | `app/(blog)/category/[[...key]]/page.tsx` | Static (built at deploy). Category list, `/page/N` at the end (10 per page) |
 | `/tag/[...tag]` | `app/(blog)/tag/[...tag]/page.tsx` | Static (built at deploy). Posts with that tag (whole tag, case ignored), `/page/N` at the end (10 per page). Tags under a post link here |
-| `/search` | `app/(blog)/search/page.tsx` | Server Component. GET form `?q=` (every word must match title, description, tags or category; `#tag` matches a tag), `?page=N` (10 per page), noindex. Header "검색" and ⌘K go here |
+| `/search` | `app/(blog)/search/page.tsx` | Server Component. GET form `?q=` (every word must match title, description, tags, category or body text from `lib/post-text.ts`; body-only matches come last; `#tag` matches a tag), `?page=N` (10 per page), noindex. Header "검색" and ⌘K go here |
 | `/post/[...id]` | `app/(blog)/post/[...id]/page.tsx` | Static (built at deploy): don't read `searchParams`, cookies or Redis here, it makes every visit run the server. MDX rendered via `lib/post-body.ts`; category strip (`CategoryStrip`, paged in the browser), TOC, ←/→ prev/next |
 | `/desktop` | `app/desktop/page.tsx` → `components/desktop/Desktop.tsx` | Server Component, gets posts via `getAllPosts()` |
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |

@@ -217,6 +217,17 @@ test("search page lists matching posts and keeps the query in the URL", async ({
   await expect(page.locator(".blog-row")).toHaveCount(1);
 });
 
+test("search finds words that are only in the body, after posts matching by title or tag", async ({ page }) => {
+  await page.goto("/search?q=KSampler");
+  await expect(page.locator(".blog-row").first()).toBeVisible();
+  // "react" is a category and tag of many posts; the first result has to match outside its body
+  await page.goto("/search?q=react");
+  await expect(page.locator(".blog-row").first()).toContainText(/react/i);
+  // a #tag is never looked up in the body
+  await page.goto("/search?q=%23KSampler");
+  await expect(page.locator(".blog-search-empty")).toBeVisible();
+});
+
 test("tag under a post opens its tag page with only that tag's posts", async ({ page }) => {
   await page.goto(POST);
   await page.getByRole("link", { name: "#Agent", exact: true }).click();

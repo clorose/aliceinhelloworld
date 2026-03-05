@@ -2,12 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { format } from "date-fns";
 import { getAllPosts } from "@/lib/posts";
+import { loadPostTexts } from "@/lib/post-text";
 import { SITE_NAME } from "@/lib/site";
-import { buildNav, postHref, searchHref, searchPosts, seriesLabel, sortByDate } from "@/lib/blog-nav";
+import { PER_PAGE, buildNav, pageCount, postHref, searchHref, searchPosts, seriesLabel, sortByDate } from "@/lib/blog-nav";
 import { BlogSidebar } from "@/components/blog/BlogSidebar";
 import { PageNav } from "@/components/blog/PageNav";
-
-const PER_PAGE = 10;
 
 type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 
@@ -22,8 +21,8 @@ export default async function SearchPage({ searchParams }: Props) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const posts = sortByDate(await getAllPosts());
-  const list = searchPosts(posts, q);
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  const list = q ? searchPosts(posts, q, await loadPostTexts(posts)) : [];
+  const pages = pageCount(list.length);
   const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
 
   return (
@@ -33,7 +32,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <form action="/search" role="search" className="blog-search">
           <label htmlFor="search-q" className="blog-search-label">서고 검색</label>
           <div className="blog-search-row">
-            <input id="search-q" name="q" type="search" defaultValue={q} autoFocus placeholder="제목, 설명, 태그 (#태그로 태그만)" className="blog-search-input" />
+            <input id="search-q" name="q" type="search" defaultValue={q} autoFocus placeholder="제목, 본문, 태그 (#태그로 태그만)" className="blog-search-input" />
             <button type="submit" className="blog-search-btn">찾기</button>
           </div>
         </form>
