@@ -2,6 +2,9 @@ import { getAllPosts } from "@/lib/posts";
 import { postHref, sortByDate } from "@/lib/blog-nav";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
+// Built at deploy time, not on every request
+export const dynamic = "force-static";
+
 const LIMIT = 20;
 
 const esc = (s: string) =>

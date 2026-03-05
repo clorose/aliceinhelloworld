@@ -55,9 +55,9 @@ pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX
 | `/api/posts` | `app/api/posts/route.ts` | Returns `BlogPost[]` JSON |
 | `/api/views/[...id]` | `app/api/views/[...id]/route.ts` | POST: count one view of a post (production only, no crawlers), returns `{ views }` |
 | 404 | `app/not-found.tsx` | Wrapped in `BlogShell`. Don't add a root `app/loading.tsx` — it makes `notFound()` answer 200 |
-| `/rss.xml` | `app/rss.xml/route.ts` | RSS 2.0, latest 20 posts |
+| `/rss.xml` | `app/rss.xml/route.ts` | RSS 2.0, latest 20 posts. Static (built at deploy) |
 | `/sitemap.xml`, `/robots.txt` | `app/sitemap.ts`, `app/robots.ts` | Home, categories, posts |
-| `/opengraph-image`, `/og/[...id]` | `app/opengraph-image.tsx`, `app/og/[...id]/route.tsx` | Link-preview PNGs (site card; post card). Both use `lib/og.tsx` (Noto Serif KR fetched from Google Fonts per title). Post cards are a separate route because `/post/[...id]` would swallow an `opengraph-image` suffix |
+| `/opengraph-image`, `/og/[...id]` | `app/opengraph-image.tsx`, `app/og/[...id]/route.tsx` | Link-preview PNGs (site card; post card). Both use `lib/og.tsx` (Noto Serif KR fetched from Google Fonts per title, at build time). Post cards are a separate route because `/post/[...id]` would swallow an `opengraph-image` suffix |
 
 Security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy) are set for every path in `next.config.mjs`; a new outside origin (script, iframe, fetch) has to be added to the CSP there.
 
