@@ -265,7 +265,7 @@ html:not(.dark) .blog { --cat-ai: #274c43; --cat-dev: #2c4162; --cat-trpg: #723b
 /* h2 carry section numbers 01, 02 … matching the index */
 .blog-dossier .prose-alice { counter-reset: sec; }
 .blog-dossier .prose-alice h2 { display: flex; align-items: baseline; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
-.blog-dossier .prose-alice h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); font-family: var(--blog-mono); font-size: 13px; font-weight: 500; color: var(--stamp); }
+.blog-dossier .prose-alice h2::before { counter-increment: sec; content: counter(sec, decimal-leading-zero); flex-shrink: 0; white-space: nowrap; font-family: var(--blog-mono); font-size: 13px; font-weight: 500; color: var(--stamp); }
 
 
 /* giscus comments under the prev/next ledger */

@@ -228,6 +228,17 @@ test("search finds words that are only in the body, after posts matching by titl
   await expect(page.locator(".blog-search-empty")).toBeVisible();
 });
 
+test("section number before a long heading stays on one line", async ({ page }) => {
+  // On a phone a two-line heading used to squeeze "03" into a column, one digit per line
+  await page.goto("/post/dev/react/use-client");
+  const h2 = page.locator(".blog-dossier .prose-alice h2").filter({ hasText: "Server Components vs Client Components" });
+  const style = await h2.evaluate((el) => {
+    const s = getComputedStyle(el, "::before");
+    return { shrink: s.flexShrink, wrap: s.whiteSpace };
+  });
+  expect(style).toEqual({ shrink: "0", wrap: "nowrap" });
+});
+
 test("tag under a post opens its tag page with only that tag's posts", async ({ page }) => {
   await page.goto(POST);
   await page.getByRole("link", { name: "#Agent", exact: true }).click();
