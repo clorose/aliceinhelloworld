@@ -35,7 +35,7 @@ pnpm build               # Production build (includes post map generation)
 pnpm build:analyze       # Build with bundle analyzer
 pnpm start               # Start production server
 pnpm lint                # ESLint
-pnpm test:e2e            # Playwright smoke tests (e2e/, desktop + Pixel 7 + iPhone 15 WebKit; reuses the dev server)
+pnpm test:e2e            # Playwright smoke tests (e2e/, desktop + Pixel 7 + iPhone 15 WebKit; reuses the dev server; e2e/desktop.spec.ts is the Desktop UI, desktop browser only)
 pnpm run generate:posts  # Regenerate post map (after adding/moving/renaming MDX)
 ```
 
@@ -168,7 +168,7 @@ Persisted to LocalStorage key `aliceos-settings`: theme preference, font size, a
 - `components/ui/` — Button, Card, Badge, Input, Dropdown, ToggleSwitch, LoadingSpinner, ErrorBoundary, TrafficLightButton
 
 ### App Registry (`lib/app-registry.tsx`)
-`createAppRegistry(posts, openReader)` defines every desktop app (`AppId`: `finder`, `ai-blog`, `trpg-blog`, `dev-blog`, `terminal`, `settings`, `resume`, `calendar`, `bookmarks`) and `DEFAULT_DOCK_ORDER`. Domain blogs are `FinderApp` instances scoped with `rootPath`/`initialPath`. Add new apps here.
+`createAppRegistry(posts, openReader)` returns `{ apps, order }`: every desktop app (`finder`, one `<domain>-blog` per top-level content folder, `terminal`, `settings`, `resume`, `calendar`, `bookmarks`) and the Dock/desktop order. Domain apps are `FinderApp` instances scoped with `rootPath`/`initialPath`, made from the posts (a new domain gets an app by itself; known ones have a title and icon in `DOMAIN_TITLE`/`DOMAIN_ICON`). A tag in a post window opens one `finder-tag` window (`FinderApp initialTag`, folders expanded). Add new apps here.
 
 ### Terminal (`lib/terminal/`)
 Commands split by area in `lib/terminal/commands/{basic,blog,system}.ts`.
@@ -198,7 +198,7 @@ const openReader = useCallback((post: BlogPost) => {
     title: post.slug,
     icon: <Bot className="w-8 h-8 text-zinc-500" />,
     content: (
-      <PostReader post={post} posts={posts} onTagClick={() => {}} onNavigatePost={openReader} />
+      <PostReader post={post} posts={posts} onTagClick={openTag} onNavigatePost={openReader} />
     ),
   });
 }, [openWindow, posts]);

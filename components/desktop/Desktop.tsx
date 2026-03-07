@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useCallback, useMemo, useState, Suspense, lazy } from "react";
+import React, { useEffect, useRef, useCallback, useMemo, useState, Suspense, lazy } from "react";
 import { MenuBar } from "./MenuBar";
 import { AppIcon } from "./AppIcon";
 import { Window } from "./Window";
@@ -8,17 +8,18 @@ import { MissionControl } from "./MissionControl";
 import { Dock } from "./Dock";
 import { QuickSearch } from "@/components/quick-search/QuickSearch";
 import { useDesktopStore } from "@/lib/stores/desktop-store";
-import { Bot, Terminal, Globe } from "lucide-react";
+import { Bot, Folder, Terminal, Globe } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence } from "framer-motion";
 import { PostReader } from "@/components/finder/PostReader";
 import type { BlogPost } from "@/lib/posts";
-import { createAppRegistry, DEFAULT_DOCK_ORDER, type AppId } from "@/lib/app-registry";
+import { createAppRegistry } from "@/lib/app-registry";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
 import { useHashNavigation } from "@/hooks/useHashNavigation";
 
-// Lazy load TerminalApp for handleTerminalClick
+// Lazy load TerminalApp for handleTerminalClick, FinderApp for tag windows
+const FinderApp = lazy(() => import("@/components/finder/FinderApp").then(m => ({ default: m.FinderApp })));
 const TerminalApp = lazy(() => import("@/components/terminal/TerminalApp").then(m => ({ default: m.TerminalApp })));
 
 function AppLoading() {
@@ -53,40 +54,40 @@ export function Desktop({ posts }: DesktopProps) {
     onMissionControl: toggleMissionControl,
   });
 
-  // Memoize openReader to prevent recreation on every render
+  // Post windows open other posts (prev/next, a tag list) through this ref; it is set after render
+  const openReaderRef = useRef<(post: BlogPost) => void>(() => {});
+
+  // A tag in a post window opens one Finder window listing every post with that tag
+  const openTag = useCallback(
+    (tag: string) => {
+      openWindow({
+        id: "finder-tag",
+        title: `#${tag}`,
+        icon: <Folder className="w-8 h-8 text-blue-500" />,
+        content: (
+          <Suspense fallback={<AppLoading />}>
+            <FinderApp key={tag} posts={posts} initialTag={tag} onOpenPost={(p) => openReaderRef.current(p)} />
+          </Suspense>
+        ),
+      });
+    },
+    [openWindow, posts],
+  );
+
   const openReader = useCallback(
     (post: BlogPost) => {
       openWindow({
         id: `post-${post.id}`,
         title: post.slug,
         icon: <Bot className="w-8 h-8 text-zinc-500" />,
-        content: (
-          <PostReader
-            post={post}
-            posts={posts}
-            onTagClick={() => {}}
-            onNavigatePost={(newPost) => {
-              // Close current post window and open new one
-              openWindow({
-                id: `post-${newPost.id}`,
-                title: newPost.slug,
-                icon: <Bot className="w-8 h-8 text-zinc-500" />,
-                content: (
-                  <PostReader
-                    post={newPost}
-                    posts={posts}
-                    onTagClick={() => {}}
-                    onNavigatePost={openReader}
-                  />
-                ),
-              });
-            }}
-          />
-        ),
+        content: <PostReader post={post} posts={posts} onTagClick={openTag} onNavigatePost={(p) => openReaderRef.current(p)} />,
       });
     },
-    [openWindow, posts]
+    [openWindow, posts, openTag],
   );
+  useEffect(() => {
+    openReaderRef.current = openReader;
+  }, [openReader]);
 
   // Handle URL hash for direct post links
   useHashNavigation({ posts, onOpenPost: openReader });
@@ -132,9 +133,9 @@ export function Desktop({ posts }: DesktopProps) {
 
   // Desktop icons - use appRegistry (already lazy loaded)
   // Exclude 'finder' and 'terminal' from desktop icons
-  const desktopAppIds: AppId[] = useMemo(
-    () => DEFAULT_DOCK_ORDER.filter((id) => id !== "finder" && id !== "terminal"),
-    []
+  const desktopAppIds = useMemo(
+    () => appRegistry.order.filter((id) => id !== "finder" && id !== "terminal"),
+    [appRegistry]
   );
 
   return (
@@ -161,7 +162,7 @@ export function Desktop({ posts }: DesktopProps) {
           />
         </Link>
         {desktopAppIds.map((appId) => {
-          const app = appRegistry[appId];
+          const app = appRegistry.apps[appId];
           return (
             <AppIcon
               key={app.id}

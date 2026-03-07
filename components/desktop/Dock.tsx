@@ -4,11 +4,11 @@ import React, { useMemo, useCallback, useRef, useLayoutEffect, useState } from "
 import { motion, AnimatePresence, useMotionValue } from "framer-motion";
 import { DockIcon } from "./DockIcon";
 import { useDesktopStore } from "@/lib/stores/desktop-store";
-import { DockApp, AppId, DEFAULT_DOCK_ORDER } from "@/lib/app-registry";
+import type { AppRegistry } from "@/lib/app-registry";
 import { getElementCenterX } from "@/lib/utils/magnification";
 
 interface DockProps {
-  appRegistry: Record<AppId, DockApp>;
+  appRegistry: AppRegistry;
 }
 
 export function Dock({ appRegistry }: DockProps) {
@@ -28,8 +28,8 @@ export function Dock({ appRegistry }: DockProps) {
 
   // Get pinned apps in default order
   const pinnedApps = useMemo(() => {
-    return DEFAULT_DOCK_ORDER
-      .map((id) => appRegistry[id as AppId])
+    return appRegistry.order
+      .map((id) => appRegistry.apps[id])
       .filter(Boolean);
   }, [appRegistry]);
 
@@ -48,7 +48,7 @@ export function Dock({ appRegistry }: DockProps) {
 
   // Click handler for dock icons
   const handleAppClick = (appId: string) => {
-    const app = appRegistry[appId as AppId];
+    const app = appRegistry.apps[appId];
     if (!app) return;
 
     const existingWindow = windows.find((w) => w.id === appId);
@@ -96,7 +96,7 @@ export function Dock({ appRegistry }: DockProps) {
   // Pre-create stable callbacks for each icon using useMemo
   const iconCallbacks = useMemo(() => {
     const callbacks: Record<string, { onMount: (el: HTMLButtonElement) => void; onUnmount: () => void }> = {};
-    DEFAULT_DOCK_ORDER.forEach((iconId) => {
+    appRegistry.order.forEach((iconId) => {
       callbacks[iconId] = {
         onMount: (element: HTMLButtonElement) => {
           iconRefs.current.set(iconId, element);
@@ -107,7 +107,7 @@ export function Dock({ appRegistry }: DockProps) {
       };
     });
     return callbacks;
-  }, []);
+  }, [appRegistry.order]);
 
   return (
     <AnimatePresence>

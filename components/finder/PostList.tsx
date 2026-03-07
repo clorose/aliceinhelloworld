@@ -18,6 +18,7 @@ interface PostListProps {
   onSearchChange: (term: string) => void;
   currentPath: string[];
   rootPath: string[];
+  expandAll?: boolean; // open every folder (a tag list: show the posts, not closed folders)
 }
 
 interface FlatNode {
@@ -35,6 +36,7 @@ export function PostList({
   onSearchChange,
   currentPath,
   rootPath,
+  expandAll = false,
 }: PostListProps) {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [selectedNodePath, setSelectedNodePath] = useState<string | null>(null); // For keyboard nav (files and folders)
@@ -71,7 +73,7 @@ export function PostList({
   // Filter and flatten tree for rendering
   const flatList = useMemo(() => {
     const result: FlatNode[] = [];
-    const hasActiveFilter = normalSearch !== "" || tagFilters.length > 0;
+    const hasActiveFilter = expandAll || normalSearch !== "" || tagFilters.length > 0;
 
     // Helper to check if folder has matching children
     const hasMatchingChildren = (node: TreeNode): boolean => {
@@ -128,7 +130,7 @@ export function PostList({
 
     tree.forEach(node => addNode(node, 0));
     return result;
-  }, [tree, expandedFolders, normalSearch, tagFilters]);
+  }, [tree, expandedFolders, normalSearch, tagFilters, expandAll]);
 
   // Use tree navigation hook for keyboard navigation
   const { toggleFolder } = useTreeNavigation({

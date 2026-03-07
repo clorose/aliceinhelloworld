@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from "react";
-import { Bot, Dice5, Code2, Folder, Terminal, Settings, User, Calendar, Bookmark } from "lucide-react";
+import { Bot, Dice5, Code2, NotebookPen, BookOpen, Folder, Terminal, Settings, User, Calendar, Bookmark } from "lucide-react";
 import { BlogPost } from "./posts";
+import { compareDomains, domainLabel } from "./domains";
 import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 // Lazy load heavy components
@@ -29,7 +30,21 @@ export interface DockApp {
   category?: string;
 }
 
-export type AppId = "finder" | "ai-blog" | "trpg-blog" | "dev-blog" | "terminal" | "settings" | "resume" | "calendar" | "bookmarks";
+export interface AppRegistry {
+  apps: Record<string, DockApp>; // ids: finder, <domain>-blog, terminal, settings, resume, calendar, bookmarks
+  order: string[]; // Dock and desktop icon order
+}
+
+// Titles and icons of the known domains; any other domain is named by domainLabel with a book icon
+const DOMAIN_TITLE: Record<string, string> = { ai: "AI Research", dev: "Dev Log", trpg: "TRPG Scenarios" };
+const DOMAIN_ICON: Record<string, React.ReactNode> = {
+  ai: <Bot className="w-8 h-8 text-purple-600" />,
+  dev: <Code2 className="w-8 h-8 text-blue-600" />,
+  trpg: <Dice5 className="w-8 h-8 text-red-600" />,
+  log: <NotebookPen className="w-8 h-8 text-amber-700" />,
+};
+
+const domainsOf = (posts: BlogPost[]) => [...new Set(posts.map((p) => p.path[0]).filter(Boolean))].sort(compareDomains);
 
 /**
  * App Registry Factory
@@ -39,8 +54,30 @@ export type AppId = "finder" | "ai-blog" | "trpg-blog" | "dev-blog" | "terminal"
 export function createAppRegistry(
   posts: BlogPost[],
   onOpenPost: (post: BlogPost) => void
-): Record<AppId, DockApp> {
-  return {
+): AppRegistry {
+  // One app per domain (top-level folder of content/blog/), so a new domain gets an app by itself
+  const domainApps = Object.fromEntries(
+    domainsOf(posts).map((d) => {
+      const id = `${d}-blog`;
+      return [
+        id,
+        {
+          id,
+          title: DOMAIN_TITLE[d] ?? domainLabel(d),
+          icon: DOMAIN_ICON[d] ?? <BookOpen className="w-8 h-8 text-zinc-600" />,
+          content: (
+            <Suspense fallback={<AppLoading />}>
+              <FinderApp posts={posts} initialPath={[d]} rootPath={[d]} onOpenPost={onOpenPost} />
+            </Suspense>
+          ),
+          isPinned: true,
+          category: "blog",
+        },
+      ];
+    }),
+  );
+
+  const apps: Record<string, DockApp> = {
     finder: {
       id: "finder",
       title: "Finder",
@@ -58,57 +95,7 @@ export function createAppRegistry(
       isPinned: true,
       category: "system",
     },
-    "ai-blog": {
-      id: "ai-blog",
-      title: "AI Research",
-      icon: <Bot className="w-8 h-8 text-purple-600" />,
-      content: (
-        <Suspense fallback={<AppLoading />}>
-          <FinderApp
-            posts={posts}
-            initialPath={["ai"]}
-            rootPath={["ai"]}
-            onOpenPost={onOpenPost}
-          />
-        </Suspense>
-      ),
-      isPinned: true,
-      category: "blog",
-    },
-    "trpg-blog": {
-      id: "trpg-blog",
-      title: "TRPG Scenarios",
-      icon: <Dice5 className="w-8 h-8 text-red-600" />,
-      content: (
-        <Suspense fallback={<AppLoading />}>
-          <FinderApp
-            posts={posts}
-            initialPath={["trpg"]}
-            rootPath={["trpg"]}
-            onOpenPost={onOpenPost}
-          />
-        </Suspense>
-      ),
-      isPinned: true,
-      category: "blog",
-    },
-    "dev-blog": {
-      id: "dev-blog",
-      title: "Dev Log",
-      icon: <Code2 className="w-8 h-8 text-blue-600" />,
-      content: (
-        <Suspense fallback={<AppLoading />}>
-          <FinderApp
-            posts={posts}
-            initialPath={["dev"]}
-            rootPath={["dev"]}
-            onOpenPost={onOpenPost}
-          />
-        </Suspense>
-      ),
-      isPinned: true,
-      category: "blog",
-    },
+    ...domainApps,
     terminal: {
       id: "terminal",
       title: "Terminal",
@@ -170,20 +157,8 @@ export function createAppRegistry(
       category: "productivity",
     },
   };
+
+  // Finder, the domain apps in domain order, then the rest
+  const order = ["finder", ...Object.keys(domainApps), "calendar", "bookmarks", "resume", "settings"];
+  return { apps, order };
 }
-
-/**
- * Default Dock app order
- * Finder is always first and cannot be reordered
- */
-export const DEFAULT_DOCK_ORDER: AppId[] = [
-  "finder",
-  "ai-blog",
-  "trpg-blog",
-  "dev-blog",
-  "calendar",
-  "bookmarks",
-  "resume",
-  "settings",
-];
-

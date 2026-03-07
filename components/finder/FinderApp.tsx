@@ -11,6 +11,7 @@ interface FinderAppProps {
   initialPath?: string[]; // e.g. ['ai']
   rootPath?: string[];
   onOpenPost: (post: BlogPost) => void;
+  initialTag?: string; // open listing every post with this tag
 }
 
 export function FinderApp({
@@ -18,11 +19,12 @@ export function FinderApp({
   initialPath = [],
   rootPath = [],
   onOpenPost,
+  initialTag,
 }: FinderAppProps) {
   // State
   const [currentPath, setCurrentPath] = useState<string[]>(initialPath);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
-  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [tagFilter, setTagFilter] = useState<string | null>(initialTag ?? null);
   const [searchTerm, setSearchTerm] = useState<string>(""); // Persisted search state
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -43,8 +45,9 @@ export function FinderApp({
         result = result.filter((p) => p.path.join("/").startsWith(pathStr));
       }
     } else {
-      // Tag Mode: show all with tag
-      result = result.filter((p) => p.frontmatter.tags?.includes(tagFilter));
+      // Tag Mode: show all with tag (whole tag, case ignored, like the blog's tag page)
+      const t = tagFilter.toLowerCase();
+      result = result.filter((p) => p.frontmatter.tags?.some((x) => x.toLowerCase() === t));
     }
 
     return result;
@@ -188,6 +191,7 @@ export function FinderApp({
             onSearchChange={setSearchTerm}
             currentPath={currentPath}
             rootPath={rootPath}
+            expandAll={!!tagFilter}
           />
         </div>
       </div>
