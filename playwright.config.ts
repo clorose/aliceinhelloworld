@@ -5,6 +5,9 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   reporter: "list",
+  // The dev server builds a page on its first visit (and again after a code change); with five workers that can pass
+  // the default 5s, and the URL only changes once the next page is ready
+  expect: { timeout: 15_000 },
   use: { baseURL: "http://localhost:3000" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
